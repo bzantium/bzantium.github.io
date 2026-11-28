@@ -1,0 +1,15 @@
+{%- assign items = site.data.talks -%}
+{%- if include.limit -%}{%- assign items = site.data.talks | slice: 0, include.limit -%}{%- endif -%}
+<ul class="talk-list">
+  {%- for t in items -%}
+  <li class="talk">
+    <div class="talk-meta">
+      <span class="badge{% if t.kind == 'Featured' %} badge-alt{% endif %}">{{ t.kind }}</span>
+      <span>{{ t.event }}</span>
+    </div>
+    <h3 class="talk-title"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.title }}</a></h3>
+    {%- if t.summary -%}<p class="talk-summary">{{ t.summary }}</p>{%- endif -%}
+    <span class="talk-link" aria-hidden="true">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</span>
+  </li>
+  {%- endfor -%}
+</ul>

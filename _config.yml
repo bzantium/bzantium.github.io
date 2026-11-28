@@ -25,8 +25,10 @@ author:
 nav:
   - title: Posts
     url: /posts/
-  - title: Tags
-    url: /tags/
+  - title: Projects
+    url: /projects/
+  - title: Talks
+    url: /talks/
   - title: About
     url: /about/
 
@@ -73,6 +75,7 @@ defaults:
   - scope: { path: "" }
     values:
       layout: page
+      image: /img/og-default.png   # social card fallback; posts with their own image override it
 
 exclude:
   - README.md

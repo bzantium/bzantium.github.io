@@ -1,0 +1,12 @@
+<div class="project-grid">
+  {%- for p in site.data.projects -%}
+  <article class="project-card">
+    <p class="project-role">{{ p.role }}</p>
+    <h3 class="project-name"><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.name }} {% include icon.html name="arrow-up-right" %}</a></h3>
+    <p class="project-summary">{{ p.summary }}</p>
+    {%- if p.tags -%}
+    <ul class="chips">{%- for tag in p.tags -%}<li>{{ tag }}</li>{%- endfor -%}</ul>
+    {%- endif -%}
+  </article>
+  {%- endfor -%}
+</div>

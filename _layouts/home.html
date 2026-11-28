@@ -21,6 +21,26 @@ layout: default
 </section>
 {%- endif -%}
 
+{%- if site.data.talks -%}
+<section class="container section">
+  <div class="section-head">
+    <h2 class="section-title">Talks</h2>
+    <a class="more" href="{{ '/talks/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
+  </div>
+  {% include talk-list.html limit=3 %}
+</section>
+{%- endif -%}
+
+{%- if site.data.projects -%}
+<section class="container section">
+  <div class="section-head">
+    <h2 class="section-title">Projects</h2>
+    <a class="more" href="{{ '/projects/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
+  </div>
+  {% include project-grid.html %}
+</section>
+{%- endif -%}
+
 {%- if site.posts.size > 1 -%}
 <section class="container section">
   <div class="section-head">

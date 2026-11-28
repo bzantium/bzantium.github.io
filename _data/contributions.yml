@@ -1,0 +1,16 @@
+# Upstream open-source contributions.
+- repo: JAX & MaxText
+  url: "https://github.com/AI-Hypercomputer/maxtext/pulls?q=author%3Abzantium"
+  summary: "Multi-source data blending, best-fit sequence packing, and a cuDNN attention fix in JAX."
+- repo: Hugging Face Transformers
+  url: "https://github.com/huggingface/transformers/pulls?q=author%3Abzantium"
+  summary: "Native DeepSeek-V3 and MiniCPM3 support, plus fixes for Qwen2-MoE and RoPE scaling."
+- repo: NVIDIA Megatron-Bridge
+  url: "https://github.com/NVIDIA-NeMo/Megatron-Bridge/pulls?q=author%3Abzantium"
+  summary: "Multi-source SFT data blending and faster sequence packing."
+- repo: Grain, Optax & KerasHub
+  url: "https://github.com/google/grain/pulls?q=author%3Abzantium"
+  summary: "Packing transforms adopted upstream, a Muon optimizer memory fix, and TensorFlow-free data loading in KerasHub."
+- repo: LM Evaluation Harness & NeMo Skills
+  url: "https://github.com/EleutherAI/lm-evaluation-harness/pulls?q=author%3Abzantium"
+  summary: "New benchmarks, including Korean math and Global-MMLU, plus group-level metric aggregation."
