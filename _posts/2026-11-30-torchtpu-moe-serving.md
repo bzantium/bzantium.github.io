@@ -204,7 +204,7 @@ ShareGPT outputs vary in length, so compare tokens/s within a row, not across ro
 | MTP k=2 | 242 | **1,286** | 2,404 | 3,041 | 89% | 2.78 |
 | MTP k=4 | **340** | 1,222 | **2,534** | 3,059 | 80% | 4.22 |
 
-- **At 64 requests, all three draft lengths tie** within 1%. On random prompts, k=4 lost 29%
+- **At 64 requests, all three draft lengths tie** within 1%. On random prompts, k=4 lost 17%
   there.
 - **The reason is L.** On ShareGPT, k=4 emits 4.22 tokens per step, against 2.88 on random
   prompts. The extra verification work per step is the same, so the point where it outweighs L
