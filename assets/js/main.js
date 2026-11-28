@@ -56,25 +56,52 @@
 
   document.querySelectorAll("[data-copy-link]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      copy(btn.getAttribute("data-copy-link")).then(function () { toast("Link copied"); });
+      copy(btn.getAttribute("data-copy-link")).then(function () { toast("Link copied"); }, function () { toast("Could not copy the link"); });
     });
+  });
+
+  /* ---------- Giscus comments (loaded with the current theme) ---------- */
+  var comments = document.getElementById("giscus");
+  if (comments) {
+    var gs = document.createElement("script");
+    gs.src = "https://giscus.app/client.js";
+    gs.async = true;
+    gs.crossOrigin = "anonymous";
+    var attrs = comments.dataset;
+    Object.keys(attrs).forEach(function (k) {
+      gs.setAttribute("data-" + k.replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }), attrs[k]);
+    });
+    gs.setAttribute("data-theme", currentTheme());
+    comments.appendChild(gs);
+  }
+
+  /* ---------- Email links (address assembled at runtime to deter scrapers) ---------- */
+  document.querySelectorAll("a[data-mail-user]").forEach(function (a) {
+    a.href = "mailto:" + a.getAttribute("data-mail-user") + "@" + a.getAttribute("data-mail-domain");
   });
 
   var content = document.getElementById("post-content");
 
   /* ---------- Code blocks: language label + copy ---------- */
   if (content) {
-    content.querySelectorAll("div.highlighter-rouge").forEach(function (block) {
+    // Markdown fences render as div.highlighter-rouge; {% highlight %} renders as figure.highlight.
+    var blocks = Array.prototype.filter.call(
+      content.querySelectorAll("div.highlighter-rouge, figure.highlight"),
+      function (el) { return el.tagName === "DIV" || !el.closest(".highlighter-rouge"); }
+    );
+    blocks.forEach(function (block) {
+      var codeEl = block.querySelector("code[data-lang]");
       var m = block.className.match(/language-(\S+)/);
-      var lang = m ? m[1] : "code";
+      var lang = m ? m[1] : (codeEl ? codeEl.getAttribute("data-lang") : "code");
       if (lang === "plaintext") lang = "text";
       var wrap = document.createElement("div");
       wrap.className = "code-block";
       var header = document.createElement("div");
       header.className = "code-header";
       header.innerHTML = '<span>' + lang + '</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button>';
-      var inner = block.querySelector(".highlight") || block.firstElementChild;
-      block.insertBefore(wrap, inner);
+      var inner = block.tagName === "FIGURE" ? block.querySelector("pre") : (block.querySelector(".highlight") || block.firstElementChild);
+      if (!inner) return;
+      inner.parentNode.insertBefore(wrap, inner);
       wrap.appendChild(header);
       wrap.appendChild(inner);
       var btn = header.querySelector("button");
@@ -84,7 +111,7 @@
           btn.textContent = "Copied";
           btn.classList.add("is-copied");
           setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("is-copied"); }, 1600);
-        });
+        }, function () { toast("Could not copy the code"); });
       });
     });
 
@@ -124,7 +151,7 @@
 
       var setActive = function () {
         var y = window.scrollY + 120;
-        var idx = 0;
+        var idx = -1;
         for (var i = 0; i < headings.length; i++) {
           if (headings[i].offsetTop <= y) idx = i; else break;
         }

@@ -9,11 +9,13 @@ url:          "https://bzantium.github.io"
 baseurl:      ""
 timezone:     Asia/Seoul
 
+# Kept outside `author` so jekyll-feed / seo-tag do not print it in plain text.
+contact_email: ryumin93@gmail.com
+
 author:
   name:       Minho Ryu
   bio:        "I help language models see and understand the world a little better. I'm a research scientist at TwelveLabs, working on Pegasus, our video language model. As a Google Developer Expert in AI/ML, I love sharing what I learn with other developers, and this blog is where I slow down to write about the ideas, events, and people I meet along the way."
   avatar:     "https://github.com/bzantium.png"
-  email:      ryumin93@gmail.com
   github:     bzantium
   linkedin:   minhoryu
   scholar:    "https://scholar.google.com/citations?user=MHNVvuUAAAAJ"

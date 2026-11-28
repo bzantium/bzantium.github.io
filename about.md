@@ -4,6 +4,8 @@ description: A little about me, and how I got here.
 permalink: /about/
 redirect_from:
   - /about.html
+  - /contact.html
+  - /contact/
 ---
 
 <div class="about-intro">

@@ -16,7 +16,8 @@ permalink: /tags/
   <section class="archive-year" id="{{ tag[0] | slugify }}">
     <h2 class="archive-year-title">#{{ tag[0] }}</h2>
     <ul class="archive-list">
-    {%- for post in tag[1] -%}
+    {%- assign tag_posts = tag[1] | sort: "date" | reverse -%}
+    {%- for post in tag_posts -%}
       <li>
         <a href="{{ post.url | relative_url }}">
           <span class="archive-title">{{ post.title }}</span>
