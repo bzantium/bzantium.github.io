@@ -1,25 +1,82 @@
-title:              bzantium
-email:              ryumin93@gmail.com
-description:        "개발 블로그"
-author:             Minho Ryu
-baseurl:            ""
-url:                "https://bzantium.github.io"
-remote_theme:       StartBootstrap/startbootstrap-clean-blog-jekyll
-highlighter:        rouge
+# ─────────────────────────────────────────────
+#  Site
+# ─────────────────────────────────────────────
+title:        bzantium
+tagline:      "Research Scientist at TwelveLabs and Google Developer Expert in AI/ML"
+description:  "Notes on training large language models and the AI developer ecosystem."
+lang:         en
+url:          "https://bzantium.github.io"
+baseurl:      ""
+timezone:     Asia/Seoul
 
-# Social Profiles
-twitter_username:
-github_username:    bzantium
-facebook_username:
-instagram_username:  
-linkedin_username:
+author:
+  name:       Minho Ryu
+  bio:        "I help language models see and understand the world a little better. I'm a research scientist at TwelveLabs, working on Pegasus, our video language model. As a Google Developer Expert in AI/ML, I love sharing what I learn with other developers, and this blog is where I slow down to write about the ideas, events, and people I meet along the way."
+  avatar:     "https://github.com/bzantium.png"
+  email:      ryumin93@gmail.com
+  github:     bzantium
+  linkedin:   minhoryu
+  scholar:    "https://scholar.google.com/citations?user=MHNVvuUAAAAJ"
+  twitter:
 
-# Build settings
-markdown:           kramdown
-paginate:           5
-paginate_path:      "/posts/page:num/"
+# Navigation (header)
+nav:
+  - title: Posts
+    url: /posts/
+  - title: Tags
+    url: /tags/
+  - title: About
+    url: /about/
+
+# Optional: Giscus comments (https://giscus.app). Fill all four values to enable.
+giscus:
+  repo:
+  repo_id:
+  category:
+  category_id:
+
+# Optional: Google Analytics 4 measurement ID (G-XXXXXXX)
+google_analytics:
+
+# ─────────────────────────────────────────────
+#  Build
+# ─────────────────────────────────────────────
+permalink:    /posts/:title/
+markdown:     kramdown
+highlighter:  rouge
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: highlight
+    block:
+      line_numbers: false
+
 plugins:
   - jekyll-feed
-  - jekyll-paginate
-  - jekyll-sitemap ## Uncomment this line to silently generate a sitemaps.org compliant sitemap for your Jekyll site
-future: true
+  - jekyll-sitemap
+  - jekyll-seo-tag
+  - jekyll-redirect-from
+
+feed:
+  path: feed.xml
+
+defaults:
+  - scope: { path: "", type: posts }
+    values:
+      layout: post
+      toc: true
+      comments: true
+  - scope: { path: "" }
+    values:
+      layout: page
+
+exclude:
+  - README.md
+  - LICENSE
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - node_modules
+  - .jekyll-cache
