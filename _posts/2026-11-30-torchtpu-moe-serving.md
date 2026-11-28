@@ -4,6 +4,7 @@ subtitle: "Expert parallelism and multi-token prediction with vLLM-TorchTPU"
 description: "Gemma 4 26B-A4B on TPU v6e-4 and v6e-8: why expert parallelism beats tensor parallelism for small experts, why the best MTP draft length falls with load, and what four versus eight chips buys."
 date: 2026-11-30 09:00:00 +0900
 image: /img/posts/20261130/cover.png
+hide_cover: true  # the cover repeats the title; keep it for cards and link previews only
 image_alt: "Eight TPU chips holding experts, next to the measured TP=8 + EP throughput line"
 tags: [TPU, vLLM, MoE, Speculative Decoding, TorchTPU]
 ---
