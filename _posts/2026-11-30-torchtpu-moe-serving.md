@@ -17,7 +17,7 @@ that moved throughput most:
 - whether multi-token prediction (MTP) pays off;
 - whether to use four chips or eight.
 
-![TP=8 + EP leads at every concurrency on v6e-8](/img/posts/20261130/layouts_v6e8.png)
+<span class="only-light"><img src="/img/posts/20261130/layouts_v6e8.png" alt="TP=8 + EP leads at every concurrency on v6e-8" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/layouts_v6e8-dark.png" alt="TP=8 + EP leads at every concurrency on v6e-8" loading="lazy"></span>
 
 ## TL;DR
 
@@ -111,7 +111,7 @@ With it, 46-47% of drafted tokens were accepted at k=4, and 64% at k=2 on v6e-8.
 
 ### How many draft tokens?
 
-![The best draft length falls as concurrency rises](/img/posts/20261130/mtp_gain.png)
+<span class="only-light"><img src="/img/posts/20261130/mtp_gain.png" alt="The best draft length falls as concurrency rises" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/mtp_gain-dark.png" alt="The best draft length falls as concurrency rises" loading="lazy"></span>
 
 On v6e-4 with TP=4 + EP, output tokens/s:
 
@@ -142,7 +142,7 @@ The server logs L:
 Dividing L by the measured speedup gives how much longer each decode step took with MTP. MTP
 wins as long as that ratio stays below L.
 
-![Checking drafts is cheap at low load and costly at high load](/img/posts/20261130/mtp_verify_cost.png)
+<span class="only-light"><img src="/img/posts/20261130/mtp_verify_cost.png" alt="Checking drafts is cheap at low load and costly at high load" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/mtp_verify_cost-dark.png" alt="Checking drafts is cheap at low load and costly at high load" loading="lazy"></span>
 
 - **At one request:** the step is bound by reading weights, not by compute. Checking five
   tokens per request (k=4) made the step only 1.4x longer, while it emitted 2.88 tokens, a 2.1x
@@ -192,7 +192,7 @@ Keep the defaults at these prompt lengths and loads.
 
 ## 3. Four chips or eight?
 
-![v6e-8 is faster, v6e-4 does more per chip](/img/posts/20261130/scaling_v6e4_v6e8.png)
+<span class="only-light"><img src="/img/posts/20261130/scaling_v6e4_v6e8.png" alt="v6e-8 is faster, v6e-4 does more per chip" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/scaling_v6e4_v6e8-dark.png" alt="v6e-8 is faster, v6e-4 does more per chip" loading="lazy"></span>
 
 Doubling the chips, both with TP + EP and no MTP, raised throughput 1.36x at 64 concurrent
 requests and 1.45x at one.
@@ -233,27 +233,39 @@ to reserve memory with the drafter loaded).
 
 ## What I'm taking home
 
-<!-- TODO(author): write 2-4 bullets in your own words. Only claims you stand behind.
-Candidate themes, not yet confirmed:
-- Model shape decides the layout: a 704-wide expert is the reason EP wins on a 256x256 MXU.
-- Speculative decoding is a low-load tool; the right k is a function of traffic, not a constant.
-- Benchmark numbers on a compiled runtime are only meaningful after warm-up.
-- Fixing the drafter upstream was the most useful single change in the project. -->
-*Pending: author's reflections.*
+**Training on TPUs taught me sharding; serving taught me shapes.** I spent years scaling
+pre-training on TPUs with MaxText, up to 768 chips, where the question is always how to shard.
+Serving one MoE on four chips turned that around: what decided the layout was a single number,
+the 704-wide expert, against a 256x256 MXU. I now check a model's matmul shapes before picking a
+parallelism strategy.
+
+**Speculative decoding is a dial, not a switch.** On GPUs I had seen a trained draft model speed
+up our RL rollouts by more than 4x. On TPU, MTP was a clear win at low load and a loss at k=4
+under heavy load. The right draft length is a property of your traffic, so measure it at the
+concurrency you actually serve.
+
+<!-- TODO(author): optional closing line on what vLLM-TorchTPU was like to use. -->
 
 ## Try it yourself
 
 ```bash
-# On a TPU v6e-4 VM (Python 3.12)
+# On a TPU v6e-4 VM (runtime v2-alpha-tpuv6e). The wheel needs Python 3.12.
+curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uv venv --seed -p 3.12 ~/venv && source ~/venv/bin/activate
 pip install --extra-index-url https://download.pytorch.org/whl/cpu vllm-torchtpu
-python scripts/vm/patch_mtp_head.py   # until vllm-project/vllm-torchtpu#3864 is released
+
+# Until vllm-project/vllm-torchtpu#3864 is released: load the MTP drafter's LM head
+git clone https://github.com/bzantium/torchtpu-moe-serving
+bash torchtpu-moe-serving/scripts/vm/patch_mtp_head.sh
 
 USE_MOE_SPARSE_CORE=0 vllm serve RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic \
   --tensor-parallel-size 4 --enable-expert-parallel \
   --kv-cache-dtype fp8 --max-model-len 8192 --gpu-memory-utilization 0.6 \
-  --speculative-config '{"method":"mtp","model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":2}'
+  --no-enable-prefix-caching --limit-mm-per-prompt '{"image":0,"audio":0,"video":0}' \
+  --speculative-config '{"method":"mtp","model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":2}' &
 
-# Run the sweep twice and keep the second pass
+# In the same shell, once `curl -s localhost:8000/health` answers (about 15-25 minutes):
+# run the sweep twice and keep the second pass
 for pass in 1 2; do for c in 1 8 32 64; do
   vllm bench serve --model RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic \
     --dataset-name random --random-input-len 256 --random-output-len 128 --ignore-eos \
@@ -275,7 +287,7 @@ Four things that will save you time:
 - **Give DP a longer startup timeout.** Replicas compile in parallel and overrun the 600 s
   default, so set `VLLM_ENGINE_READY_TIMEOUT_S=3600`.
 
-![One benchmark pass understated TP=4 + EP by up to 41%](/img/posts/20261130/cold_vs_warm.png)
+<span class="only-light"><img src="/img/posts/20261130/cold_vs_warm.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/cold_vs_warm-dark.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span>
 
 Upstream:
 - [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864)
