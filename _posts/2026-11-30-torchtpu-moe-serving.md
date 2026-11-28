@@ -302,11 +302,9 @@ Four things that will save you time:
 
 <span class="only-light"><img src="/img/posts/20261130/cold_vs_warm.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/cold_vs_warm-dark.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span>
 
-Upstream:
-- [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864)
-  loads the Gemma 4 MTP drafter's tied LM head.
-- Issue drafts in [`docs/upstream/`](https://github.com/bzantium/torchtpu-moe-serving/tree/main/docs/upstream): EP on v6e fails in the SparseCore MoE kernel;
-  DP with MTP crashes; restarts recompile because the KV block count is in the compile cache key.
+Upstream fix: [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864)
+loads the Gemma 4 MTP drafter's tied LM head (see [It needed a fix first](#it-needed-a-fix-first)).
+Until it is released, `patch_mtp_head.sh` above applies the same change.
 
 Further reading:
 - [Code, scripts and raw results for this post](https://github.com/bzantium/torchtpu-moe-serving)
