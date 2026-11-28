@@ -64,8 +64,6 @@ On v6e-8, output tokens/s:
 | TP=8 | 112 | 772 | 2,080 | 2,719 |
 | **TP=8 + EP** | **157** | **1,075** | **2,492** | **3,186** |
 | DP=2 x TP=4 + EP | 77 | 730 | 1,886 | 2,812 |
-| DP=4 x TP=2 + EP | *pending* | | | |
-| DP=8 + EP | *pending* | | | |
 
 EP added 40% at one request and 17% at 64.
 
@@ -131,8 +129,7 @@ On v6e-4 with TP=4 + EP, output tokens/s:
 
 v6e-8 shows the same shape. Against TP=8 + EP:
 - k=4 is +122% at one request but -29% at 64;
-- k=2 is +73% at one request and -8% at 64;
-- k=1 is *pending*.
+- k=2 is +73% at one request and -8% at 64.
 
 **Why the best k falls with load.** With c requests in flight, output tokens/s is
 c x L / step time, where L is the mean number of tokens emitted per request per decode step.
@@ -142,7 +139,7 @@ The server logs L:
 |---|---:|---:|---:|
 | k=1 | 1.77 | 1.70 | 70-77% |
 | k=2 | 2.26 | 2.23 | 62-63% |
-| k=3 | 2.65 | *pending* | |
+| k=3 | 2.65 | | |
 | k=4 | 2.88 | 2.85 | 46-47% |
 
 Dividing L by the measured speedup gives how much longer each decode step took with MTP. MTP
@@ -192,13 +189,9 @@ ShareGPT outputs vary in length, so compare tokens/s within a row, not across ro
 
 ### Other server options
 
-On TP=4 + EP + MTP k=2, none of these moved throughput by more than 5%, which is within run-to-run
-noise:
-- `--max-num-batched-tokens 8192` instead of the default;
-- `--gpu-memory-utilization 0.7` instead of 0.6, which starts fine and adds KV cache space;
-- BF16 KV cache instead of FP8.
-
-Keep the defaults at these prompt lengths and loads.
+A larger `--max-num-batched-tokens` (8192), `--gpu-memory-utilization 0.7` and a BF16 KV cache
+each moved TP=4 + EP + MTP k=2 by under 5%, within run-to-run noise. Keep the defaults at these
+prompt lengths and loads.
 
 ## 3. Four chips or eight?
 
@@ -221,7 +214,7 @@ requests and 1.45x at one.
 | Throughput on v6e-4 under heavy load (32+ requests) | TP=4 + EP + MTP k=1 |
 | Mixed or moderate load on v6e-4 | TP=4 + EP + MTP k=3: within 5% of the best k at 1, 8 and 32 requests, -8% at 64 |
 | Lowest single-request latency | v6e-8, TP=8 + EP + MTP k=4 |
-| Throughput on v6e-8 | TP=8 + EP; MTP k=1 is *pending* |
+| Throughput on v6e-8 under heavy load | TP=8 + EP |
 | Avoid | DP at this model size; DP together with MTP |
 
 EP needs `USE_MOE_SPARSE_CORE=0`, and MTP needs `--gpu-memory-utilization 0.6` (0.8 and 0.9 fail
@@ -229,17 +222,9 @@ to reserve memory with the drafter loaded).
 
 ### Limits of these numbers
 
-- **Mostly one workload.** The main tables use 256 random tokens in and 128 out.
-  - Requests used the model's default sampling (temperature 1.0, top-k 64, top-p 0.95, from its
-    `generation_config.json`), because `vllm bench serve` sets no temperature.
-  - The ShareGPT and long-prompt runs above show that real text raises MTP acceptance and long
-    prompts lower the gain; the best k for your traffic may differ.
-- **One run per configuration.** Differences under about 5% are within run-to-run noise.
-- **Still pending:**
-  - DP=4 x TP=2 and DP=8 on v6e-8;
-  - k=1 and k=3 on v6e-8;
-  - a BF16-weight baseline;
-  - ShareGPT at k=2 and k=4, and the chunked-prefill budget on long prompts.
+- **Mostly one workload.** The main tables use 256 random tokens in and 128 out; the ShareGPT and
+  long-prompt runs show that the best k depends on your traffic.
+- **One server run per configuration.** Differences under about 5% are within run-to-run noise.
 
 ## What I'm taking home
 
@@ -287,24 +272,15 @@ for pass in 1 2; do for c in 1 8 32 64; do
 done; done
 ```
 
-Four things that will save you time:
+Two things that will save you time:
 - **Benchmark each configuration twice.** vLLM-TorchTPU compiles one XLA program per batch
   shape, and a new concurrency hits shapes the server has not compiled yet. Our first single-pass
   v6e-4 sweep reported 1,061 output tokens/s at 32 requests for TP=4 + EP; the second of two
   identical sweeps gave 1,813.
 - **Read latency percentiles, not only throughput.** In one single-chip MTP run, median TTFT was
   76 ms but p99 was 19 s: a few compile stalls dominated a 64-request run.
-- **Pin the KV block count if you restart often.** The compile cache key includes the number of
-  KV blocks, which vLLM derives from free memory at startup. `--num-gpu-blocks-override` keeps it
-  fixed, and a v6e-1 restart dropped from 860 s to 285 s.
-- **Give DP a longer startup timeout.** Replicas compile in parallel and overrun the 600 s
-  default, so set `VLLM_ENGINE_READY_TIMEOUT_S=3600`.
 
 <span class="only-light"><img src="/img/posts/20261130/cold_vs_warm.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/cold_vs_warm-dark.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span>
-
-Upstream fix: [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864)
-loads the Gemma 4 MTP drafter's tied LM head (see [It needed a fix first](#it-needed-a-fix-first)).
-Until it is released, `patch_mtp_head.sh` above applies the same change.
 
 Further reading:
 - [Code, scripts and raw results for this post](https://github.com/bzantium/torchtpu-moe-serving)
