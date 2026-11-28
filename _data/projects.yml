@@ -1,0 +1,18 @@
+# Projects I built or led.
+- name: MegaText
+  role: Author
+  url: "https://github.com/bzantium/megatext"
+  summary: "A JAX/TPU framework for pre-training LLMs, with fast sequence packing, Hugging Face checkpoint conversion, and one-command GKE deployment."
+  tags: [JAX, TPU, Pre-training]
+
+- name: Kanana
+  role: Pre-training and small models
+  url: "https://huggingface.co/collections/kakaocorp/kanana-2-slm"
+  summary: "Kakao's family of bilingual Korean-English language models, including the small models that run inside KakaoTalk."
+  tags: [LLM, Distillation, On-device]
+
+- name: Polyglot-Ko
+  role: Co-lead (EleutherAI)
+  url: "https://github.com/eleutherai/polyglot"
+  summary: "Open-source Korean language models up to 12.8B parameters, trained on a 256-GPU cluster with the EleutherAI community."
+  tags: [Open source, Korean, LLM]

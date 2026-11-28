@@ -25,6 +25,8 @@ Since 2025, I've been a **Google Developer Expert in AI/ML**. That role gave me 
 
 I care about technology, but I care just as much about how it changes the way people work and build. So on this blog I try to write in a way that is approachable without being shallow. If anything here sparks a thought, or you just want to say hi, my inbox is always open.
 
+{% include contact-cta.html %}
+
 ## Experience
 
 <ol class="timeline">
