@@ -349,7 +349,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Prose (article body) ---------- */
 .prose { font-size: 18px; line-height: 1.8; color: var(--text); }
 /* Post body in Literata; headings, tables, captions, code and charts stay in Geist. Serifs read smaller at the same px, so bump the size a little. */
-#post-content > p, #post-content > ul > li, #post-content > ol > li, #post-content > blockquote { font-family: var(--font-serif); font-size: 1.05em; line-height: 1.7; letter-spacing: 0; }
+#post-content > p, #post-content > ul > li, #post-content > ol > li, #post-content > blockquote { font-family: var(--font-serif); font-size: 1.05em; line-height: 1.65; letter-spacing: 0; }
 .prose > * + * { margin-top: 1.25em; }
 .prose p, .prose ul, .prose ol, .prose blockquote, .prose pre, .prose table, .prose figure { margin: 0 0 1.4em; }
 .prose h2, .prose h3, .prose h4 { position: relative; letter-spacing: -0.03em; line-height: 1.4; font-weight: 800; }
