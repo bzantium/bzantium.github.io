@@ -1,5 +1,5 @@
 {%- assign p = include.post -%}
-<article class="post-card{% if include.featured %} is-featured{% endif %}">
+<article class="post-card{% if include.featured %} is-featured{% endif %}{% if include.compact %} is-compact{% endif %}">
   {%- if p.image and p.image != site.og_default and include.featured -%}
   <a class="post-card-media" href="{{ p.url | relative_url }}" tabindex="-1" aria-hidden="true">
     <img src="{{ p.image | relative_url }}" alt="" loading="lazy" decoding="async">

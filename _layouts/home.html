@@ -11,13 +11,30 @@ layout: default
   </div>
 </section>
 
-{%- assign latest = site.posts | first -%}
-{%- if latest -%}
+{%- comment -%} Featured: posts with `featured: true` in front matter, newest first, up to 5.
+     With none flagged, the 5 newest posts. The first is the large card, the rest a two-column grid. {%- endcomment -%}
+{%- assign featured = site.posts | where: "featured", true -%}
+{%- if featured.size == 0 -%}{%- assign featured = site.posts -%}{%- endif -%}
+{%- assign featured_urls = "" -%}
+{%- if featured.size > 0 -%}
 <section class="container section">
   <div class="section-head">
     <h2 class="section-title">Featured</h2>
   </div>
-  {% include post-card.html post=latest featured=true %}
+  {%- for post in featured limit: 5 -%}
+    {%- assign featured_urls = featured_urls | append: post.url | append: "|" -%}
+    {%- if forloop.first -%}
+  {% include post-card.html post=post featured=true %}
+      {%- if forloop.length > 1 %}
+  <div class="featured-grid">
+      {%- endif -%}
+    {%- else %}
+    {% include post-card.html post=post featured=true compact=true %}
+    {%- endif -%}
+    {%- if forloop.last and forloop.length > 1 %}
+  </div>
+    {%- endif -%}
+  {%- endfor %}
 </section>
 {%- endif -%}
 
@@ -41,16 +58,24 @@ layout: default
 </section>
 {%- endif -%}
 
-{%- if site.posts.size > 1 -%}
+{%- capture recent -%}
+  {%- assign shown = 0 -%}
+  {%- for post in site.posts -%}
+    {%- assign key = post.url | append: "|" -%}
+    {%- unless featured_urls contains key or shown >= 6 -%}
+      {% include post-card.html post=post %}
+      {%- assign shown = shown | plus: 1 -%}
+    {%- endunless -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if recent != "" -%}
 <section class="container section">
   <div class="section-head">
     <h2 class="section-title">Recent Posts</h2>
     <a class="more" href="{{ '/posts/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
   </div>
   <div class="post-list">
-    {%- for post in site.posts offset: 1 limit: 6 -%}
-      {% include post-card.html post=post %}
-    {%- endfor -%}
+    {{ recent }}
   </div>
 </section>
 {%- endif -%}
