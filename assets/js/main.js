@@ -224,3 +224,16 @@
   onScroll();
   if (toTop) toTop.addEventListener("click", function () { window.scrollTo({ top: 0 }); });
 })();
+
+/* Wrap prose tables so they can span the column (display: table) and still scroll sideways on phones. */
+(function () {
+  var tables = document.querySelectorAll(".prose table");
+  for (var i = 0; i < tables.length; i++) {
+    var t = tables[i];
+    if (t.parentNode.classList && t.parentNode.classList.contains("table-wrap")) continue;
+    var w = document.createElement("div");
+    w.className = "table-wrap";
+    t.parentNode.insertBefore(w, t);
+    w.appendChild(t);
+  }
+})();
