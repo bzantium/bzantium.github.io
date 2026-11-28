@@ -19,27 +19,13 @@ that moved throughput most:
 
 ![TP=8 + EP leads at every concurrency on v6e-8](/img/posts/20261130/layouts_v6e8.png)
 
-## Key findings
+## TL;DR
 
-- **Turn on expert parallelism.** Tensor parallelism plus expert parallelism (TP + EP) was the
-  fastest layout on both slices. On v6e-8 it served 3,186 output tokens/s at 64 concurrent
-  requests, 17-40% more than TP alone. On v6e it requires `USE_MOE_SPARSE_CORE=0`.
-- **Use MTP, and pick the draft length by load.** On v6e-4 with TP + EP, MTP was faster at every
-  concurrency we measured, but the best number of draft tokens fell as load rose:
-  - 4 drafts at one request (+110%);
-  - 3 drafts at 8 requests (+70%);
-  - 1 draft at 32 and 64 requests (+24%, +18%).
-- **MTP needed a fix first.** On vllm-torchtpu 0.33.0 the Gemma 4 drafter accepted zero tokens,
-  because its LM head was never loaded. Our fix is
-  [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864).
-- **Real text helps MTP.** On ShareGPT conversations the drafter's acceptance rose to 93% at
-  k=1, against 77% on random prompts.
-- **Leave the other knobs alone.** Batch-token budget, memory utilization and KV dtype each moved
-  throughput by under 5%.
-- **Skip data parallelism at this model size.** It lost to TP + EP at every concurrency, and
-  crashes when combined with MTP.
-- **v6e-4 is the more efficient slice, v6e-8 the faster one.** Twice the chips gave
-  1.36-1.45x the throughput.
+- **Turn on expert parallelism.** TP + EP was the fastest layout on both slices, 17-40% faster
+  than TP alone on v6e-8. Data parallelism lost everywhere.
+- **Use multi-token prediction, and pick the draft length by load.** Once a drafter bug was fixed,
+  MTP won at every load on v6e-4: 4 drafts for one request (2.1x), 1 draft at 64 requests (+18%).
+- **v6e-4 does more per chip, v6e-8 is faster.** Twice the chips gave 1.36-1.45x the throughput.
 
 ## Setup
 
@@ -231,7 +217,31 @@ requests and 1.45x at one.
 EP needs `USE_MOE_SPARSE_CORE=0`, and MTP needs `--gpu-memory-utilization 0.6` (0.8 and 0.9 fail
 to reserve memory with the drafter loaded).
 
-## Reproduce it
+### Limits of these numbers
+
+- **Mostly one workload.** The main tables use 256 random tokens in and 128 out.
+  - Requests used the model's default sampling (temperature 1.0, top-k 64, top-p 0.95, from its
+    `generation_config.json`), because `vllm bench serve` sets no temperature.
+  - The ShareGPT and long-prompt runs above show that real text raises MTP acceptance and long
+    prompts lower the gain; the best k for your traffic may differ.
+- **One run per configuration.** Differences under about 5% are within run-to-run noise.
+- **Still pending:**
+  - DP=4 x TP=2 and DP=8 on v6e-8;
+  - k=1 and k=3 on v6e-8;
+  - a BF16-weight baseline;
+  - ShareGPT at k=2 and k=4, greedy decoding, and the chunked-prefill budget on long prompts.
+
+## What I'm taking home
+
+<!-- TODO(author): write 2-4 bullets in your own words. Only claims you stand behind.
+Candidate themes, not yet confirmed:
+- Model shape decides the layout: a 704-wide expert is the reason EP wins on a 256x256 MXU.
+- Speculative decoding is a low-load tool; the right k is a function of traffic, not a constant.
+- Benchmark numbers on a compiled runtime are only meaningful after warm-up.
+- Fixing the drafter upstream was the most useful single change in the project. -->
+*Pending: author's reflections.*
+
+## Try it yourself
 
 ```bash
 # On a TPU v6e-4 VM (Python 3.12)
@@ -252,55 +262,32 @@ for pass in 1 2; do for c in 1 8 32 64; do
 done; done
 ```
 
-## Upstream
-
-- **Fix:** [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864)
-  loads the Gemma 4 MTP drafter's tied LM head.
-- **Issue drafts** in [`docs/upstream/`](https://github.com/bzantium/torchtpu-moe-serving/tree/main/docs/upstream):
-  - EP on v6e fails in the SparseCore MoE kernel;
-  - DP with MTP crashes;
-  - restarts recompile because the KV block count is in the compile cache key.
-
-## Limitations
-
-- **Mostly one workload.** The main tables use 256 random tokens in and 128 out.
-  - Requests used the model's default sampling (temperature 1.0, top-k 64, top-p 0.95, from its
-    `generation_config.json`), because `vllm bench serve` sets no temperature.
-  - The ShareGPT and long-prompt runs above show that real text raises MTP acceptance and long
-    prompts lower the gain; the best k for your traffic may differ.
-- **One run per configuration.** Differences under about 5% are within run-to-run noise.
-- **Still pending:**
-  - DP=4 x TP=2 and DP=8 on v6e-8;
-  - k=1 and k=3 on v6e-8;
-  - a BF16-weight baseline;
-  - ShareGPT at k=2 and k=4, greedy decoding, and the chunked-prefill budget on long prompts.
-
-## Appendix: operating notes
-
-These did not change the conclusions, but they cost us time.
-
-**Benchmark each configuration twice.** vLLM-TorchTPU compiles one XLA program per batch shape.
-A benchmark at a new concurrency hits shapes the server has not compiled yet, and those requests
-wait for the compiler. Our first single-pass v6e-4 sweep reported 1,061 output tokens/s at
-32 requests for TP=4 + EP. The second of two identical sweeps gave 1,813.
+Four things that will save you time:
+- **Benchmark each configuration twice.** vLLM-TorchTPU compiles one XLA program per batch
+  shape, and a new concurrency hits shapes the server has not compiled yet. Our first single-pass
+  v6e-4 sweep reported 1,061 output tokens/s at 32 requests for TP=4 + EP; the second of two
+  identical sweeps gave 1,813.
+- **Read latency percentiles, not only throughput.** In one single-chip MTP run, median TTFT was
+  76 ms but p99 was 19 s: a few compile stalls dominated a 64-request run.
+- **Pin the KV block count if you restart often.** The compile cache key includes the number of
+  KV blocks, which vLLM derives from free memory at startup. `--num-gpu-blocks-override` keeps it
+  fixed, and a v6e-1 restart dropped from 860 s to 285 s.
+- **Give DP a longer startup timeout.** Replicas compile in parallel and overrun the 600 s
+  default, so set `VLLM_ENGINE_READY_TIMEOUT_S=3600`.
 
 ![One benchmark pass understated TP=4 + EP by up to 41%](/img/posts/20261130/cold_vs_warm.png)
 
-**Read latency percentiles, not only throughput.** In one single-chip MTP run, median TTFT was
-76 ms but p99 was 19 s: a few compile stalls dominated a 64-request run.
+Upstream:
+- [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864)
+  loads the Gemma 4 MTP drafter's tied LM head.
+- Issue drafts in [`docs/upstream/`](https://github.com/bzantium/torchtpu-moe-serving/tree/main/docs/upstream): EP on v6e fails in the SparseCore MoE kernel;
+  DP with MTP crashes; restarts recompile because the KV block count is in the compile cache key.
 
-**Pin the KV block count if you restart often.** The compile cache key includes the number of KV
-blocks, which vLLM derives from free memory at startup. A restart with identical flags can measure
-slightly different free memory and recompile everything; on v6e-1 that took 860 s instead of
-285 s. `--num-gpu-blocks-override` keeps the count, and the cache hits.
-
-**DP needs a longer startup timeout.** Replicas compile in parallel and overrun the 600 s default,
-so set `VLLM_ENGINE_READY_TIMEOUT_S=3600`.
-
-## References
-
+Further reading:
+- [Code, scripts and raw results for this post](https://github.com/bzantium/torchtpu-moe-serving)
 - [Introducing vLLM TorchTPU](https://vllm.ai/blog/2026-10-20-vllm-torchtpu)
 - [vLLM-TorchTPU documentation](https://vllm-torchtpu.readthedocs.io/en/latest/)
 - [Gemma 4 26B-A4B recipe (vLLM)](https://recipes.vllm.ai/Google/gemma-4-26B-A4B-it)
 - [Speed up Gemma 4 with Multi-Token Prediction](https://ai.google.dev/gemma/docs/mtp/overview.md.txt)
 - [How Speculative Decoding Boosts vLLM Performance](https://vllm.ai/blog/2024-10-17-spec-decode)
+- [TPU v6e architecture](https://docs.cloud.google.com/tpu/docs/v6e)
