@@ -196,9 +196,24 @@ ShareGPT outputs vary in length, so compare tokens/s within a row, not across ro
 
 ### Other server options
 
-A larger `--max-num-batched-tokens` (8192), `--gpu-memory-utilization 0.7` and a BF16 KV cache
-each moved TP=4 + EP + MTP k=2 by under 5%, within run-to-run noise. Keep the defaults at these
-prompt lengths and loads.
+With 256-token prompts, a larger `--max-num-batched-tokens` (8192),
+`--gpu-memory-utilization 0.7` and a BF16 KV cache each moved TP=4 + EP + MTP k=2 by under 5%,
+within run-to-run noise.
+
+With 4,096-token prompts the token budget per step matters. TP=4 + EP + MTP k=1, output tokens/s:
+
+| `--max-num-batched-tokens` | c=1 | c=8 | c=32 |
+|---|---:|---:|---:|
+| 1,024 | 120 | 490 | 620 |
+| **2,048 (default with MTP)** | **123** | **522** | **675** |
+| 8,192 | 125 | 331 | 446 |
+
+- **A bigger budget hurt by a third.** Each step can then carry a longer prefill chunk, and every
+  request that is decoding waits for it: time per output token at 32 requests rose from 37 ms to
+  61 ms.
+- **A smaller budget cost 6-8%,** since a 4,096-token prompt then takes more steps to prefill.
+
+vLLM logs a warning that 2,048 may be suboptimal with MTP. On these prompts, keep it.
 
 ## 3. Four chips or eight?
 
