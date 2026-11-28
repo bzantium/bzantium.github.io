@@ -15,7 +15,7 @@ layout: default
     <h1 class="post-title" itemprop="headline">{{ page.title }}</h1>
     {% if page.subtitle %}<p class="post-subtitle">{{ page.subtitle }}</p>{% endif %}
     <div class="post-byline">
-      <img class="avatar" src="{{ site.author.avatar }}" alt="" width="40" height="40">
+      <img class="avatar" src="{{ site.author.avatar | relative_url }}" alt="" width="40" height="40">
       <div>
         <div class="byline-name" itemprop="author">{{ page.author | default: site.author.name }}</div>
         <div class="meta">
@@ -27,7 +27,7 @@ layout: default
     </div>
   </header>
 
-  {%- if page.image -%}
+  {%- if page.image and page.image != site.og_default -%}
   <figure class="post-cover container wide">
     <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title }}" itemprop="image" fetchpriority="high">
     {% if page.image_caption %}<figcaption>{{ page.image_caption }}</figcaption>{% endif %}
@@ -49,7 +49,7 @@ layout: default
         </div>
 
         <aside class="author-card">
-          <img class="avatar" src="{{ site.author.avatar }}" alt="" width="64" height="64">
+          <img class="avatar" src="{{ site.author.avatar | relative_url }}" alt="" width="64" height="64">
           <div>
             <p class="author-name">{{ site.author.name }}</p>
             <p class="author-bio">{{ site.author.bio }}</p>

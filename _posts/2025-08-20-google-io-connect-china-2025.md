@@ -5,7 +5,7 @@ description: "My recap of Google I/O Connect China 2025 as an AI GDE: how JAX, T
 date: 2025-08-20 09:00:00 +0900
 image: /img/posts/20250820/google_io_connect.jpg
 image_alt: "Group photo of attendees at Google I/O Connect China 2025"
-tags: [Google I/O, JAX, Keras, TPU, ADK, AI Agent, GDE]
+tags: [Google I/O, JAX, Keras, AI Agent]
 redirect_from:
   - /2025/08/20/1.html
 ---

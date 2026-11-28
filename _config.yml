@@ -15,18 +15,23 @@ contact_email: ryumin93@gmail.com
 author:
   name:       Minho Ryu
   bio:        "I help language models see and understand the world a little better. I'm a research scientist at TwelveLabs, working on Pegasus, our video language model. As a Google Developer Expert in AI/ML, I love sharing what I learn with other developers, and this blog is where I slow down to write about the ideas, events, and people I meet along the way."
-  avatar:     "https://github.com/bzantium.png"
+  avatar:     /img/profile.jpg
   github:     bzantium
   linkedin:   minhoryu
   scholar:    "https://scholar.google.com/citations?user=MHNVvuUAAAAJ"
   twitter:
 
+# Default social card. Layouts never show this image as a post cover.
+og_default: /img/og-default.png
+
 # Navigation (header)
 nav:
   - title: Posts
     url: /posts/
-  - title: Tags
-    url: /tags/
+  - title: Projects
+    url: /projects/
+  - title: Talks
+    url: /talks/
   - title: About
     url: /about/
 
@@ -73,6 +78,7 @@ defaults:
   - scope: { path: "" }
     values:
       layout: page
+      image: /img/og-default.png   # social card fallback (see og_default below)
 
 exclude:
   - README.md

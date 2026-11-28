@@ -1,0 +1,31 @@
+# Talks and appearances, newest first.
+- title: "AI Hypercomputer: Resilient AI infrastructure at scale"
+  event: Google Cloud Next 2026
+  year: 2026
+  kind: Talk
+  url: "https://youtu.be/cvpasuzUB0Q?t=941"
+  link_label: Watch
+  summary: "Shared how we train large language models with JAX on Cloud TPUs."
+
+- title: "Contributing to the JAX Ecosystem"
+  event: 2025 JAX & OpenXLA Fall DevLabs
+  year: 2025
+  kind: Talk
+  url: "https://rsvp.withgoogle.com/events/devlab-fall-2025/sessions/minho-ryu"
+  link_label: Session
+
+- title: "Building and serving the next generation AI models with JAX"
+  event: Google Cloud Next 2025
+  year: 2025
+  kind: Talk
+  url: "https://youtu.be/fcI9A-pjNlU?t=482"
+  link_label: Watch
+  summary: "Shared how Kakao pre-trains the Kanana models with JAX on Cloud TPUs."
+
+- title: "Kakao's journey with JAX and Cloud TPUs"
+  event: Google Cloud Blog
+  year: 2025
+  kind: Featured
+  url: "https://cloud.google.com/blog/products/infrastructure-modernization/kakaos-journey-with-jax-and-cloud-tpus?hl=en"
+  link_label: Read
+  summary: "A Google Cloud case study on the MaxText-based training stack we built and scaled to 768 TPU chips."

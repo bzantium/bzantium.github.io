@@ -1,6 +1,6 @@
 /* ==========================================================================
    bzantium — minimal, content-first blog theme
-   Light and dark tokens, Pretendard, reading-focused typography
+   Light and dark tokens, Geist (Pretendard for Korean), reading-focused typography
    ========================================================================== */
 
 :root {
@@ -24,8 +24,8 @@
   --shadow-lg: 0 2px 4px rgba(16, 16, 24, 0.04), 0 24px 48px -16px rgba(16, 16, 24, 0.18);
   --header-bg: rgba(255, 255, 255, 0.78);
 
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: Geist, "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius: 14px;
   --radius-sm: 8px;
@@ -91,7 +91,7 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.7;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -196,7 +196,7 @@ button { font: inherit; color: inherit; }
 .eyebrow { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--accent-text); letter-spacing: 0; }
 .hero-title { margin: 0 0 16px; font-size: clamp(30px, 5vw, 44px); line-height: 1.25; letter-spacing: -0.035em; font-weight: 800; }
 .grad { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero-bio { margin: 0 0 20px; max-width: 880px; font-size: 17px; line-height: 1.8; color: var(--text-2); }
+.hero-bio { text-wrap: pretty; margin: 0 0 20px; max-width: 880px; font-size: 17px; line-height: 1.8; color: var(--text-2); }
 .hero .social { margin-left: -8px; }
 @media (max-width: 640px) {
   .hero { flex-direction: column; gap: 20px; padding-top: 48px; padding-bottom: 32px; }
@@ -453,3 +453,58 @@ button { font: inherit; color: inherit; }
 /* Components placed inside .prose keep their own spacing */
 .prose ul.social { padding: 0; margin: 0 0 0 -8px; }
 .prose ul.social li { margin: 0; padding: 0; }
+
+/* ---------- Talks ---------- */
+.talk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.talk {
+  position: relative; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.talk:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-1px); }
+.talk-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-right: 84px; font-size: 13.5px; color: var(--text-3); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); }
+.badge-alt { color: #0e7490; background: rgba(14, 165, 233, 0.1); }
+:root[data-theme="dark"] .badge-alt { color: #7dd3fc; background: rgba(56, 189, 248, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge-alt { color: #7dd3fc; background: rgba(56, 189, 248, 0.14); } }
+.talk-title { margin: 8px 0 4px; font-size: 18px; line-height: 1.45; letter-spacing: -0.02em; font-weight: 700; }
+.talk-title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.talk-summary { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.65; }
+.talk-link { position: absolute; top: 20px; right: 22px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text-3); transition: color .15s; }
+.talk:hover .talk-link { color: var(--accent-text); }
+
+/* ---------- Projects ---------- */
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.project-card {
+  position: relative; display: flex; flex-direction: column; padding: 22px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface); transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.project-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-1px); }
+.project-role { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); }
+.project-name { margin: 6px 0 8px; font-size: 19px; letter-spacing: -0.02em; font-weight: 800; }
+.project-name a { display: inline-flex; align-items: center; gap: 4px; }
+.project-name a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.project-name .icon { width: 0.9em; height: 0.9em; color: var(--text-3); transition: color .15s, transform .15s; }
+.project-card:hover .project-name .icon { color: var(--accent-text); transform: translate(2px, -2px); }
+.project-summary { margin: 0 0 14px; color: var(--text-2); font-size: 15px; line-height: 1.65; flex: 1; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.chips li { font-size: 12.5px; color: var(--text-2); padding: 2px 8px; border-radius: 6px; background: var(--bg-soft); border: 1px solid var(--border); }
+
+.section-block { margin-top: 56px; }
+.block-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.contrib-list { list-style: none; margin: 0; padding: 0; }
+.contrib-list li { padding: 16px 0; border-bottom: 1px dashed var(--border); }
+.contrib-list a { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.contrib-list a:hover { color: var(--accent-text); }
+.contrib-list a .icon { width: 0.9em; height: 0.9em; color: var(--text-3); }
+.contrib-list p { margin: 4px 0 0; color: var(--text-2); font-size: 15px; line-height: 1.65; }
+
+/* ---------- Contact CTA ---------- */
+.cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  margin: 48px 0; padding: 24px 28px; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--accent-soft), rgba(14, 165, 233, 0.08)); border: 1px solid var(--border);
+}
+.prose .cta { margin: 40px 0; }
+.cta-title { margin: 0 0 4px !important; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.cta-text { margin: 0 !important; color: var(--text-2); font-size: 15px; line-height: 1.65; max-width: 520px; }
+.cta .button { gap: 8px; align-items: center; flex-shrink: 0; }
