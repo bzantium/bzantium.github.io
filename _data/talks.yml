@@ -1,4 +1,12 @@
 # Talks and appearances, newest first.
+- title: "You Only Train Once: 더 효율적으로 Kanana SLM 개발하기"
+  event: if(kakao) 2026
+  year: 2026
+  kind: Talk
+  url: "https://if.kakao.com/2026/session?sessionId=91"
+  link_label: Watch
+  summary: "With Kyubeen Han: how we built the Kanana-2 SLMs, and how elastic training gave us a family of dense models in several sizes from a single training run."
+
 - title: "AI Hypercomputer: Resilient AI infrastructure at scale"
   event: Google Cloud Next 2026
   year: 2026
