@@ -11,8 +11,9 @@
   {%- if site.author.twitter -%}
   <li><a href="https://x.com/{{ site.author.twitter }}" target="_blank" rel="noopener" aria-label="X">{% include icon.html name="x" %}</a></li>
   {%- endif -%}
-  {%- if site.author.email -%}
-  <li><a href="mailto:{{ site.author.email }}" aria-label="Email">{% include icon.html name="mail" %}</a></li>
+  {%- if site.contact_email -%}
+  {%- assign _mail = site.contact_email | split: "@" -%}
+  <li><a href="#" data-mail-user="{{ _mail[0] }}" data-mail-domain="{{ _mail[1] }}" aria-label="Email">{% include icon.html name="mail" %}</a></li>
   {%- endif -%}
   <li><a href="{{ '/feed.xml' | relative_url }}" aria-label="RSS">{% include icon.html name="rss" %}</a></li>
 </ul>
