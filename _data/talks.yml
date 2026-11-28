@@ -19,8 +19,8 @@
   event: 2025 JAX & OpenXLA Fall DevLabs
   year: 2025
   kind: Talk
-  url: "https://rsvp.withgoogle.com/events/devlab-fall-2025/sessions/minho-ryu"
-  link_label: Session
+  url: "https://www.youtube.com/watch?v=eEteyAjfaJs"
+  link_label: Watch
 
 - title: "Building and serving the next generation AI models with JAX"
   event: Google Cloud Next 2025
