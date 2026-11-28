@@ -37,7 +37,7 @@ layout: default
     <h2 class="section-title">Projects</h2>
     <a class="more" href="{{ '/projects/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
   </div>
-  {% include project-grid.html %}
+  {% include project-grid.html limit=3 %}
 </section>
 {%- endif -%}
 

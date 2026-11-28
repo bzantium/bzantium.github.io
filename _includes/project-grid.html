@@ -1,5 +1,7 @@
 <div class="project-grid">
-  {%- for p in site.data.projects -%}
+  {%- assign items = site.data.projects -%}
+  {%- if include.limit -%}{%- assign items = site.data.projects | slice: 0, include.limit -%}{%- endif -%}
+  {%- for p in items -%}
   <article class="project-card">
     <p class="project-role">{{ p.role }}</p>
     <h3 class="project-name"><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.name }} {% include icon.html name="arrow-up-right" %}</a></h3>
