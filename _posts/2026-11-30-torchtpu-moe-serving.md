@@ -17,6 +17,9 @@ that moved throughput most:
 - whether multi-token prediction (MTP) pays off;
 - whether to use four chips or eight.
 
+The scripts, raw results and step-by-step setup are in the companion repo,
+[bzantium/torchtpu-moe-serving](https://github.com/bzantium/torchtpu-moe-serving), so you can rerun any table here.
+
 <span class="only-light"><img src="/img/posts/20261130/layouts_v6e8.png" alt="TP=8 + EP leads at every concurrency on v6e-8" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/layouts_v6e8-dark.png" alt="TP=8 + EP leads at every concurrency on v6e-8" loading="lazy"></span>
 
 ## TL;DR
@@ -25,6 +28,7 @@ that moved throughput most:
   than TP alone on v6e-8. Data parallelism lost everywhere.
 - **Use multi-token prediction, and pick the draft length by load.** Once a drafter bug was fixed,
   MTP won at every load on v6e-4: 4 drafts for one request (2.1x), 1 draft at 64 requests (+18%).
+  On real chat text (ShareGPT) the gain at 64 requests was +51%.
 - **v6e-4 does more per chip, v6e-8 is faster.** Twice the chips gave 1.36-1.45x the throughput.
 
 ## Setup
@@ -40,8 +44,10 @@ that moved throughput most:
 | Concurrency | 1, 8, 32 and 64 requests |
 | Metrics | Output tokens/s; median and p99 time to first token (TTFT) and time per output token (TPOT) |
 
-Each concurrency sweep ran twice on the same server, and we report the second pass (see the
-appendix for why). Raw numbers are in [`results/warm_runs.tsv`](https://github.com/bzantium/torchtpu-moe-serving/blob/main/results/warm_runs.tsv).
+Each concurrency sweep ran twice on the same server, and we report the second pass (see
+[Try it yourself](#try-it-yourself) for why). Every number in this post, including p99 latencies
+and the raw `vllm bench serve` JSON, is in the [results folder](https://github.com/bzantium/torchtpu-moe-serving/tree/main/results) of the
+companion repo.
 
 ## 1. Which parallel layout?
 
@@ -167,14 +173,18 @@ Two more points:
 Random tokens are a hard case for a drafter: there is no pattern to predict. We reran TP=4 + EP on
 v6e-4 with ShareGPT conversations and with 4,096-token random prompts.
 
-| Workload | k=1 draft acceptance | k=1 vs no MTP, c=1 | c=8 | c=32 |
-|---|---:|---:|---:|---:|
-| Random, 256 in / 128 out | 77% | +47% | +44% | +24% |
-| ShareGPT | 93% | +64% | +69% | *pending* |
-| Random, 4,096 in / 128 out | 49% | +27% | +17% | -5% |
+| Workload | k=1 draft acceptance | k=1 vs no MTP, c=1 | c=8 | c=32 | c=64 |
+|---|---:|---:|---:|---:|---:|
+| Random, 256 in / 128 out | 77% | +47% | +44% | +24% | +18% |
+| ShareGPT | 93% | +64% | +77% | +65% | +51% |
+| ShareGPT, greedy (temperature 0) | 95% | +74% | +79% | +73% | +80% |
+| Random, 4,096 in / 128 out | 49% | +27% | +17% | -5% | not run |
 
-- **On real text the drafter does much better.** Acceptance rose from 77% to 93%, and so did the
-  gain. The random-prompt numbers above understate MTP for chat traffic.
+- **On real text the drafter does much better.** Acceptance rose from 77% to 93%, and the gain at
+  64 requests nearly tripled, from +18% to +51%. The random-prompt numbers above understate MTP
+  for chat traffic.
+- **Greedy decoding helps a little more.** At temperature 0 acceptance reached 95%, and MTP held
+  +73-80% at every load.
 - **Long prompts shrink the gain.** Each new 4,096-token prompt costs a long prefill step, which
   MTP does not speed up, and the drafter had more trouble with long random context.
 
@@ -229,7 +239,7 @@ to reserve memory with the drafter loaded).
   - DP=4 x TP=2 and DP=8 on v6e-8;
   - k=1 and k=3 on v6e-8;
   - a BF16-weight baseline;
-  - ShareGPT at k=2 and k=4, greedy decoding, and the chunked-prefill budget on long prompts.
+  - ShareGPT at k=2 and k=4, and the chunked-prefill budget on long prompts.
 
 ## What I'm taking home
 
@@ -247,6 +257,9 @@ concurrency you actually serve.
 <!-- TODO(author): optional closing line on what vLLM-TorchTPU was like to use. -->
 
 ## Try it yourself
+
+The [companion repo](https://github.com/bzantium/torchtpu-moe-serving) has the scripts behind every run in this post, including the sweep
+driver and the plots. The minimal version, one server and one sweep, is below.
 
 ```bash
 # On a TPU v6e-4 VM (runtime v2-alpha-tpuv6e). The wheel needs Python 3.12.
