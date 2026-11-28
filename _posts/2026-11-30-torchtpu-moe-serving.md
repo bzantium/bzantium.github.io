@@ -80,7 +80,8 @@ EP added 40% at one request and 17% at 64.
 - **As batches grow:** more tokens per expert give the other dimension of the matmul more work,
   and the gap narrows from 40% to 17%.
 
-This is our reading of the numbers, not a profile.
+This is our reading of the numbers, not a profile. The practical check: divide the expert's
+intermediate size by the TP degree and compare it with 256 before choosing between TP and EP.
 
 On v6e, EP fails at startup unless the SparseCore MoE kernel is turned off. The error is
 `num_row_partitions=16 must be <= num_simd_lanes=8`. Set `USE_MOE_SPARSE_CORE=0` to use the
@@ -224,23 +225,9 @@ to reserve memory with the drafter loaded).
 ### Limits of these numbers
 
 - **Mostly one workload.** The main tables use 256 random tokens in and 128 out; the ShareGPT and
-  long-prompt runs show that the best k depends on your traffic.
+  long-prompt runs show that the best k depends on your traffic. Measure it on your own prompts
+  at the concurrency you serve.
 - **One server run per configuration.** Differences under about 5% are within run-to-run noise.
-
-## What I'm taking home
-
-**Training on TPUs taught me sharding; serving taught me shapes.** I spent years scaling
-pre-training on TPUs with MaxText, up to 768 chips, where the question is always how to shard.
-Serving one MoE on four chips turned that around: what decided the layout was a single number,
-the 704-wide expert, against a 256x256 MXU. I now check a model's matmul shapes before picking a
-parallelism strategy.
-
-**Speculative decoding is a dial, not a switch.** On GPUs I had seen a trained draft model speed
-up our RL rollouts by more than 4x. On TPU, MTP was a clear win at low load and a loss at k=4
-under heavy load. The right draft length is a property of your traffic, so measure it at the
-concurrency you actually serve.
-
-<!-- TODO(author): optional closing line on what vLLM-TorchTPU was like to use. -->
 
 ## Try it yourself
 
