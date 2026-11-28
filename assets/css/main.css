@@ -461,10 +461,12 @@ button { font: inherit; color: inherit; }
   background: var(--surface); transition: border-color .2s, box-shadow .2s, transform .2s;
 }
 .talk:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-1px); }
-.talk-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-3); }
+.talk-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-right: 84px; font-size: 13.5px; color: var(--text-3); }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); }
 .badge-alt { color: #0e7490; background: rgba(14, 165, 233, 0.1); }
-.talk-title { margin: 8px 0 4px; font-size: 18px; line-height: 1.45; letter-spacing: -0.02em; font-weight: 700; padding-right: 72px; }
+:root[data-theme="dark"] .badge-alt { color: #7dd3fc; background: rgba(56, 189, 248, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge-alt { color: #7dd3fc; background: rgba(56, 189, 248, 0.14); } }
+.talk-title { margin: 8px 0 4px; font-size: 18px; line-height: 1.45; letter-spacing: -0.02em; font-weight: 700; }
 .talk-title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .talk-summary { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.65; }
 .talk-link { position: absolute; top: 20px; right: 22px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text-3); transition: color .15s; }

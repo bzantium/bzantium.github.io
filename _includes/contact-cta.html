@@ -4,5 +4,5 @@
     <p class="cta-text">{{ include.text | default: "Want me to speak at your event, run a workshop, or collaborate on something? I'd love to hear from you." }}</p>
   </div>
   {%- assign _mail = site.contact_email | split: "@" -%}
-  <a class="button" href="#" data-mail-user="{{ _mail[0] }}" data-mail-domain="{{ _mail[1] }}">{% include icon.html name="mail" %} Get in touch</a>
+  <a class="button" href="{% if site.author.linkedin %}https://www.linkedin.com/in/{{ site.author.linkedin }}{% else %}{{ '/about/' | relative_url }}{% endif %}" data-mail-user="{{ _mail[0] }}" data-mail-domain="{{ _mail[1] }}">{% include icon.html name="mail" %} Get in touch</a>
 </aside>

@@ -21,6 +21,9 @@ author:
   scholar:    "https://scholar.google.com/citations?user=MHNVvuUAAAAJ"
   twitter:
 
+# Default social card. Layouts never show this image as a post cover.
+og_default: /img/og-default.png
+
 # Navigation (header)
 nav:
   - title: Posts
@@ -75,7 +78,7 @@ defaults:
   - scope: { path: "" }
     values:
       layout: page
-      image: /img/og-default.png   # social card fallback; posts with their own image override it
+      image: /img/og-default.png   # social card fallback (see og_default below)
 
 exclude:
   - README.md
