@@ -73,13 +73,13 @@ X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batc
 grads = grad_fn(w, X, Y)   # same jitted function; XLA adds the cross-device reductions
 ```
 
-This is the same idea our own training stack is built on. MaxText, the JAX library we use for pre-training at Kakao, scales by annotating how arrays are sharded rather than by writing per-device code. When going from a few chips to many is mostly a change to the mesh shape, experimenting gets a lot cheaper. If you do need explicit per-device control, such as custom collectives, `shard_map` is the tool for that.
+This is also the idea behind MaxText, Google's open-source JAX library for LLM training and a project I contribute to. It scales by annotating how arrays are sharded rather than by writing per-device code. When going from a few chips to many is mostly a change to the mesh shape, experimenting gets a lot cheaper. If you do need explicit per-device control, such as custom collectives, `shard_map` is the tool for that.
 
 Update: on recent JAX releases, `make_mesh` defaults to *explicit* sharding, where JAX asks you to spell out how ambiguous results should be sharded. Passing `AxisType.Auto`, as above, keeps the classic behavior where the compiler decides for you.
 
 ### Keras 3: no more cliff between easy and flexible
 
-JAX's functional style is powerful, but it can feel unfamiliar. That's where the session on training JAX models with `model.fit()` in Keras 3 came in, and it was the one that resonated with me most.
+JAX's functional style is powerful, but it can feel unfamiliar. That's where the session on training JAX models with `model.fit()` in Keras 3 came in.
 
 Keras has a design principle called **progressive disclosure of complexity**: simple things should take one line, and needing something slightly custom shouldn't force you to throw everything away and write a training loop from scratch.
 
@@ -127,7 +127,7 @@ The talk that framed this best for me was *"Agent is All You Need: building agen
     <img src="/img/posts/20250820/slide-agent-is-all-you-need.jpg" alt="Title slide: Agent is All You Need, building agents with ADK, A2A, MCP and Agent Engine" width="1600" height="1200" loading="lazy">
     <img src="/img/posts/20250820/slide-ai-third-shift.jpg" alt="Slide showing AI's third shift: from LLM, to Gemini 2.5 Pro with CoT and ToT, to agents with MCP and A2A" width="1600" height="1200" loading="lazy">
   </div>
-  <figcaption>"AI's third qualitative shift: the ability to connect and act." Hearing this from a company that builds products, not from Google, made it land harder.</figcaption>
+  <figcaption>"AI's third qualitative shift: the ability to connect and act." Two slides from Transsion's agent talk.</figcaption>
 </figure>
 
 It helps to keep the three pieces apart, because they are easy to mix up:
@@ -203,7 +203,7 @@ A few honest reflections, a week later.
 
 **Agents are turning into an engineering problem, not a prompt problem.** The most convincing part of the agent sessions wasn't any single demo. It was that the hard questions sounded like normal software questions: how components pass state, what can run in parallel, and where you want deterministic control flow. That's a much healthier place for the field to be.
 
-**Being there in person mattered.** I could have read about all of this online, but seeing a room full of developers building for global markets made it concrete in a way documentation can't. As a first-time GDE, it also reminded me why I wanted this role in the first place: to help close the distance between what's possible and what people actually get to use.
+**Being there in person mattered.** I could have read about all of this online, but a packed hall of developers building for global markets makes it concrete in a way documentation can't. As a first-time GDE, it was also a good reminder of what this role is for: helping close the distance between what's possible and what people actually get to use.
 
 <figure class="photo portrait">
   <img src="/img/posts/20250820/atrium.jpg" alt="The venue's multi-story atrium hung with I/O Connect China banners" width="1200" height="1600" loading="lazy">
