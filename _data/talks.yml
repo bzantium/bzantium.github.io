@@ -5,7 +5,7 @@
   kind: Talk
   url: "https://if.kakao.com/2026/session?sessionId=91"
   link_label: Watch
-  summary: "With Kyubeen Han: how we built the Kanana-2 SLMs, and how elastic training gave us a family of dense models in several sizes from a single training run."
+  summary: "How the Kanana-2 small language models were built, and how elastic training produced a family of dense models in several sizes from a single training run, instead of training each size from scratch."
 
 - title: "AI Hypercomputer: Resilient AI infrastructure at scale"
   event: Google Cloud Next 2026
@@ -13,7 +13,7 @@
   kind: Talk
   url: "https://youtu.be/cvpasuzUB0Q?t=941"
   link_label: Watch
-  summary: "Shared how we train large language models with JAX on Cloud TPUs."
+  summary: "Part of the AI Hypercomputer session on resilient training and serving infrastructure on Google Cloud. Shared how Kakao trains its large language models with JAX on Cloud TPUs."
 
 - title: "Contributing to the JAX Ecosystem"
   event: 2025 JAX & OpenXLA Fall DevLabs
@@ -21,6 +21,7 @@
   kind: Talk
   url: "https://www.youtube.com/watch?v=eEteyAjfaJs"
   link_label: Watch
+  summary: "A talk as a Google Developer Expert in AI on how developers can contribute to JAX and the libraries around it."
 
 - title: "Building and serving the next generation AI models with JAX"
   event: Google Cloud Next 2025
@@ -28,7 +29,7 @@
   kind: Talk
   url: "https://youtu.be/fcI9A-pjNlU?t=482"
   link_label: Watch
-  summary: "Shared how Kakao pre-trains the Kanana models with JAX on Cloud TPUs."
+  summary: "Part of the session on the JAX ecosystem on Google Cloud (MaxText, MaxDiffusion and the JAX libraries). Shared how Kakao pre-trains the Kanana models with JAX on Cloud TPUs."
 
 - title: "Kakao's journey with JAX and Cloud TPUs"
   event: Google Cloud Blog
@@ -36,4 +37,4 @@
   kind: Featured
   url: "https://cloud.google.com/blog/products/infrastructure-modernization/kakaos-journey-with-jax-and-cloud-tpus?hl=en"
   link_label: Read
-  summary: "A Google Cloud case study on the MaxText-based training stack we built and scaled to 768 TPU chips."
+  summary: "How Kakao moved its LLM training from GPUs to Cloud TPUs with JAX and MaxText: multi-source data blending with Grain, a 2.1B dense Kanana model and an 8B to 9.8B depth-upscaled model to validate the stack, and a 13.4B MoE (2.3B active) upcycled from the 2.1B model. Trillium TPUs gave a 2.7x throughput increase."
