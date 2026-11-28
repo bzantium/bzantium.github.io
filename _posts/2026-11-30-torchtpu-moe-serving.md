@@ -12,11 +12,12 @@ Gemma 4 26B-A4B is a mixture-of-experts (MoE) model with 26B parameters, of whic
 are active per token. That makes it cheap to decode and awkward to place: the expert weights
 dominate memory, but each token only touches a few experts.
 
-We served it on Cloud TPU v6e (Trillium) with vLLM-TorchTPU and measured the three choices
+We served it on Cloud TPU v6e (Trillium) with vLLM-TorchTPU and measured the four choices
 that moved throughput most:
 - how to split the model across chips;
 - whether multi-token prediction (MTP) pays off;
-- whether to use four chips or eight.
+- whether to use four chips or eight;
+- whether to serve FP8 or BF16 weights.
 
 The scripts, raw results and step-by-step setup are in the companion repo,
 [bzantium/gemma4-moe-tpu](https://github.com/bzantium/gemma4-moe-tpu), so you can rerun any table here.
@@ -25,6 +26,9 @@ The scripts, raw results and step-by-step setup are in the companion repo,
 
 ## TL;DR
 
+- **On vllm-torchtpu 0.33.0, serve the BF16 checkpoint.** With the same server flags, BF16 weights
+  ran 17-41% faster than the FP8 checkpoint on v6e-4, though they are twice the bytes. The other
+  sections compare FP8 runs with each other.
 - **Turn on expert parallelism.** TP + EP was the fastest layout on both slices, 17-40% faster
   than TP alone on v6e-8. Data parallelism inside one server lost everywhere.
 - **Use multi-token prediction, and pick the draft length by traffic and load.** Once a drafter
@@ -40,7 +44,7 @@ The scripts, raw results and step-by-step setup are in the companion repo,
 |---|---|
 | Hardware | Cloud TPU v6e-4 and v6e-8 (single host each) |
 | Software | vllm-torchtpu 0.33.0, torch 2.13.0, torch_tpu 0.2.0, jax 0.11.2, libtpu 0.0.50 |
-| Model | `RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic`: FP8 weights, FP8 KV cache, `--max-model-len 8192` |
+| Model | `RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic`: FP8 weights, FP8 KV cache, `--max-model-len 8192`. Section 4 compares `google/gemma-4-26B-A4B-it` (BF16) |
 | MTP drafter | `google/gemma-4-26B-A4B-it-assistant` |
 | Workload | `vllm bench serve`, 256-token random prompts, 128 output tokens, prefix caching off |
 | Sampling | Model defaults: temperature 1.0, top-k 64, top-p 0.95 (not greedy) |
@@ -261,10 +265,32 @@ column computed from the v6e-4 runs and requests split evenly:
 
 Pick v6e-8 for latency and two v6e-4s for throughput.
 
+## 4. FP8 or BF16 weights?
+
+Every run above used the FP8 checkpoint, which halves the bytes each decode step reads. We reran
+TP=4 + EP on v6e-4 with Google's BF16 checkpoint and the same flags, FP8 KV cache included.
+Output tokens/s:
+
+| Checkpoint | Workload | c=1 | c=8 | c=32 | c=64 |
+|---|---|---:|---:|---:|---:|
+| FP8 | Random, 256 in / 128 out | 108 | 741 | 1,813 | 2,336 |
+| **BF16** | Random, 256 in / 128 out | **152** | **990** | **2,228** | **2,810** |
+| FP8 | ShareGPT | 108 | 607 | 1,336 | 2,025 |
+| **BF16** | ShareGPT | **151** | **777** | **1,693** | **2,369** |
+
+- **BF16 won at every load, by 17-41%.** The gap was largest at one request.
+- **The bytes argument points the other way.** At one request a decode step is bound by reading
+  weights, so half the bytes should have helped most there. Instead, time per output token was
+  9 ms with FP8 and 6 ms with BF16.
+- **So the cost is in the FP8 compute path, not in memory bandwidth.** The v6e MXU multiplies BF16
+  and INT8, not FP8, so FP8 weights have to be converted before each matmul. On this release that
+  conversion costs more than the bytes it saves.
+
 ## What we recommend
 
 | Goal | Configuration |
 |---|---|
+| Weights on vllm-torchtpu 0.33.0 | The BF16 checkpoint with `--kv-cache-dtype fp8`: 17-41% faster than the FP8 checkpoint |
 | Chat traffic on v6e-4, any load | TP=4 + EP + MTP k=4: best or within 5% on ShareGPT at every load |
 | Hard-to-predict text on v6e-4, heavy load (32+ requests) | TP=4 + EP + MTP k=1 |
 | Hard-to-predict text on v6e-4, mixed load | TP=4 + EP + MTP k=3: within 5% of the best k at 1, 8 and 32 requests, -8% at 64 |
