@@ -175,15 +175,19 @@
     lb.appendChild(lbImg);
     document.body.appendChild(lb);
     lb.addEventListener("click", function () { lb.close(); });
-    lb.addEventListener("close", function () { document.documentElement.classList.remove("has-lightbox"); });
+    lb.addEventListener("close", function () {
+      document.documentElement.classList.remove("has-lightbox");
+      lbImg.removeAttribute("src");
+      lbImg.alt = "";
+    });
     zoomables.forEach(function (img) {
       img.classList.add("zoomable");
       img.setAttribute("tabindex", "0");
       img.setAttribute("role", "button");
-      img.setAttribute("aria-label", "Enlarge image: " + (img.alt || ""));
+      img.setAttribute("aria-label", img.alt ? "Enlarge image: " + img.alt : "Enlarge image");
       function open() {
         lbImg.src = img.currentSrc || img.src;
-        lbImg.alt = img.alt;
+        lbImg.alt = img.alt || "Enlarged image";
         document.documentElement.classList.add("has-lightbox");
         lb.showModal();
       }
