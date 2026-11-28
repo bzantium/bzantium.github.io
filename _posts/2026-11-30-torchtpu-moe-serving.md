@@ -27,9 +27,10 @@ The scripts, raw results and step-by-step setup are in the companion repo,
 
 - **Turn on expert parallelism.** TP + EP was the fastest layout on both slices, 17-40% faster
   than TP alone on v6e-8. Data parallelism inside one server lost everywhere.
-- **Use multi-token prediction, and pick the draft length by load.** Once a drafter bug was fixed,
-  MTP won at every load on v6e-4: 4 drafts for one request (2.1x), 1 draft at 64 requests (+18%).
-  On real chat text (ShareGPT) the gain at 64 requests was +51%.
+- **Use multi-token prediction, and pick the draft length by traffic and load.** Once a drafter
+  bug was fixed, MTP won at every load on v6e-4. On random prompts the best k fell from 4 at one
+  request (2.1x) to 1 at 64 (+18%). On real chat text (ShareGPT), k=4 was best or within 5% at
+  every load: 3.1x at one request, +51% at 64.
 - **v6e-4 does more per chip, v6e-8 is faster.** Twice the chips gave 1.36-1.45x the throughput,
   so for throughput, two v6e-4 servers beat one v6e-8 (+14% at 64 requests).
 
@@ -124,7 +125,7 @@ With it, 46-47% of drafted tokens were accepted at k=4, and 64% at k=2 on v6e-8.
 
 <span class="only-light"><img src="/img/posts/20261130/mtp_gain.png" alt="The best draft length falls as concurrency rises" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/mtp_gain-dark.png" alt="The best draft length falls as concurrency rises" loading="lazy"></span>
 
-On v6e-4 with TP=4 + EP, output tokens/s:
+On v6e-4 with TP=4 + EP and random 256-token prompts, output tokens/s:
 
 | | c=1 | c=8 | c=32 | c=64 |
 |---|---:|---:|---:|---:|
@@ -194,6 +195,23 @@ v6e-4 with ShareGPT conversations and with 4,096-token random prompts.
 
 ShareGPT outputs vary in length, so compare tokens/s within a row, not across rows.
 
+**On real text, the best k stays high.** ShareGPT, model-default sampling, output tokens/s:
+
+| | c=1 | c=8 | c=32 | c=64 | Draft acceptance | L |
+|---|---:|---:|---:|---:|---:|---:|
+| No MTP | 108 | 607 | 1,336 | 2,025 | | |
+| MTP k=1 | 177 | 1,076 | 2,198 | **3,060** | 93% | 1.93 |
+| MTP k=2 | 242 | **1,286** | 2,404 | 3,041 | 89% | 2.78 |
+| MTP k=4 | **340** | 1,222 | **2,534** | 3,059 | 80% | 4.22 |
+
+- **At 64 requests, all three draft lengths tie** within 1%. On random prompts, k=4 lost 29%
+  there.
+- **The reason is L.** On ShareGPT, k=4 emits 4.22 tokens per step, against 2.88 on random
+  prompts. The extra verification work per step is the same, so the point where it outweighs L
+  moves past 64 requests.
+- **With greedy decoding, k=4 won at every load:** 380, 1,694, 3,664 and 4,862 tokens/s, 2.2-3.4x
+  no MTP.
+
 ### Other server options
 
 With 256-token prompts, a larger `--max-num-batched-tokens` (8192),
@@ -247,8 +265,9 @@ Pick v6e-8 for latency and two v6e-4s for throughput.
 
 | Goal | Configuration |
 |---|---|
-| Throughput on v6e-4 under heavy load (32+ requests) | TP=4 + EP + MTP k=1 |
-| Mixed or moderate load on v6e-4 | TP=4 + EP + MTP k=3: within 5% of the best k at 1, 8 and 32 requests, -8% at 64 |
+| Chat traffic on v6e-4, any load | TP=4 + EP + MTP k=4: best or within 5% on ShareGPT at every load |
+| Hard-to-predict text on v6e-4, heavy load (32+ requests) | TP=4 + EP + MTP k=1 |
+| Hard-to-predict text on v6e-4, mixed load | TP=4 + EP + MTP k=3: within 5% of the best k at 1, 8 and 32 requests, -8% at 64 |
 | Lowest single-request latency | v6e-8, TP=8 + EP + MTP k=4 |
 | Throughput on v6e-8 under heavy load | TP=8 + EP |
 | Throughput from eight chips | Two v6e-4 servers, TP=4 + EP each (+14% over one v6e-8 at 64 requests) |
