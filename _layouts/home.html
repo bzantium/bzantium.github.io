@@ -12,7 +12,8 @@ layout: default
 </section>
 
 {%- comment -%} Featured: posts with `featured: true` in front matter, newest first, up to 5.
-     With none flagged, the 5 newest posts. The first is the large card, the rest a two-column grid. {%- endcomment -%}
+     With none flagged, the 5 newest. Bento: the first as the large card, up to four more in a
+     2x2 block beside it. {%- endcomment -%}
 {%- assign featured = site.posts | where: "featured", true -%}
 {%- if featured.size == 0 -%}{%- assign featured = site.posts -%}{%- endif -%}
 {%- assign featured_urls = "" -%}
@@ -21,20 +22,30 @@ layout: default
   <div class="section-head">
     <h2 class="section-title">Featured</h2>
   </div>
-  {%- for post in featured limit: 5 -%}
-    {%- assign featured_urls = featured_urls | append: post.url | append: "|" -%}
-    {%- if forloop.first -%}
-  {% include post-card.html post=post featured=true %}
-      {%- if forloop.length > 1 %}
-  <div class="featured-grid">
+  <div class="bento{% if featured.size == 1 %} is-single{% endif %}">
+    {%- for post in featured limit: 5 -%}
+      {%- assign featured_urls = featured_urls | append: post.url | append: "|" -%}
+      {%- if forloop.first -%}
+    {% include post-card.html post=post featured=true %}
+        {%- if forloop.length > 1 %}
+    <div class="bento-side">
+        {%- endif -%}
+      {%- else %}
+      <article class="mini-card">
+        {%- if post.image %}
+        <img src="{{ post.image | relative_url }}" alt="" loading="lazy" decoding="async">
+        {%- endif %}
+        <div class="mini-card-body">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+          <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+        </div>
+      </article>
       {%- endif -%}
-    {%- else %}
-    {% include post-card.html post=post featured=true compact=true %}
-    {%- endif -%}
-    {%- if forloop.last and forloop.length > 1 %}
+      {%- if forloop.last and forloop.length > 1 %}
+    </div>
+      {%- endif -%}
+    {%- endfor %}
   </div>
-    {%- endif -%}
-  {%- endfor %}
 </section>
 {%- endif -%}
 
