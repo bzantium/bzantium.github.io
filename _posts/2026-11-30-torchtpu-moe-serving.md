@@ -3,8 +3,8 @@ title: "Serving a 26B MoE on Cloud TPU v6e"
 subtitle: "Expert parallelism and multi-token prediction with vLLM-TorchTPU"
 description: "Gemma 4 26B-A4B on TPU v6e-4 and v6e-8: why expert parallelism beats tensor parallelism for small experts, why the best MTP draft length falls with load, and what four versus eight chips buys."
 date: 2026-11-30 09:00:00 +0900
-image: /img/posts/20261130/layouts_v6e8.png
-image_alt: "Output tokens per second for three parallel layouts on TPU v6e-8"
+image: /img/posts/20261130/cover.png
+image_alt: "Eight TPU chips holding experts, next to the measured TP=8 + EP throughput line"
 tags: [TPU, vLLM, MoE, Speculative Decoding, TorchTPU]
 ---
 Gemma 4 26B-A4B is a mixture-of-experts (MoE) model with 26B parameters, of which about 4B
