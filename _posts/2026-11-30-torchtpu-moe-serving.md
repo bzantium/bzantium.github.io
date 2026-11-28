@@ -26,11 +26,12 @@ The scripts, raw results and step-by-step setup are in the companion repo,
 ## TL;DR
 
 - **Turn on expert parallelism.** TP + EP was the fastest layout on both slices, 17-40% faster
-  than TP alone on v6e-8. Data parallelism lost everywhere.
+  than TP alone on v6e-8. Data parallelism inside one server lost everywhere.
 - **Use multi-token prediction, and pick the draft length by load.** Once a drafter bug was fixed,
   MTP won at every load on v6e-4: 4 drafts for one request (2.1x), 1 draft at 64 requests (+18%).
   On real chat text (ShareGPT) the gain at 64 requests was +51%.
-- **v6e-4 does more per chip, v6e-8 is faster.** Twice the chips gave 1.36-1.45x the throughput.
+- **v6e-4 does more per chip, v6e-8 is faster.** Twice the chips gave 1.36-1.45x the throughput,
+  so for throughput, two v6e-4 servers beat one v6e-8 (+14% at 64 requests).
 
 ## Setup
 
@@ -56,7 +57,7 @@ vLLM has three ways to spread a model over chips:
 - **Tensor parallelism (TP):** every chip holds a slice of every weight.
 - **Expert parallelism (EP):** whole experts are distributed across the chips, and tokens are
   routed to them.
-- **Data parallelism (DP):** independent replicas, each serving its own requests.
+- **Data parallelism (DP):** several replicas inside one server, each taking its own requests.
 
 On v6e-8, output tokens/s:
 
@@ -87,10 +88,14 @@ On v6e, EP fails at startup unless the SparseCore MoE kernel is turned off. The 
 `num_row_partitions=16 must be <= num_simd_lanes=8`. Set `USE_MOE_SPARSE_CORE=0` to use the
 TensorCore path, which every EP number here uses.
 
-DP lost at every concurrency. Decoding a single request is bound by reading weights, and a
-DP=2 x TP=4 replica reads them with four chips instead of eight. Its time per output token at one
-request was 12 ms, against 6 ms for TP=8 + EP. More requests hide this: the gap shrank from -51%
-at one request to -12% at 64. DP may come out ahead beyond the loads we measured.
+DP lost at every concurrency, because its replicas are not independent. With
+`--data-parallel-size 2 --enable-expert-parallel`, vLLM spreads the experts over all eight chips:
+- every MoE layer exchanges tokens between the two replicas;
+- a replica with no requests still runs a dummy step, so both stay in lockstep.
+
+At one request, time per output token was 12 ms, against 6 ms for TP=8 + EP. The gap shrank from
+-51% at one request to -12% at 64. Fully independent servers are a different setup, covered in
+[section 3](#3-four-chips-or-eight).
 
 ## 2. Does multi-token prediction pay off?
 
@@ -207,7 +212,21 @@ requests and 1.45x at one.
   - The host still schedules every step.
   - Each expert slice at 8 chips is less efficient on the MXU, as shown above.
 - **Latency:** time per output token at one request fell from 9 ms to 6 ms, not to 4.5 ms.
-- **Per chip:** v6e-4 serves more tokens. v6e-8 is the one to pick when latency matters.
+
+**Two v6e-4s or one v6e-8?** v6e is priced per chip, so the alternative to one v6e-8 is two v6e-4
+servers, each running TP=4 + EP, behind a load balancer. Output tokens/s, with the two-server
+column computed from the v6e-4 runs and requests split evenly:
+
+| Total concurrent requests | One v6e-8, TP=8 + EP | Two v6e-4, TP=4 + EP each |
+|---|---:|---:|
+| 1 | **157** | 108 |
+| 64 (32 per server) | 3,186 | **3,626** |
+
+- **At one request, v6e-8 is faster.** It reads the weights with eight chips: 6 ms per token
+  against 9 ms.
+- **Under load, two v6e-4s deliver 14% more.** Each four-chip server does more per chip.
+
+Pick v6e-8 for latency and two v6e-4s for throughput.
 
 ## What we recommend
 
@@ -217,7 +236,8 @@ requests and 1.45x at one.
 | Mixed or moderate load on v6e-4 | TP=4 + EP + MTP k=3: within 5% of the best k at 1, 8 and 32 requests, -8% at 64 |
 | Lowest single-request latency | v6e-8, TP=8 + EP + MTP k=4 |
 | Throughput on v6e-8 under heavy load | TP=8 + EP |
-| Avoid | DP at this model size; DP together with MTP |
+| Throughput from eight chips | Two v6e-4 servers, TP=4 + EP each (+14% over one v6e-8 at 64 requests) |
+| Avoid | DP inside one server at this model size; DP together with MTP |
 
 EP needs `USE_MOE_SPARSE_CORE=0`, and MTP needs `--gpu-memory-utilization 0.6` (0.8 and 0.9 fail
 to reserve memory with the drafter loaded).
