@@ -1,59 +1,90 @@
 ---
 layout: default
 ---
-
-<!-- Page Header -->
-{% if page.background %}
-<header class="masthead" style="background-image: url('{{ page.background | prepend: site.baseurl | replace: '//', '/' }}')">
-  {% else %}
-  <header class="masthead">
-    {% endif %}
-    <div class="overlay"></div>
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-8 col-md-10 mx-auto">
-          <div class="post-heading">
-            <h1>{{ page.title }}</h1>
-            {% if page.subtitle %}
-            <h2 class="subheading">{{ page.subtitle }}</h2>
-            {% endif %}
-            <span class="meta">Posted by
-              <a href="#">{% if page.author %}{{ page.author }}{% else %}{{ site.author }}{% endif %}</a>
-              on {{ page.date | date: '%B %d, %Y' }} &middot; {% include read_time.html
-              content=page.content %}
-            </span>
-          </div>
+{%- capture share_url -%}{{ page.url | absolute_url }}{%- endcapture -%}
+<article class="post" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="post-header container narrow">
+    <a class="back-link" href="{{ '/posts/' | relative_url }}">{% include icon.html name="arrow-left" %} All posts</a>
+    {%- if page.tags.size > 0 -%}
+    <ul class="tags">
+      {%- for tag in page.tags -%}
+      <li><a class="tag" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a></li>
+      {%- endfor -%}
+    </ul>
+    {%- endif -%}
+    <h1 class="post-title" itemprop="headline">{{ page.title }}</h1>
+    {% if page.subtitle %}<p class="post-subtitle">{{ page.subtitle }}</p>{% endif %}
+    <div class="post-byline">
+      <img class="avatar" src="{{ site.author.avatar }}" alt="" width="40" height="40">
+      <div>
+        <div class="byline-name" itemprop="author">{{ page.author | default: site.author.name }}</div>
+        <div class="meta">
+          <time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%B %-d, %Y" }}</time>
+          <span class="sep" aria-hidden="true"></span>
+          <span>{% include reading-time.html content=content %}</span>
         </div>
       </div>
     </div>
   </header>
 
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-8 col-md-10 mx-auto">
+  {%- if page.image -%}
+  <figure class="post-cover container wide">
+    <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title }}" itemprop="image" fetchpriority="high">
+    {% if page.image_caption %}<figcaption>{{ page.image_caption }}</figcaption>{% endif %}
+  </figure>
+  {%- endif -%}
 
+  <div class="post-layout container">
+    <div class="post-main">
+      <div class="prose" id="post-content" itemprop="articleBody">
         {{ content }}
+      </div>
 
-        <hr>
-
-        <div class="clearfix">
-
-          {% if page.previous.url %}
-          <a class="btn btn-primary float-left" href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}" data-toggle="tooltip" data-placement="top" title="{{ page.previous.title }}">&larr; Previous<span class="d-none d-md-inline">
-              Post</span></a>
-          {% endif %}
-          {% if page.next.url %}
-          <a class="btn btn-primary float-right" href="{{ page.next.url | prepend: site.baseurl | replace: '//', '/' }}" data-toggle="tooltip" data-placement="top" title="{{ page.next.title }}">Next<span class="d-none d-md-inline">
-              Post</span> &rarr;</a>
-          {% endif %}
-
+      <footer class="post-footer">
+        <div class="share">
+          <span class="share-label">Share</span>
+          <a class="icon-btn" href="https://x.com/intent/post?url={{ share_url | url_encode }}&text={{ page.title | url_encode }}" target="_blank" rel="noopener" aria-label="Share on X">{% include icon.html name="x" %}</a>
+          <a class="icon-btn" href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn">{% include icon.html name="linkedin" %}</a>
+          <button class="icon-btn" type="button" data-copy-link="{{ share_url }}" aria-label="Copy link">{% include icon.html name="link" %}</button>
         </div>
 
-      </div>
-    </div>
-  </div>
+        <aside class="author-card">
+          <img class="avatar" src="{{ site.author.avatar }}" alt="" width="64" height="64">
+          <div>
+            <p class="author-name">{{ site.author.name }}</p>
+            <p class="author-bio">{{ site.author.bio }}</p>
+            {% include social.html %}
+          </div>
+        </aside>
 
-<script type="text/x-mathjax-config">
-  MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
-</script>
-<script type="text/javascript" src="http://cdn.mathjax.org/math..."></script>
+        {%- if page.previous or page.next -%}
+        <nav class="post-nav" aria-label="More posts">
+          {%- if page.previous -%}
+          <a class="post-nav-item prev" href="{{ page.previous.url | relative_url }}">
+            <span class="label">{% include icon.html name="arrow-left" %} Previous</span>
+            <span class="title">{{ page.previous.title }}</span>
+          </a>
+          {%- else -%}<span></span>{%- endif -%}
+          {%- if page.next -%}
+          <a class="post-nav-item next" href="{{ page.next.url | relative_url }}">
+            <span class="label">Next {% include icon.html name="arrow-right" %}</span>
+            <span class="title">{{ page.next.title }}</span>
+          </a>
+          {%- endif -%}
+        </nav>
+        {%- endif -%}
+
+        {% if page.comments %}{% include comments.html %}{% endif %}
+      </footer>
+    </div>
+
+    {%- if page.toc -%}
+    <aside class="toc" aria-label="Table of contents">
+      <div class="toc-inner">
+        <p class="toc-title">On this page</p>
+        <nav id="toc"></nav>
+      </div>
+    </aside>
+    {%- endif -%}
+  </div>
+</article>

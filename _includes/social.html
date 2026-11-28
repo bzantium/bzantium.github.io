@@ -1,0 +1,18 @@
+<ul class="social">
+  {%- if site.author.github -%}
+  <li><a href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener" aria-label="GitHub">{% include icon.html name="github" %}</a></li>
+  {%- endif -%}
+  {%- if site.author.linkedin -%}
+  <li><a href="https://www.linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn">{% include icon.html name="linkedin" %}</a></li>
+  {%- endif -%}
+  {%- if site.author.scholar -%}
+  <li><a href="{{ site.author.scholar }}" target="_blank" rel="noopener" aria-label="Google Scholar">{% include icon.html name="scholar" %}</a></li>
+  {%- endif -%}
+  {%- if site.author.twitter -%}
+  <li><a href="https://x.com/{{ site.author.twitter }}" target="_blank" rel="noopener" aria-label="X">{% include icon.html name="x" %}</a></li>
+  {%- endif -%}
+  {%- if site.author.email -%}
+  <li><a href="mailto:{{ site.author.email }}" aria-label="Email">{% include icon.html name="mail" %}</a></li>
+  {%- endif -%}
+  <li><a href="{{ '/feed.xml' | relative_url }}" aria-label="RSS">{% include icon.html name="rss" %}</a></li>
+</ul>

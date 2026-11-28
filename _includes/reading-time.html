@@ -1,0 +1,7 @@
+{%- comment -%} Reading time in minutes (~230 wpm), excluding code blocks. {%- endcomment -%}
+{%- assign _parts = include.content | split: "<pre" -%}
+{%- assign _text = _parts | first -%}
+{%- for _p in _parts offset: 1 -%}{%- assign _after = _p | split: "</pre>" | last -%}{%- assign _text = _text | append: " " | append: _after -%}{%- endfor -%}
+{%- assign _words = _text | strip_html | number_of_words -%}
+{%- assign _min = _words | divided_by: 230 -%}{%- if _min < 1 -%}{%- assign _min = 1 -%}{%- endif -%}
+{{- _min }} min read
