@@ -9,7 +9,7 @@ redirect_from:
 ---
 
 <div class="about-intro">
-  <img class="avatar" src="{{ site.author.avatar }}" alt="{{ site.author.name }}" width="96" height="96">
+  <img class="avatar" src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" width="96" height="96">
   <div>
     <p class="about-name">{{ site.author.name }}</p>
     <p class="about-role">Research Scientist at TwelveLabs and Google Developer Expert in AI/ML</p>
