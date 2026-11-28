@@ -27,7 +27,7 @@ layout: default
     </div>
   </header>
 
-  {%- if page.image and page.image != site.og_default -%}
+  {%- if page.image and page.image != site.og_default and page.hide_cover != true -%}
   <figure class="post-cover container wide">
     <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title }}" itemprop="image" fetchpriority="high">
     {% if page.image_caption %}<figcaption>{{ page.image_caption }}</figcaption>{% endif %}
