@@ -19,7 +19,7 @@ that moved throughput most:
 - whether to use four chips or eight.
 
 The scripts, raw results and step-by-step setup are in the companion repo,
-[bzantium/torchtpu-moe-serving](https://github.com/bzantium/torchtpu-moe-serving), so you can rerun any table here.
+[bzantium/gemma4-moe-tpu](https://github.com/bzantium/gemma4-moe-tpu), so you can rerun any table here.
 
 <span class="only-light"><img src="/img/posts/20261130/layouts_v6e8.png" alt="TP=8 + EP leads at every concurrency on v6e-8" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/layouts_v6e8-dark.png" alt="TP=8 + EP leads at every concurrency on v6e-8" loading="lazy"></span>
 
@@ -47,7 +47,7 @@ The scripts, raw results and step-by-step setup are in the companion repo,
 
 Each concurrency sweep ran twice on the same server, and we report the second pass (see
 [Try it yourself](#try-it-yourself) for why). Every number in this post, including p99 latencies
-and the raw `vllm bench serve` JSON, is in the [results folder](https://github.com/bzantium/torchtpu-moe-serving/tree/main/results) of the
+and the raw `vllm bench serve` JSON, is in the [results folder](https://github.com/bzantium/gemma4-moe-tpu/tree/main/results) of the
 companion repo.
 
 ## 1. Which parallel layout?
@@ -231,7 +231,7 @@ to reserve memory with the drafter loaded).
 
 ## Try it yourself
 
-The [companion repo](https://github.com/bzantium/torchtpu-moe-serving) has the scripts behind every run in this post, including the sweep
+The [companion repo](https://github.com/bzantium/gemma4-moe-tpu) has the scripts behind every run in this post, including the sweep
 driver and the plots. The minimal version, one server and one sweep, is below.
 
 ```bash
@@ -241,8 +241,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 pip install --extra-index-url https://download.pytorch.org/whl/cpu vllm-torchtpu
 
 # Until vllm-project/vllm-torchtpu#3864 is released: load the MTP drafter's LM head
-git clone https://github.com/bzantium/torchtpu-moe-serving
-bash torchtpu-moe-serving/scripts/vm/patch_mtp_head.sh
+git clone https://github.com/bzantium/gemma4-moe-tpu
+bash gemma4-moe-tpu/scripts/vm/patch_mtp_head.sh
 
 USE_MOE_SPARSE_CORE=0 vllm serve RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic \
   --tensor-parallel-size 4 --enable-expert-parallel \
@@ -271,7 +271,7 @@ Two things that will save you time:
 <span class="only-light"><img src="/img/posts/20261130/cold_vs_warm.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/cold_vs_warm-dark.png" alt="One benchmark pass understated TP=4 + EP by up to 41%" loading="lazy"></span>
 
 Further reading:
-- [Code, scripts and raw results for this post](https://github.com/bzantium/torchtpu-moe-serving)
+- [Code, scripts and raw results for this post](https://github.com/bzantium/gemma4-moe-tpu)
 - [Introducing vLLM TorchTPU](https://vllm.ai/blog/2026-10-20-vllm-torchtpu)
 - [vLLM-TorchTPU documentation](https://vllm-torchtpu.readthedocs.io/en/latest/)
 - [Gemma 4 26B-A4B recipe (vLLM)](https://recipes.vllm.ai/Google/gemma-4-26B-A4B-it)
