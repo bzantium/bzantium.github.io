@@ -73,7 +73,7 @@ X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batc
 grads = grad_fn(w, X, Y)   # same jitted function; XLA adds the cross-device reductions
 ```
 
-This is also the idea behind MaxText, Google's open-source JAX library for LLM training and a project I contribute to. It scales by annotating how arrays are sharded rather than by writing per-device code. When going from a few chips to many is mostly a change to the mesh shape, experimenting gets a lot cheaper. If you do need explicit per-device control, such as custom collectives, `shard_map` is the tool for that.
+This is the same idea our own training stack was built on. MaxText, Google's open-source JAX library for LLM training, which we used for pre-training at Kakao and which I contribute to, scales by annotating how arrays are sharded rather than by writing per-device code. When going from a few chips to many is mostly a change to the mesh shape, experimenting gets a lot cheaper. If you do need explicit per-device control, such as custom collectives, `shard_map` is the tool for that.
 
 Update: on recent JAX releases, `make_mesh` defaults to *explicit* sharding, where JAX asks you to spell out how ambiguous results should be sharded. Passing `AxisType.Auto`, as above, keeps the classic behavior where the compiler decides for you.
 
