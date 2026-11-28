@@ -1,0 +1,190 @@
+(function () {
+  "use strict";
+  var root = document.documentElement;
+
+  /* ---------- Theme toggle ---------- */
+  function currentTheme() {
+    var t = root.getAttribute("data-theme");
+    if (t) return t;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  var themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: next } } }, "https://giscus.app");
+    });
+  }
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById("menu-toggle");
+  var nav = document.getElementById("site-nav");
+  if (menuBtn && nav) {
+    menuBtn.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  /* ---------- Toast ---------- */
+  var toastEl;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "toast";
+      toastEl.setAttribute("role", "status");
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(function () { toastEl.classList.remove("is-visible"); }, 1800);
+  }
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  document.querySelectorAll("[data-copy-link]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      copy(btn.getAttribute("data-copy-link")).then(function () { toast("Link copied"); }, function () { toast("Could not copy the link"); });
+    });
+  });
+
+  /* ---------- Giscus comments (loaded with the current theme) ---------- */
+  var comments = document.getElementById("giscus");
+  if (comments) {
+    var gs = document.createElement("script");
+    gs.src = "https://giscus.app/client.js";
+    gs.async = true;
+    gs.crossOrigin = "anonymous";
+    var attrs = comments.dataset;
+    Object.keys(attrs).forEach(function (k) {
+      gs.setAttribute("data-" + k.replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }), attrs[k]);
+    });
+    gs.setAttribute("data-theme", currentTheme());
+    comments.appendChild(gs);
+  }
+
+  /* ---------- Email links (address assembled at runtime to deter scrapers) ---------- */
+  document.querySelectorAll("a[data-mail-user]").forEach(function (a) {
+    a.href = "mailto:" + a.getAttribute("data-mail-user") + "@" + a.getAttribute("data-mail-domain");
+  });
+
+  var content = document.getElementById("post-content");
+
+  /* ---------- Code blocks: language label + copy ---------- */
+  if (content) {
+    // Markdown fences render as div.highlighter-rouge; {% highlight %} renders as figure.highlight.
+    var blocks = Array.prototype.filter.call(
+      content.querySelectorAll("div.highlighter-rouge, figure.highlight"),
+      function (el) { return el.tagName === "DIV" || !el.closest(".highlighter-rouge"); }
+    );
+    blocks.forEach(function (block) {
+      var codeEl = block.querySelector("code[data-lang]");
+      var m = block.className.match(/language-(\S+)/);
+      var lang = m ? m[1] : (codeEl ? codeEl.getAttribute("data-lang") : "code");
+      if (lang === "plaintext") lang = "text";
+      var wrap = document.createElement("div");
+      wrap.className = "code-block";
+      var header = document.createElement("div");
+      header.className = "code-header";
+      header.innerHTML = '<span>' + lang + '</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button>';
+      var inner = block.tagName === "FIGURE" ? block.querySelector("pre") : (block.querySelector(".highlight") || block.firstElementChild);
+      if (!inner) return;
+      inner.parentNode.insertBefore(wrap, inner);
+      wrap.appendChild(header);
+      wrap.appendChild(inner);
+      var btn = header.querySelector("button");
+      btn.addEventListener("click", function () {
+        var code = wrap.querySelector("pre code") || wrap.querySelector("pre");
+        copy(code.innerText.replace(/\n$/, "")).then(function () {
+          btn.textContent = "Copied";
+          btn.classList.add("is-copied");
+          setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("is-copied"); }, 1600);
+        }, function () { toast("Could not copy the code"); });
+      });
+    });
+
+    /* ---------- Heading anchors + TOC ---------- */
+    var headings = Array.prototype.slice.call(content.querySelectorAll("h2[id], h3[id]"));
+    headings.forEach(function (h) {
+      var a = document.createElement("a");
+      a.className = "anchor";
+      a.href = "#" + h.id;
+      a.setAttribute("aria-label", "Link to this section");
+      a.textContent = "#";
+      h.insertBefore(a, h.firstChild);
+    });
+
+    var tocEl = document.getElementById("toc");
+    if (tocEl && headings.length > 1) {
+      var list = document.createElement("ol");
+      var currentSub = null;
+      var links = [];
+      headings.forEach(function (h) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = "#" + h.id;
+        a.textContent = h.textContent.replace(/^#/, "").trim();
+        li.appendChild(a);
+        links.push(a);
+        if (h.tagName === "H2") {
+          list.appendChild(li);
+          currentSub = document.createElement("ol");
+          li.appendChild(currentSub);
+        } else {
+          (currentSub || list).appendChild(li);
+        }
+      });
+      list.querySelectorAll("ol:empty").forEach(function (o) { o.remove(); });
+      tocEl.appendChild(list);
+
+      var setActive = function () {
+        var y = window.scrollY + 120;
+        var idx = -1;
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].offsetTop <= y) idx = i; else break;
+        }
+        links.forEach(function (l, i) { l.classList.toggle("is-active", i === idx); });
+      };
+      window.addEventListener("scroll", setActive, { passive: true });
+      setActive();
+    } else if (tocEl) {
+      var aside = tocEl.closest(".toc");
+      if (aside) aside.remove();
+    }
+  }
+
+  /* ---------- Scroll: header border, progress, back-to-top ---------- */
+  var header = document.getElementById("site-header");
+  var progress = document.getElementById("read-progress");
+  var toTop = document.getElementById("to-top");
+  var ticking = false;
+  function onScroll() {
+    var y = window.scrollY;
+    if (header) header.classList.toggle("is-scrolled", y > 8);
+    if (toTop) toTop.classList.toggle("is-visible", y > 600);
+    if (progress && content) {
+      var start = content.offsetTop;
+      var end = start + content.offsetHeight - window.innerHeight;
+      var p = Math.min(1, Math.max(0, (y - start + 200) / Math.max(1, end - start + 200)));
+      progress.style.transform = "scaleX(" + p + ")";
+    }
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
+  }, { passive: true });
+  onScroll();
+  if (toTop) toTop.addEventListener("click", function () { window.scrollTo({ top: 0 }); });
+})();

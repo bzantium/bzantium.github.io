@@ -1,38 +1,99 @@
 ---
-layout: page
-title: Minho Ryu
-description: Language Model Engineer
-background: '/img/bg-about.jpg'
+title: About
+description: A little about me, and how I got here.
+permalink: /about/
+redirect_from:
+  - /about.html
+  - /contact.html
+  - /contact/
 ---
 
-<h2>Work Experience</h2>
-<ul>
-<li><b style="margin: 0;">Language Model Training, Kakao</b></li>
-<p style="margin: 0; font-size: 15px">Aug. 2023 - Current</p>
+<div class="about-intro">
+  <img class="avatar" src="{{ site.author.avatar }}" alt="{{ site.author.name }}" width="96" height="96">
+  <div>
+    <p class="about-name">{{ site.author.name }}</p>
+    <p class="about-role">Research Scientist at TwelveLabs and Google Developer Expert in AI/ML</p>
+    {% include social.html %}
+  </div>
+</div>
 
-<li><b style="margin: 0;">SK T-Brain, SK Telecom</b></li>
-<p style="margin: 0; font-size: 15px">Mar. 2020 - Aug. 2023</p>
+Hi, I'm Minho. I fell in love with the idea of machines that can understand people back in grad school, while studying natural language processing, and somehow I've been chasing that idea ever since.
 
-<li><b style="margin-bottom: 0; margin-top: 10px;">Clova AI Research, Naver Corporation</b></li>
-<p style="margin: 0; font-size: 15px">Jul. 2019 - Oct. 2019</p>
-</ul>
+These days I'm a **research scientist at [TwelveLabs](https://www.twelvelabs.io)**, where I work on Pegasus, our video language model, helping it train faster and run more efficiently. Before that, I spent a little over three years at **Kakao** building the Kanana family of language models: everything from large pre-training runs on GPUs and TPUs to the small models that now quietly run inside KakaoTalk. Earlier still, I worked at SK Telecom and volunteered with the EleutherAI community on the side, where we trained and released Polyglot-Ko, one of the first open-source Korean language models.
 
-<h2>Advocate Experience</h2>
-<ul>
-<li><b style="margin: 0;">AI GDE, Google Developer Experts</b></li>
-<p style="margin: 0; font-size: 15px">Apr. 2025 - Current</p>
-</ul>
+Since 2025, I've been a **Google Developer Expert in AI/ML**. That role gave me an excuse to do something I already loved: talk with other developers, give talks at events like Google Cloud Next, and contribute back to the open-source tools I use every day, like JAX, MaxText, and Hugging Face Transformers.
 
-<h2>Education</h2>
+I care about technology, but I care just as much about how it changes the way people work and build. So on this blog I try to write in a way that is approachable without being shallow. If anything here sparks a thought, or you just want to say hi, my inbox is always open.
 
-<ul>
-<li><b style="margin-bottom: 0;">Hanyang University</b></li>
-<p style="margin: 0; font-size: 15px">Mar. 2018 - Feb. 2020</p>
-<p style="margin: 0"><i>M.S. in Industrial Engineering</i></p>
-<p style="margin: 0; font-size: 15px">- Specialization: Natural Language Processing, Machine Learning</p>
+## Experience
 
-<li><b style="margin-bottom: 0; margin-top: 10px">Hanyang University</b></li>
-<p style="margin: 0; font-size: 15px">Mar. 2012 - Feb. 2018</p>
-<p style="margin: 0"><i>B.S. in Industrial Engineering</i></p>
-<p style="margin: 0; font-size: 15px">- Minor in Mathmatics</p>
-</ul>
+<ol class="timeline">
+  <li>
+    <span class="when">Nov 2026 — Present</span>
+    <p class="what">Research Scientist</p>
+    <p class="where">TwelveLabs</p>
+    <p class="desc">Training and serving Pegasus, a video language model</p>
+  </li>
+  <li>
+    <span class="when">Aug 2023 — Nov 2026</span>
+    <p class="what">Sr. AI Research Engineer</p>
+    <p class="where">Kakao</p>
+    <p class="desc">Pre-training, post-training, and small models for the Kanana LLM family</p>
+  </li>
+  <li>
+    <span class="when">Mar 2022 — Aug 2023</span>
+    <p class="what">ML Research Engineer (Volunteer)</p>
+    <p class="where">EleutherAI</p>
+    <p class="desc">Co-led the open-source Polyglot-Ko models</p>
+  </li>
+  <li>
+    <span class="when">Mar 2020 — Aug 2023</span>
+    <p class="what">T-Brain</p>
+    <p class="where">SK Telecom</p>
+    <p class="desc">Tokenizers for Korean and code, and the generative AI Eraser feature</p>
+  </li>
+  <li>
+    <span class="when">Jul 2019 — Oct 2019</span>
+    <p class="what">Research Intern</p>
+    <p class="where">Naver</p>
+    <p class="desc">Knowledge distillation for BERT compression</p>
+  </li>
+</ol>
+
+## Community
+
+<ol class="timeline">
+  <li>
+    <span class="when">May 2025 — Present</span>
+    <p class="what">Google Developer Expert, AI/ML</p>
+    <p class="where">Speaker at Google Cloud Next 2025 &amp; 2026 and the 2025 JAX &amp; OpenXLA DevLabs</p>
+  </li>
+  <li>
+    <span class="when">Ongoing</span>
+    <p class="what">Open-source contributor</p>
+    <p class="where">JAX, MaxText, Grain, Optax, KerasHub, Hugging Face Transformers, NVIDIA Megatron-Bridge, LM Evaluation Harness</p>
+  </li>
+</ol>
+
+## Selected Publications
+
+- **Kanana: Compute-efficient Bilingual Language Models** — Kanana LLM Team, 2025. [arXiv](https://arxiv.org/abs/2502.18934)
+- **A Technical Report for Polyglot-Ko: Open-Source Large-Scale Korean Language Models** — H. Ko, K. Yang, M. Ryu, et al., 2023. [arXiv](https://arxiv.org/abs/2306.02254)
+- **Knowledge Distillation for BERT Unsupervised Domain Adaptation** — M. Ryu, K. Lee, 2020. [arXiv](https://arxiv.org/abs/2010.11478)
+
+## Education
+
+<ol class="timeline">
+  <li>
+    <span class="when">2018 — 2020</span>
+    <p class="what">M.S. in Industrial Engineering</p>
+    <p class="where">Hanyang University</p>
+    <p class="desc">Natural Language Processing, Machine Learning</p>
+  </li>
+  <li>
+    <span class="when">2012 — 2018</span>
+    <p class="what">B.S. in Industrial Engineering</p>
+    <p class="where">Hanyang University</p>
+    <p class="desc">Minor in Mathematics</p>
+  </li>
+</ol>
