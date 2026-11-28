@@ -1,7 +1,7 @@
 ---
 title: "Google I/O Connect China 2025 Through the Eyes of an AI GDE"
-subtitle: "A glimpse of the next era of development, through JAX and ADK"
-description: "My recap of Google I/O Connect China 2025 as an AI GDE: how JAX, TPUs, and Keras 3 are making high-performance AI accessible, and how ADK turns AI agents into building blocks for multi-agent systems."
+subtitle: "What a JAX-on-TPU practitioner took home from Shanghai: Keras 3, modern JAX parallelism, and agents built with ADK"
+description: "My recap of Google I/O Connect China 2025 as a first-time AI GDE: why Keras 3 on JAX matters, what pmap's retirement says about where JAX is headed, and how ADK turns agents into composable building blocks."
 date: 2025-08-20 09:00:00 +0900
 image: /img/posts/20250820/google_io_connect.jpg
 image_alt: "Group photo of attendees at Google I/O Connect China 2025"
@@ -9,265 +9,205 @@ tags: [Google I/O, JAX, Keras, AI Agent]
 redirect_from:
   - /2025/08/20/1.html
 ---
-Hello! I recently had the chance to attend **Google I/O Connect China 2025 in Shanghai as an AI GDE (Google Developer Expert)**. Unlike the main I/O in May, which centers on product announcements, I/O Connect is packed with in-depth technical sessions and workshops built for working developers. It was my first time attending after being selected as an AI GDE this year, so my expectations were high.
+Last week I was in Shanghai for **Google I/O Connect China 2025** (August 13–14). It was my first Google event since being selected as an AI GDE (Google Developer Expert) earlier this year, so I went in with high expectations.
 
-Once again, the energy on site was electric, and I came away feeling like I'd had a sneak peek at the future of development. There were many great sessions, but the ones that excited me most were in the AI and Cloud tracks. In this post, I want to take a deeper (and hopefully fun) look at the technologies I believe will change how we build and use AI: **JAX, TPUs, and the new paradigm of AI agents**.
+<figure class="photo">
+  <img src="/img/posts/20250820/venue.jpg" alt="The Google logo on the glass front of the conference venue in Shanghai, with entry tents outside" loading="lazy">
+  <figcaption>Day one, a little before the doors opened.</figcaption>
+</figure>
+
+If you haven't been to an I/O Connect before: it isn't the big product-launch keynote you watch in May. It's the follow-up, a regional event where Google's engineers walk developers through how to actually build with what was announced. The Shanghai edition had a clear audience in mind, Chinese developers building products for global markets, and the main stage covered Gemini 2.5, the Gemma open models, and generative media models like Veo 3 and Imagen 4.
+
+<figure class="photo">
+  <img src="/img/posts/20250820/main-stage.jpg" alt="A packed main hall under purple stage lights, minutes before the keynote" loading="lazy">
+  <figcaption>The main hall, three minutes before the keynote.</figcaption>
+</figure>
+
+I spent most of my time in the AI and Cloud tracks. This post isn't a session-by-session transcript. It's the two ideas I keep coming back to a week later, seen through the lens of my day job: at Kakao, I pre-train large language models with JAX on Cloud TPUs.
+
+> **TL;DR**
+> - **Keras 3 on JAX** lets you keep `model.fit()` and still drop down to a custom, stateless training step when you need to. The cliff between "easy" and "flexible" is mostly gone.
+> - **Parallelism in JAX has moved on from `pmap`.** The modern way is to describe how your data is sharded and let `jit` do the rest.
+> - **ADK** makes agents feel like ordinary software components: a few agent types you compose into pipelines, instead of one giant prompt.
 
 ---
 
-## 1. High-performance AI for everyone: JAX, TPUs, and Keras 3
+## 1. High-performance AI is getting easier to reach
 
-The AI sessions at this year's I/O Connect sent a clear message: **"High-performance AI research is no longer reserved for a select few."** And at the center of it all were **JAX** and **TPUs**, the beating heart of Google's AI.
+The message from the AI sessions was simple: the stack Google uses to train models like Gemini, JAX on TPUs, is no longer something only a handful of research teams can use comfortably.
 
-### Why look at JAX again?
+### Why JAX, in one paragraph
 
-We already have excellent frameworks in TensorFlow and PyTorch, so why JAX? JAX's real strength isn't just that it's fast. If traditional frameworks feel like snapping together pre-made LEGO bricks (layers), **JAX is more like a magic wand that can transform any piece of wood, meaning any plain Python function.**
+JAX looks like NumPy, but every function you write can be *transformed*. `jit` compiles it with XLA, `grad` differentiates it, and `vmap` vectorizes it over a batch. You write the math for one example, and JAX handles the rest:
 
-* **`jit` (Just-in-Time Compilation):** Analyzes your Python code and compiles it into optimized code via XLA (Accelerated Linear Algebra). You get huge speedups with barely any code changes.
-* **`grad` (Gradient):** Turns any function into a differentiable one. Wrap even a complex physics simulation in `grad`, and you can optimize it with gradient descent right away.
-* **`vmap` (Vectorization):** Processes data in parallel without writing `for` loops. Write the logic for a single example, and `vmap` efficiently applies it across an entire batch.
+```python
+import jax
+import jax.numpy as jnp
 
-These function transformations make JAX far more flexible and expressive than traditional frameworks, and a powerful tool for rapidly prototyping and validating new ideas, especially during research.
+def loss(w, x, y):                     # math for a single example
+    return (x @ w - y) ** 2
 
-### JAX + TPU = ♥️
+batched_loss = jax.vmap(loss, in_axes=(None, 0, 0))   # ...now for a whole batch
+grad_fn = jax.jit(jax.grad(lambda w, X, Y: batched_loss(w, X, Y).mean()))
+```
 
-JAX really shines when paired with TPUs. TPUs are hardware built for massive matrix operations, and JAX features like `pmap` make distributing work across many TPU cores remarkably simple. As a result, developers can train large models in parallel without needing a deep understanding of the underlying hardware. It's no coincidence that massive models like Gemini were born on JAX and TPUs.
+That composability is the whole point, and it's why JAX code can stay small even as models get large: you don't rewrite the model to parallelize it, you change how it's compiled.
 
-### Keras 3: Opening the door to JAX for everyone
+### What has changed: you don't need `pmap` anymore
 
-Still, JAX's functional programming style has felt a bit unfamiliar to newcomers. The session "Training JAX models with `model.fit(...)` in Keras 3" was Google's smart answer to exactly this problem.
+If you learned JAX a few years ago, you probably learned `pmap` for multi-device training. It's worth knowing that the JAX team now treats `pmap` as the old way. It has been reimplemented on top of `jit` and `shard_map`, and the docs recommend migrating.
 
-**Flexibility beyond simplicity: taking control of `fit()`**
+The modern approach is to describe your device layout once, tell JAX how each array is split across it, and let the compiler figure out the communication:
 
-One of Keras's core principles is **"progressive disclosure of complexity."** Simple tasks should take a single line, `model.fit()`, but needing slightly more complex logic shouldn't push you off a cliff where you have to rewrite everything from scratch.
+```python
+from jax.sharding import AxisType, NamedSharding, PartitionSpec as P
 
-Keras 3 and JAX implement this principle beautifully. If the default behavior of `fit()` isn't enough, you can subclass `keras.Model` and override just the `train_step` method. `train_step` is the "heart" that `fit()` calls on every batch of data, so you're essentially redefining how that heart beats.
+mesh = jax.make_mesh((jax.device_count(),), ("data",), axis_types=(AxisType.Auto,))
+X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batch across devices
 
-The key idea with the JAX backend is being **stateless**. `train_step` takes the current model state (weights, optimizer variables, and so on) and a batch of data as input, and returns the **new state** along with logs, behaving like a pure function. Instead of mutating variables inside the model, it creates and passes along updated versions of them.
+grads = grad_fn(w, X, Y)   # same jitted function; XLA adds the cross-device reductions
+```
 
-The code below shows how to implement `train_step` yourself.
-1.  `compute_loss_and_updates`: The core logic for computing the loss and gradients, used together with JAX's `jax.value_and_grad`.
-2.  `train_step`: Called by `fit()` for every batch.
-    * Gets the loss and gradients via `grad_fn`.
-    * Computes new weights and optimizer state with `optimizer.stateless_apply`.
-    * Updates metrics with `metric.stateless_update_state`.
-    * Finally, returns all updated state (`trainable_variables`, `optimizer_variables`, etc.) along with the logs.
+This is the same idea our own training stack is built on. MaxText, the JAX library we use for pre-training at Kakao, scales by annotating how arrays are sharded rather than by writing per-device code. When going from a few chips to many is mostly a change to the mesh shape, experimenting gets a lot cheaper. If you do need explicit per-device control, such as custom collectives, `shard_map` is the tool for that.
 
-By overriding just `train_step`, you can **implement complex training algorithms like GANs or contrastive learning yourself** while **still enjoying everything `fit()` gives you for free (callbacks, distributed training support, and more)!**
+A note if you run this on a recent JAX: `make_mesh` now defaults to *explicit* sharding, where JAX asks you to spell out how ambiguous results should be sharded. Passing `AxisType.Auto`, as above, keeps the classic behavior where the compiler decides for you.
+
+### Keras 3: no more cliff between easy and flexible
+
+JAX's functional style is powerful, but it can feel unfamiliar. That's where the session on training JAX models with `model.fit()` in Keras 3 came in, and it was the one that resonated with me most.
+
+Keras has a design principle called **progressive disclosure of complexity**: simple things should take one line, and needing something slightly custom shouldn't force you to throw everything away and write a training loop from scratch.
+
+With the JAX backend, you get there by overriding a single method, `train_step`. The key difference from other backends is that it's **stateless**: it receives the current weights and optimizer state, and returns *new* ones instead of changing anything in place. Here is the core of it, trimmed down (the [official guide](https://keras.io/guides/custom_train_step_in_jax) has the full version with metrics):
 
 ```python
 import os
-# This guide can only be run with the JAX backend.
 os.environ["KERAS_BACKEND"] = "jax"
 import jax
 import keras
-import numpy as np
 
 class CustomModel(keras.Model):
-    def compute_loss_and_updates(
-        self,
-        trainable_variables,
-        non_trainable_variables,
-        x,
-        y,
-        training=False,
-    ):
-        y_pred, non_trainable_variables = self.stateless_call(
-            trainable_variables,
-            non_trainable_variables,
-            x,
-            training=training,
-        )
-        loss = self.compute_loss(x, y, y_pred)
-        return loss, (y_pred, non_trainable_variables)
-
     def train_step(self, state, data):
-        (
-            trainable_variables,
-            non_trainable_variables,
-            optimizer_variables,
-            metrics_variables,
-        ) = state
+        trainable, non_trainable, opt_vars, metric_vars = state
         x, y = data
 
-        # Get the gradient function.
-        grad_fn = jax.value_and_grad(self.compute_loss_and_updates, has_aux=True)
+        def loss_fn(trainable):
+            y_pred, new_non_trainable = self.stateless_call(
+                trainable, non_trainable, x, training=True)
+            return self.compute_loss(x=x, y=y, y_pred=y_pred), new_non_trainable
 
-        # Compute the gradients.
-        (loss, (y_pred, non_trainable_variables)), grads = grad_fn(
-            trainable_variables,
-            non_trainable_variables,
-            x,
-            y,
-            training=True,
-        )
+        (loss, non_trainable), grads = jax.value_and_grad(loss_fn, has_aux=True)(trainable)
+        trainable, opt_vars = self.optimizer.stateless_apply(opt_vars, grads, trainable)
 
-        # Update trainable variables and optimizer variables.
-        (
-            trainable_variables,
-            optimizer_variables,
-        ) = self.optimizer.stateless_apply(
-            optimizer_variables, grads, trainable_variables
-        )
+        # Metric updates omitted for brevity; see the Keras guide.
+        return {"loss": loss}, (trainable, non_trainable, opt_vars, metric_vars)
 
-        # Update metrics.
-        new_metrics_vars = []
-        logs = {}
-        for metric in self.metrics:
-            this_metric_vars = metrics_variables[
-                len(new_metrics_vars) : len(new_metrics_vars) + len(metric.variables)
-            ]
-            if metric.name == "loss":
-                this_metric_vars = metric.stateless_update_state(this_metric_vars, loss)
-            else:
-                this_metric_vars = metric.stateless_update_state(
-                    this_metric_vars, y, y_pred
-                )
-            logs[metric.name] = metric.stateless_result(this_metric_vars)
-            new_metrics_vars += this_metric_vars
-
-        # Return metric logs and updated state variables.
-        state = (
-            trainable_variables,
-            non_trainable_variables,
-            optimizer_variables,
-            new_metrics_vars,
-        )
-        return logs, state
-
-# Construct and compile an instance of CustomModel.
-inputs = keras.Input(shape=(32,))
-outputs = keras.layers.Dense(1)(inputs)
-model = CustomModel(inputs, outputs)
-model.compile(optimizer="adam", loss="mse", metrics=["mae"])
-
-# Just use `fit` as usual.
-x = np.random.random((1000, 32))
-y = np.random.random((1000, 1))
-model.fit(x, y, epochs=3)
+# Everything else stays the same:
+# model.compile(optimizer="adam", loss="mse"); model.fit(x, y)
 ```
+
+Why does this matter? Because you can put something unusual, like a GAN or a contrastive objective, inside `train_step` and **still keep everything `fit()` gives you for free**: callbacks, progress bars, checkpointing, distribution. For teams that want JAX's performance without asking everyone to become a JAX expert first, this is a very practical on-ramp.
 
 ---
 
-## 2. A new paradigm: Building AI agents that work on their own
+## 2. Agents are becoming software you can compose
 
-The other star of the event was undoubtedly **AI agents**. The sessions showed that we're entering an era where AI goes beyond answering questions: given a complex goal, it can **make a plan (Planning), use tools (Action), and learn from memory (Memory)** on its own. To help anyone build such agents, Google showcased the **ADK (Agent Development Kit)**, a powerful set of "LEGO bricks."
+The other theme was everywhere: **AI agents**, meaning systems that don't just answer a question, but plan, call tools, and keep state across steps. Google's answer for building them is the **Agent Development Kit (ADK)**.
 
-### The three LEGO bricks of agent building
+The talk that framed this best for me was *"Agent is All You Need: building agents with ADK, A2A, MCP, and Agent Engine"*, given by the general manager of the TEX AI center at Transsion, a phone maker that ships to markets around the world. His opening slide described AI as going through three shifts: first, LLMs that can express themselves fluently even in long-tail languages; then models that "think slowly" with chain-of-thought, like Gemini 2.5 Pro; and now agents that can **connect and act**, linking to outside tools through MCP and to other agents through A2A.
 
-ADK provides three main kinds of agents (bricks), and complex AI applications are built by combining them.
+<figure class="photo">
+  <div class="pair">
+    <img src="/img/posts/20250820/slide-agent-is-all-you-need.jpg" alt="Title slide: Agent is All You Need, building agents with ADK, A2A, MCP and Agent Engine" loading="lazy">
+    <img src="/img/posts/20250820/slide-ai-third-shift.jpg" alt="Slide showing AI's third shift: from LLM, to Gemini 2.5 Pro with CoT and ToT, to agents with MCP and A2A" loading="lazy">
+  </div>
+  <figcaption>"AI's third qualitative shift: the ability to connect and act." Hearing this from a company that builds products, not from Google, made it land harder.</figcaption>
+</figure>
 
-#### 1) The "thinking" brick: LlmAgent
+It helps to keep the three pieces apart, because they are easy to mix up:
 
-An LlmAgent is the **brain** of your application. It uses an LLM like Gemini as its core engine to understand natural language, reason, plan, and dynamically decide which tools to use. Imagine building an "event guide agent" that can answer when I ask it at the venue, "What time does the JAX session start?"
+- **MCP (Model Context Protocol)** connects an agent to *tools and data*.
+- **A2A (Agent2Agent)** connects an agent to *other agents*, even ones built with a different framework.
+- **ADK** is the framework you use to build the agent itself.
 
-* **Give it an identity (`name`, `description`):** Name the agent `io_schedule_agent` and describe it as "Provides session information for I/O Connect China 2025."
-* **Give it a soul (`instruction`):** Provide clear guidance such as, "When the user asks about a session, use the `find_session_details` tool to look up the time and location, and answer kindly."
-* **Give it hands and feet (`tools`):** Turn a `find_session_details` function that queries the event schedule database into a tool and hand it to the agent. Now the agent can look up "today's session info," something an LLM could never know from its training data alone.
+What I liked about ADK is that it doesn't try to be magical. It gives you a small set of agent types and expects you to compose them like regular code.
+
+| Agent type | What it does | Does an LLM decide the flow? |
+|---|---|---|
+| `LlmAgent` | Reasons, picks tools, writes answers | Yes |
+| `SequentialAgent`, `ParallelAgent`, `LoopAgent` | Runs other agents in order, at the same time, or until a condition is met | No, the flow is fixed |
+| Custom agents | Your own Python control flow (branching, retries) | Up to you |
+
+That split is the important design choice. The LLM handles the fuzzy parts, like understanding a request and choosing a tool, while the orchestration stays deterministic and testable.
+
+### A small example: an I/O Connect session recommender
+
+Say an attendee asks, *"Which sessions should I attend if I care about JAX and agents?"* Two agents can search the AI and Cloud tracks in parallel, and a third can merge what they found. The schedule below is mock data, but the structure is real ADK:
 
 ```python
-# A mock database of event schedule information
-IO_CONNECT_SCHEDULE = {
-    "JAX in Practice": {"time": "14:25", "track": "AI", "desc": "An introduction to JAX and the Flax library, used to build models like Gemini"},
-    "Training JAX models with model.fit(...) in Keras 3": {"time": "15:20", "track": "AI", "desc": "How to train models with JAX using the familiar Keras API"},
-    "Agents Are All You Need": {"time": "10:30", "track": "Cloud", "desc": "How to build multi-agent systems with ADK and Agent Engine"}
-}
+from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
 
-# Tool function: look up a session by its title
-def find_session_details(session_title: str) -> str:
-  """Looks up the time, track, and description of a Google I/O Connect China 2025 session by title."""
-  if session_title in IO_CONNECT_SCHEDULE:
-    return str(IO_CONNECT_SCHEDULE[session_title])
-  return f"Could not find a session titled '{session_title}'. Please check the title and try again."
+SCHEDULE = [  # mock data
+    {"title": "Training JAX models with model.fit(...) in Keras 3", "track": "AI", "time": "15:20"},
+    {"title": "JAX in Practice", "track": "AI", "time": "14:25"},
+    {"title": "Agent is All You Need", "track": "Cloud", "time": "10:30"},
+]
 
-# Define the "event guide agent"
-io_schedule_agent = LlmAgent(
-    model="gemini-2.0-flash",
-    name="io_schedule_agent",
-    description="Provides session information for Google I/O Connect China 2025.",
-    instruction="""You are an I/O Connect event guide.
-When the user asks about a session, identify the session's full title and use the `find_session_details` tool.
-Then answer the user kindly based on the information you found.
-""",
-    tools=[find_session_details] # Pass the function directly as a tool
+def list_sessions(track: str) -> list[dict]:
+    """Returns every session in the given track ("AI" or "Cloud")."""
+    return [s for s in SCHEDULE if s["track"] == track]
+
+ai_search = LlmAgent(
+    name="AITrackSearcher", model="gemini-2.0-flash", tools=[list_sessions],
+    instruction="Call list_sessions('AI') and keep only sessions about JAX or TPUs.",
+    output_key="ai_sessions",            # the answer is saved to shared session state
+)
+cloud_search = LlmAgent(
+    name="CloudTrackSearcher", model="gemini-2.0-flash", tools=[list_sessions],
+    instruction="Call list_sessions('Cloud') and keep only sessions about agents or ADK.",
+    output_key="cloud_sessions",
+)
+recommender = LlmAgent(
+    name="Recommender", model="gemini-2.5-pro",
+    instruction=(
+        "Merge these into one short, friendly list with times.\n"
+        "AI track: {ai_sessions}\nCloud track: {cloud_sessions}"   # filled in from state
+    ),
+)
+
+pipeline = SequentialAgent(
+    name="SessionRecommender",
+    sub_agents=[ParallelAgent(name="Search", sub_agents=[ai_search, cloud_search]), recommender],
 )
 ```
 
-#### 2) The "managing" brick: Workflow Agents
+Three things make this work, and they're the parts worth remembering:
 
-One smart employee (an LlmAgent) is great, but with a capable manager directing several of them, you can take on much more complex work. Workflow Agents don't think for themselves the way LLMs do; instead, they **manage** and **orchestrate** the flow of work between other agents according to fixed rules.
-
-* **`SequentialAgent`:** Runs agents one at a time, in a set order.
-* **`LoopAgent`:** Repeats a task until a given condition is met.
-* **`ParallelAgent`:** Runs independent tasks at the same time to save time.
-
-#### 3) The "special" brick: Custom Agents
-
-Sometimes you need **conditional logic**, like "If agent A succeeds, run B; if it fails, run C." That's where **Custom Agents** come in. They're the "expert mode" brick: you write plain Python with `if-else` statements, `for` loops, and so on to freely design highly complex and original workflows.
-
-### Agents are stronger as a team: multi-agent systems
-
-ADK's real power lies in combining these three kinds of agents into a **multi-agent system**, an **AI dream team**. Imagine an I/O Connect attendee asking, "Recommend sessions about JAX or ADK from the AI and Cloud tracks." To handle this complex request, several agents work together.
-
-```python
-# 1. Define sub-agents (the specialist team), each owning one task
-
-# "Session search" agents (run in parallel)
-ai_track_search_agent = LlmAgent(
-    name="AITrackSearcher",
-    model="gemini-2.0-flash",
-    instruction="""Find every session in the AI track list that mentions 'JAX' or 'TPU'.
-    Search target: {session_list}""",
-    output_key="ai_session_results"
-)
-
-cloud_track_search_agent = LlmAgent(
-    name="CloudTrackSearcher",
-    model="gemini-2.0-flash",
-    instruction="""Find every session in the Cloud track list that mentions 'ADK' or 'Agent'.
-    Search target: {session_list}""",
-    output_key="cloud_session_results"
-)
-
-# The "search team" agent that runs both searches in parallel
-parallel_search_agent = ParallelAgent(
-    name="ParallelSearchTeam",
-    sub_agents=[ai_track_search_agent, cloud_track_search_agent],
-)
-
-
-# The "recommendation writer" agent
-recommendation_agent = LlmAgent(
-    name="RecommendationGenerator",
-    model="gemini-2.5-pro-preview-03-25", # Use a more capable model for the final summary
-    instruction="""You are a personalized guide for I/O Connect.
-    Based on the two search results below, combine the sessions to recommend into a single, clean list.
-    Include each session's time and key points, and summarize them in an engaging way.
-
-    AI track search results:
-    {ai_session_results}
-
-    Cloud track search results:
-    {cloud_session_results}
-    """,
-    output_key="recommended_list",
-)
-
-# 2. Use a SequentialAgent to build the "session recommendation pipeline"
-session_recommendation_pipeline = SequentialAgent(
-    name="SessionRecommendationPipeline",
-    sub_agents=[parallel_search_agent, recommendation_agent],
-    description="Searches for relevant sessions in parallel, then combines the results into a final recommendation list.",
-)
-```
+1. **Plain Python functions become tools.** ADK reads the type hints and the docstring, so `list_sessions` needs no extra wrapper.
+2. **`output_key` saves each agent's answer to shared session state**, and `{ai_sessions}` in a later instruction reads it back. That's how agents hand work to each other.
+3. **A fast, cheap model does the searching, and a stronger model does the writing.** Choosing a model per step is one of the easiest cost wins in agent systems.
 
 ---
 
-## Closing thoughts: Getting ready for a new era of development
+## What I'm taking home
 
-If I had to sum up the biggest shifts I felt at Google I/O Connect China 2025:
+A few honest reflections, a week later.
 
-1.  **The democratization of high-performance AI:** With JAX and Keras 3 coming together, anyone can now build and train expert-level AI models more easily and flexibly.
-2.  **A shift in the development paradigm:** It's time to think beyond being "engineers" who write code, and toward being **architects or directors who assemble and lead teams of AI agents** built from ADK's LEGO bricks.
+**The gap between the "research stack" and everyone's stack is closing.** Not long ago, scaling a JAX model meant learning a fair amount of low-level machinery. Seeing Keras 3 sessions aimed at application developers, built on the same JAX-and-TPU foundation we use for pre-training, felt like a real shift. The tools I use at work are becoming tools I can recommend to anyone.
 
-As an AI GDE, it's thrilling to be on the front lines of this kind of innovation. A new era where AI is woven into every step of development feels like it's just around the corner. Why not start small today, by trying the JAX backend in Keras or building a simple agent with the Gemini API? I hope we can build the amazing future these new tools will make possible, together.
+**Agents are turning into an engineering problem, not a prompt problem.** The most convincing part of the agent sessions wasn't any single demo. It was that the hard questions sounded like normal software questions: how components pass state, what can run in parallel, and where you want deterministic control flow. That's a much healthier place for the field to be.
+
+**Being there in person mattered.** I could have read about all of this online, but seeing a room full of developers building for global markets made it concrete in a way documentation can't. As a first-time GDE, it also reminded me why I wanted this role in the first place: to help close the distance between what's possible and what people actually get to use.
+
+<figure class="photo portrait">
+  <img src="/img/posts/20250820/atrium.jpg" alt="The venue's multi-story atrium hung with I/O Connect China banners" loading="lazy">
+  <figcaption>The atrium between sessions.</figcaption>
+</figure>
+
+If you want to try any of this yourself, here's where I'd start:
+
+- **Keras 3 + JAX:** set `KERAS_BACKEND="jax"` on a model you already have, then follow the [custom `train_step` guide](https://keras.io/guides/custom_train_step_in_jax).
+- **Modern JAX parallelism:** read [Distributed arrays and automatic parallelization](https://docs.jax.dev/en/latest/notebooks/Distributed_arrays_and_automatic_parallelization.html), and the [`pmap` migration guide](https://docs.jax.dev/en/latest/migrate_pmap.html) if you have older code.
+- **ADK:** build one `LlmAgent` with a single tool, then wrap two of them in a [`ParallelAgent`](https://adk.dev/agents/workflow-agents/parallel-agents/).
+
+Thanks to the Google for Developers team and everyone I met in Shanghai. See you at the next one.
