@@ -174,12 +174,15 @@
     var lbImg = document.createElement("img");
     lb.appendChild(lbImg);
     document.body.appendChild(lb);
-    lb.addEventListener("click", function () { lb.close(); });
-    lb.addEventListener("close", function () {
+    function cleanup() {
       document.documentElement.classList.remove("has-lightbox");
       lbImg.removeAttribute("src");
       lbImg.alt = "";
-    });
+    }
+    // Clean up directly instead of relying only on the async "close" event.
+    lb.addEventListener("click", function () { if (lb.open) lb.close(); cleanup(); });
+    lb.addEventListener("cancel", cleanup);   // Esc key
+    lb.addEventListener("close", cleanup);
     zoomables.forEach(function (img) {
       img.classList.add("zoomable");
       img.setAttribute("tabindex", "0");
