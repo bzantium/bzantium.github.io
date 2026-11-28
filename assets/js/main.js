@@ -76,8 +76,21 @@
   }
 
   /* ---------- Email links (address assembled at runtime to deter scrapers) ---------- */
+  // A plain click copies the address (mailto: does nothing when no mail app is set up); the link stays a
+  // mailto: for modified clicks and the context menu.
   document.querySelectorAll("a[data-mail-user]").forEach(function (a) {
-    a.href = "mailto:" + a.getAttribute("data-mail-user") + "@" + a.getAttribute("data-mail-domain");
+    var addr = a.getAttribute("data-mail-user") + "@" + a.getAttribute("data-mail-domain");
+    a.href = "mailto:" + addr;
+    a.title = addr;
+    a.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !navigator.clipboard) return;
+      e.preventDefault();
+      navigator.clipboard.writeText(addr).then(function () {
+        a.setAttribute("data-copied", "Copied " + addr);
+        clearTimeout(a._t);
+        a._t = setTimeout(function () { a.removeAttribute("data-copied"); }, 1800);
+      }, function () { window.location.href = a.href; });
+    });
   });
 
   var content = document.getElementById("post-content");

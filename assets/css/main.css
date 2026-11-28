@@ -179,6 +179,8 @@ button { font: inherit; color: inherit; }
 .social { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
 .social a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--text-3); transition: color .15s, background .15s; }
 .social a:hover { color: var(--text); background: var(--bg-soft); }
+.social a[data-mail-user] { position: relative; }
+.social a[data-copied]::after { content: attr(data-copied); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 1; padding: 6px 8px; border-radius: 6px; background: var(--text); color: var(--bg); pointer-events: none; z-index: 10; }
 
 .to-top {
   position: fixed; right: 20px; bottom: 20px; z-index: 40;
