@@ -2,7 +2,7 @@
 layout: default
 ---
 <section class="hero container">
-  <img class="hero-avatar" src="{{ site.author.avatar }}" alt="{{ site.author.name }}" width="88" height="88">
+  <img class="hero-avatar" src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" width="88" height="88">
   <div class="hero-text">
     <p class="eyebrow">{{ site.tagline }}</p>
     <h1 class="hero-title">Hi, I'm <span class="grad">{{ site.author.name }}</span>.</h1>
@@ -18,6 +18,26 @@ layout: default
     <h2 class="section-title">Featured</h2>
   </div>
   {% include post-card.html post=latest featured=true %}
+</section>
+{%- endif -%}
+
+{%- if site.data.talks -%}
+<section class="container section">
+  <div class="section-head">
+    <h2 class="section-title">Talks</h2>
+    <a class="more" href="{{ '/talks/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
+  </div>
+  {% include talk-list.html limit=3 %}
+</section>
+{%- endif -%}
+
+{%- if site.data.projects -%}
+<section class="container section">
+  <div class="section-head">
+    <h2 class="section-title">Projects</h2>
+    <a class="more" href="{{ '/projects/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
+  </div>
+  {% include project-grid.html limit=3 %}
 </section>
 {%- endif -%}
 

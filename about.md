@@ -9,7 +9,7 @@ redirect_from:
 ---
 
 <div class="about-intro">
-  <img class="avatar" src="{{ site.author.avatar }}" alt="{{ site.author.name }}" width="96" height="96">
+  <img class="avatar" src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" width="96" height="96">
   <div>
     <p class="about-name">{{ site.author.name }}</p>
     <p class="about-role">Research Scientist at TwelveLabs and Google Developer Expert in AI/ML</p>
@@ -24,6 +24,8 @@ These days I'm a **research scientist at [TwelveLabs](https://www.twelvelabs.io)
 Since 2025, I've been a **Google Developer Expert in AI/ML**. That role gave me an excuse to do something I already loved: talk with other developers, give talks at events like Google Cloud Next, and contribute back to the open-source tools I use every day, like JAX, MaxText, and Hugging Face Transformers.
 
 I care about technology, but I care just as much about how it changes the way people work and build. So on this blog I try to write in a way that is approachable without being shallow. If anything here sparks a thought, or you just want to say hi, my inbox is always open.
+
+{% include contact-cta.html %}
 
 ## Experience
 
