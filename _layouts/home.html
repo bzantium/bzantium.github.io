@@ -12,23 +12,27 @@ layout: default
 </section>
 
 {%- comment -%} Featured: posts with `featured: true` in front matter, newest first, up to 5.
-     With none flagged, the 5 newest. Bento: the first as the large card, up to four more in a
-     2x2 block beside it. {%- endcomment -%}
+     With none flagged, the 5 newest. The layout follows the count, so no cell is left empty:
+     1 = one wide card; 2 = two equal cards; 3 = a large card and two stacked beside it;
+     4 = a large card, two small and one wide beside it; 5 = a large card and a 2x2 block. {%- endcomment -%}
 {%- assign featured = site.posts | where: "featured", true -%}
 {%- if featured.size == 0 -%}{%- assign featured = site.posts -%}{%- endif -%}
 {%- assign featured_urls = "" -%}
+{%- assign n_featured = featured.size -%}{%- if n_featured > 5 -%}{%- assign n_featured = 5 -%}{%- endif -%}
 {%- if featured.size > 0 -%}
 <section class="container section">
   <div class="section-head">
     <h2 class="section-title">Featured</h2>
   </div>
-  <div class="bento{% if featured.size == 1 %} is-single{% endif %}">
+  <div class="bento n-{{ n_featured }}{% if n_featured == 1 %} is-single{% endif %}">
     {%- for post in featured limit: 5 -%}
       {%- assign featured_urls = featured_urls | append: post.url | append: "|" -%}
-      {%- if forloop.first -%}
+      {%- if n_featured == 2 %}
+    {% include post-card.html post=post featured=true %}
+      {%- elsif forloop.first -%}
     {% include post-card.html post=post featured=true %}
         {%- if forloop.length > 1 %}
-    <div class="bento-side">
+    <div class="bento-side side-{{ forloop.length | minus: 1 }}">
         {%- endif -%}
       {%- else %}
       <article class="mini-card">
@@ -41,7 +45,7 @@ layout: default
         </div>
       </article>
       {%- endif -%}
-      {%- if forloop.last and forloop.length > 1 %}
+      {%- if forloop.last and forloop.length > 2 %}
     </div>
       {%- endif -%}
     {%- endfor %}
