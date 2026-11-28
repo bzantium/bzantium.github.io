@@ -32,6 +32,10 @@ that moved throughput most:
 - **MTP needed a fix first.** On vllm-torchtpu 0.33.0 the Gemma 4 drafter accepted zero tokens,
   because its LM head was never loaded. Our fix is
   [vllm-project/vllm-torchtpu#3864](https://github.com/vllm-project/vllm-torchtpu/pull/3864).
+- **Real text helps MTP.** On ShareGPT conversations the drafter's acceptance rose to 93% at
+  k=1, against 77% on random prompts.
+- **Leave the other knobs alone.** Batch-token budget, memory utilization and KV dtype each moved
+  throughput by under 5%.
 - **Skip data parallelism at this model size.** It lost to TP + EP at every concurrency, and
   crashes when combined with MTP.
 - **v6e-4 is the more efficient slice, v6e-8 the faster one.** Twice the chips gave
@@ -172,6 +176,34 @@ Two more points:
 - **Do not combine MTP with DP on vllm-torchtpu 0.33.0.** With DP=2 and MTP, the server starts,
   then dies at the first request with XLA error e0102 in `run_dp_dummy_draft`.
 
+### Real text and long prompts
+
+Random tokens are a hard case for a drafter: there is no pattern to predict. We reran TP=4 + EP on
+v6e-4 with ShareGPT conversations and with 4,096-token random prompts.
+
+| Workload | k=1 draft acceptance | k=1 vs no MTP, c=1 | c=8 | c=32 |
+|---|---:|---:|---:|---:|
+| Random, 256 in / 128 out | 77% | +47% | +44% | +24% |
+| ShareGPT | 93% | +64% | +69% | *pending* |
+| Random, 4,096 in / 128 out | 49% | +27% | +17% | -5% |
+
+- **On real text the drafter does much better.** Acceptance rose from 77% to 93%, and so did the
+  gain. The random-prompt numbers above understate MTP for chat traffic.
+- **Long prompts shrink the gain.** Each new 4,096-token prompt costs a long prefill step, which
+  MTP does not speed up, and the drafter had more trouble with long random context.
+
+ShareGPT outputs vary in length, so compare tokens/s within a row, not across rows.
+
+### Other server options
+
+On TP=4 + EP + MTP k=2, none of these moved throughput by more than 5%, which is within run-to-run
+noise:
+- `--max-num-batched-tokens 8192` instead of the default;
+- `--gpu-memory-utilization 0.7` instead of 0.6, which starts fine and adds KV cache space;
+- BF16 KV cache instead of FP8.
+
+Keep the defaults at these prompt lengths and loads.
+
 ## 3. Four chips or eight?
 
 ![v6e-8 is faster, v6e-4 does more per chip](/img/posts/20261130/scaling_v6e4_v6e8.png)
@@ -231,17 +263,17 @@ done; done
 
 ## Limitations
 
-- **Narrow workload.** Prompts are 256 random tokens with 128 output tokens.
+- **Mostly one workload.** The main tables use 256 random tokens in and 128 out.
   - Requests used the model's default sampling (temperature 1.0, top-k 64, top-p 0.95, from its
     `generation_config.json`), because `vllm bench serve` sets no temperature.
-  - Greedy decoding would raise MTP acceptance.
-  - Long prompts or real chat traffic would change both the acceptance rate and the best k.
+  - The ShareGPT and long-prompt runs above show that real text raises MTP acceptance and long
+    prompts lower the gain; the best k for your traffic may differ.
 - **One run per configuration.** Differences under about 5% are within run-to-run noise.
 - **Still pending:**
   - DP=4 x TP=2 and DP=8 on v6e-8;
   - k=1 and k=3 on v6e-8;
   - a BF16-weight baseline;
-  - the `--max-num-batched-tokens`, memory-utilization and KV-dtype comparisons.
+  - ShareGPT at k=2 and k=4, greedy decoding, and the chunked-prefill budget on long prompts.
 
 ## Appendix: operating notes
 
