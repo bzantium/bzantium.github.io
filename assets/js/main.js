@@ -165,6 +165,42 @@
     }
   }
 
+  /* ---------- Image zoom (click a post photo to view it full size) ---------- */
+  var zoomables = document.querySelectorAll(".prose figure.photo img");
+  if (zoomables.length && typeof HTMLDialogElement === "function") {
+    var lb = document.createElement("dialog");
+    lb.className = "lightbox";
+    lb.setAttribute("aria-label", "Enlarged image");
+    var lbImg = document.createElement("img");
+    lb.appendChild(lbImg);
+    document.body.appendChild(lb);
+    function cleanup() {
+      document.documentElement.classList.remove("has-lightbox");
+      lbImg.removeAttribute("src");
+      lbImg.alt = "";
+    }
+    // Clean up directly instead of relying only on the async "close" event.
+    lb.addEventListener("click", function () { if (lb.open) lb.close(); cleanup(); });
+    lb.addEventListener("cancel", cleanup);   // Esc key
+    lb.addEventListener("close", cleanup);
+    zoomables.forEach(function (img) {
+      img.classList.add("zoomable");
+      img.setAttribute("tabindex", "0");
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", img.alt ? "Enlarge image: " + img.alt : "Enlarge image");
+      function open() {
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt || "Enlarged image";
+        document.documentElement.classList.add("has-lightbox");
+        lb.showModal();
+      }
+      img.addEventListener("click", open);
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+    });
+  }
+
   /* ---------- Scroll: header border, progress, back-to-top ---------- */
   var header = document.getElementById("site-header");
   var progress = document.getElementById("read-progress");
