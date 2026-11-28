@@ -9,17 +9,19 @@ tags: [Google I/O, JAX, Keras, AI Agent]
 redirect_from:
   - /2025/08/20/1.html
 ---
+*Updated November 2026: I refreshed the code samples so they run on current JAX, Keras, and ADK. Notes about later changes are marked as updates.*
+
 Last week I was in Shanghai for **Google I/O Connect China 2025** (August 13–14). It was my first Google event since being selected as an AI GDE (Google Developer Expert) earlier this year, so I went in with high expectations.
 
 <figure class="photo">
-  <img src="/img/posts/20250820/venue.jpg" alt="The Google logo on the glass front of the conference venue in Shanghai, with entry tents outside" loading="lazy">
+  <img src="/img/posts/20250820/venue.jpg" alt="The Google logo on the glass front of the conference venue in Shanghai, with entry tents outside" width="1600" height="1200" loading="lazy">
   <figcaption>Day one, a little before the doors opened.</figcaption>
 </figure>
 
 If you haven't been to an I/O Connect before: it isn't the big product-launch keynote you watch in May. It's the follow-up, a regional event where Google's engineers walk developers through how to actually build with what was announced. The Shanghai edition had a clear audience in mind, Chinese developers building products for global markets, and the main stage covered Gemini 2.5, the Gemma open models, and generative media models like Veo 3 and Imagen 4.
 
 <figure class="photo">
-  <img src="/img/posts/20250820/main-stage.jpg" alt="A packed main hall under purple stage lights, minutes before the keynote" loading="lazy">
+  <img src="/img/posts/20250820/main-stage.jpg" alt="A packed main hall under purple stage lights, minutes before the keynote" width="1600" height="1200" loading="lazy">
   <figcaption>The main hall, three minutes before the keynote.</figcaption>
 </figure>
 
@@ -49,28 +51,31 @@ def loss(w, x, y):                     # math for a single example
 
 batched_loss = jax.vmap(loss, in_axes=(None, 0, 0))   # ...now for a whole batch
 grad_fn = jax.jit(jax.grad(lambda w, X, Y: batched_loss(w, X, Y).mean()))
+
+w, X, Y = jnp.zeros(3), jnp.ones((8, 3)), jnp.ones(8)   # toy data: a batch of 8
 ```
 
 That composability is the whole point, and it's why JAX code can stay small even as models get large: you don't rewrite the model to parallelize it, you change how it's compiled.
 
 ### What has changed: you don't need `pmap` anymore
 
-If you learned JAX a few years ago, you probably learned `pmap` for multi-device training. It's worth knowing that the JAX team now treats `pmap` as the old way. It has been reimplemented on top of `jit` and `shard_map`, and the docs recommend migrating.
+If you learned JAX a few years ago, you probably learned `pmap` for multi-device training. It's worth knowing that the JAX team now treats `pmap` as the old way, and the docs recommend migrating. (Update: in later releases, `pmap` itself was reimplemented on top of `jit` and `shard_map`.)
 
 The modern approach is to describe your device layout once, tell JAX how each array is split across it, and let the compiler figure out the communication:
 
 ```python
+# continues from the snippet above
 from jax.sharding import AxisType, NamedSharding, PartitionSpec as P
 
 mesh = jax.make_mesh((jax.device_count(),), ("data",), axis_types=(AxisType.Auto,))
-X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batch across devices
+X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batch (8 rows) across devices
 
 grads = grad_fn(w, X, Y)   # same jitted function; XLA adds the cross-device reductions
 ```
 
 This is the same idea our own training stack is built on. MaxText, the JAX library we use for pre-training at Kakao, scales by annotating how arrays are sharded rather than by writing per-device code. When going from a few chips to many is mostly a change to the mesh shape, experimenting gets a lot cheaper. If you do need explicit per-device control, such as custom collectives, `shard_map` is the tool for that.
 
-A note if you run this on a recent JAX: `make_mesh` now defaults to *explicit* sharding, where JAX asks you to spell out how ambiguous results should be sharded. Passing `AxisType.Auto`, as above, keeps the classic behavior where the compiler decides for you.
+Update: on recent JAX releases, `make_mesh` defaults to *explicit* sharding, where JAX asks you to spell out how ambiguous results should be sharded. Passing `AxisType.Auto`, as above, keeps the classic behavior where the compiler decides for you.
 
 ### Keras 3: no more cliff between easy and flexible
 
@@ -104,6 +109,7 @@ class CustomModel(keras.Model):
 
 # Everything else stays the same:
 # model.compile(optimizer="adam", loss="mse"); model.fit(x, y)
+# If you add metrics=[...], update them in train_step too (see the guide).
 ```
 
 Why does this matter? Because you can put something unusual, like a GAN or a contrastive objective, inside `train_step` and **still keep everything `fit()` gives you for free**: callbacks, progress bars, checkpointing, distribution. For teams that want JAX's performance without asking everyone to become a JAX expert first, this is a very practical on-ramp.
@@ -118,8 +124,8 @@ The talk that framed this best for me was *"Agent is All You Need: building agen
 
 <figure class="photo">
   <div class="pair">
-    <img src="/img/posts/20250820/slide-agent-is-all-you-need.jpg" alt="Title slide: Agent is All You Need, building agents with ADK, A2A, MCP and Agent Engine" loading="lazy">
-    <img src="/img/posts/20250820/slide-ai-third-shift.jpg" alt="Slide showing AI's third shift: from LLM, to Gemini 2.5 Pro with CoT and ToT, to agents with MCP and A2A" loading="lazy">
+    <img src="/img/posts/20250820/slide-agent-is-all-you-need.jpg" alt="Title slide: Agent is All You Need, building agents with ADK, A2A, MCP and Agent Engine" width="1600" height="1200" loading="lazy">
+    <img src="/img/posts/20250820/slide-ai-third-shift.jpg" alt="Slide showing AI's third shift: from LLM, to Gemini 2.5 Pro with CoT and ToT, to agents with MCP and A2A" width="1600" height="1200" loading="lazy">
   </div>
   <figcaption>"AI's third qualitative shift: the ability to connect and act." Hearing this from a company that builds products, not from Google, made it land harder.</figcaption>
 </figure>
@@ -158,12 +164,12 @@ def list_sessions(track: str) -> list[dict]:
     return [s for s in SCHEDULE if s["track"] == track]
 
 ai_search = LlmAgent(
-    name="AITrackSearcher", model="gemini-2.0-flash", tools=[list_sessions],
+    name="AITrackSearcher", model="gemini-2.5-flash", tools=[list_sessions],
     instruction="Call list_sessions('AI') and keep only sessions about JAX or TPUs.",
     output_key="ai_sessions",            # the answer is saved to shared session state
 )
 cloud_search = LlmAgent(
-    name="CloudTrackSearcher", model="gemini-2.0-flash", tools=[list_sessions],
+    name="CloudTrackSearcher", model="gemini-2.5-flash", tools=[list_sessions],
     instruction="Call list_sessions('Cloud') and keep only sessions about agents or ADK.",
     output_key="cloud_sessions",
 )
@@ -200,7 +206,7 @@ A few honest reflections, a week later.
 **Being there in person mattered.** I could have read about all of this online, but seeing a room full of developers building for global markets made it concrete in a way documentation can't. As a first-time GDE, it also reminded me why I wanted this role in the first place: to help close the distance between what's possible and what people actually get to use.
 
 <figure class="photo portrait">
-  <img src="/img/posts/20250820/atrium.jpg" alt="The venue's multi-story atrium hung with I/O Connect China banners" loading="lazy">
+  <img src="/img/posts/20250820/atrium.jpg" alt="The venue's multi-story atrium hung with I/O Connect China banners" width="1200" height="1600" loading="lazy">
   <figcaption>The atrium between sessions.</figcaption>
 </figure>
 
