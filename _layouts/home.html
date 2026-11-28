@@ -2,7 +2,7 @@
 layout: default
 ---
 <section class="hero container">
-  <img class="hero-avatar" src="{{ site.author.avatar }}" alt="{{ site.author.name }}" width="88" height="88">
+  <img class="hero-avatar" src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" width="88" height="88">
   <div class="hero-text">
     <p class="eyebrow">{{ site.tagline }}</p>
     <h1 class="hero-title">Hi, I'm <span class="grad">{{ site.author.name }}</span>.</h1>

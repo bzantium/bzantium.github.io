@@ -196,7 +196,7 @@ button { font: inherit; color: inherit; }
 .eyebrow { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--accent-text); letter-spacing: 0; }
 .hero-title { margin: 0 0 16px; font-size: clamp(30px, 5vw, 44px); line-height: 1.25; letter-spacing: -0.035em; font-weight: 800; }
 .grad { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero-bio { margin: 0 0 20px; max-width: 880px; font-size: 17px; line-height: 1.8; color: var(--text-2); }
+.hero-bio { text-wrap: pretty; margin: 0 0 20px; max-width: 880px; font-size: 17px; line-height: 1.8; color: var(--text-2); }
 .hero .social { margin-left: -8px; }
 @media (max-width: 640px) {
   .hero { flex-direction: column; gap: 20px; padding-top: 48px; padding-bottom: 32px; }
