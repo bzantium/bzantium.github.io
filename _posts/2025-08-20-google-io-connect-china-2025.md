@@ -1,7 +1,7 @@
 ---
-title: "Google I/O Connect China 2025 Through the Eyes of an AI GDE"
-subtitle: "What a JAX-on-TPU practitioner took home from Shanghai: Keras 3, modern JAX parallelism, and agents built with ADK"
-description: "My recap of Google I/O Connect China 2025 as a first-time AI GDE: why Keras 3 on JAX matters, what pmap's retirement says about where JAX is headed, and how ADK turns agents into composable building blocks."
+title: "The Research Stack Is Becoming Everyone's Stack: Notes from Google I/O Connect China 2025"
+subtitle: "Keras 3, modern JAX parallelism, and agents built with ADK, as seen by an AI GDE"
+description: "My recap of Google I/O Connect China 2025 as a first-time AI GDE: the JAX-on-TPU stack behind Gemini is being handed to application developers through Keras 3 and sharding-first JAX, while ADK makes the agents built on top of it composable."
 date: 2025-08-20 09:00:00 +0900
 image: /img/posts/20250820/google_io_connect.jpg
 image_alt: "Group photo of attendees at Google I/O Connect China 2025"
@@ -9,81 +9,33 @@ tags: [Google I/O, JAX, Keras, AI Agent]
 redirect_from:
   - /2025/08/20/1.html
 ---
-*Updated November 2026: I refreshed the code samples so they run on current JAX, Keras, and ADK. Notes about later changes are marked as updates.*
+*Updated November 2026: I refreshed the code samples so they run on current JAX, Keras, and ADK, and tightened the post around its main point. Notes about later changes are marked as updates.*
 
-Last week I was in Shanghai for **Google I/O Connect China 2025** (August 13–14). It was my first Google event since being selected as an AI GDE (Google Developer Expert) earlier this year, so I went in with high expectations.
+At Kakao, I pre-train large language models with JAX on Cloud TPUs. For most of the time I have done that, it felt like a specialist's stack: powerful, but something you adopt with a research team behind you, not something you hand to an application developer.
+
+Last week, at **Google I/O Connect China 2025** in Shanghai (August 13–14), I watched Google pitch that same stack to exactly those developers. That is the one idea I brought home, and the rest of this post is the evidence for it: the stack Google trains Gemini with is being turned into everyone's stack, and a new layer of agents is being built on top of it.
 
 <figure class="photo">
   <img src="/img/posts/20250820/venue.jpg" alt="The Google logo on the glass front of the conference venue in Shanghai, with entry tents outside" width="1600" height="1200" loading="lazy">
   <figcaption>Day one, a little before the doors opened.</figcaption>
 </figure>
 
-If you haven't been to an I/O Connect before: it isn't the big product-launch keynote you watch in May. It's the follow-up, a regional event where Google's engineers walk developers through how to actually build with what was announced. The Shanghai edition had a clear audience in mind, Chinese developers building products for global markets, and the main stage covered Gemini 2.5, the Gemma open models, and generative media models like Veo 3 and Imagen 4.
+It was my first Google event since being selected as an AI GDE (Google Developer Expert) earlier this year. If you haven't been to an I/O Connect: it isn't the product-launch keynote you watch in May. It's the regional follow-up, where Google's engineers show developers how to build with what was announced. The Shanghai edition was aimed at Chinese developers building products for global markets, and the main stage covered Gemini 2.5, the Gemma open models, and generative media models like Veo 3 and Imagen 4.
 
 <figure class="photo">
   <img src="/img/posts/20250820/main-stage.jpg" alt="A packed main hall under purple stage lights, minutes before the keynote" width="1600" height="1200" loading="lazy">
   <figcaption>The main hall, three minutes before the keynote.</figcaption>
 </figure>
 
-I spent most of my time in the AI and Cloud tracks. This post isn't a session-by-session transcript. It's the two ideas I keep coming back to a week later, seen through the lens of my day job: at Kakao, I pre-train large language models with JAX on Cloud TPUs.
+I spent most of my time in the AI and Cloud tracks. What I saw there lined up into one story: two barriers to using this stack coming down, and a new layer being built on top of it.
 
-> **TL;DR**
-> - **Keras 3 on JAX** lets you keep `model.fit()` and still drop down to a custom, stateless training step when you need to. The cliff between "easy" and "flexible" is mostly gone.
-> - **Parallelism in JAX has moved on from `pmap`.** The modern way is to describe how your data is sharded and let `jit` do the rest.
-> - **ADK** makes agents feel like ordinary software components: a few agent types you compose into pipelines, instead of one giant prompt.
+## The first barrier: "JAX is for researchers"
 
----
+JAX's appeal is that every function you write can be transformed: `jit` compiles it with XLA and `grad` differentiates it. Its cost is the style that comes with it. Everything is a pure function, state is passed in and returned, nothing changes in place. That is a natural fit for a pre-training codebase and an awkward one for a team that just wants to train a model.
 
-## 1. High-performance AI is getting easier to reach
+The Keras 3 session was about removing that cost. Keras has a design rule called **progressive disclosure of complexity**: simple things take one line, and needing something a little custom should not force you to rewrite everything. With the JAX backend, you still call `model.fit()`. When you need an unusual objective, such as a GAN or a contrastive loss, you override one method, `train_step`, and keep everything else `fit()` gives you: callbacks, progress bars, checkpointing, distribution.
 
-The message from the AI sessions was simple: the stack Google uses to train models like Gemini, JAX on TPUs, is no longer something only a handful of research teams can use comfortably.
-
-### Why JAX, in one paragraph
-
-JAX looks like NumPy, but every function you write can be *transformed*. `jit` compiles it with XLA, `grad` differentiates it, and `vmap` vectorizes it over a batch. You write the math for one example, and JAX handles the rest:
-
-```python
-import jax
-import jax.numpy as jnp
-
-def loss(w, x, y):                     # math for a single example
-    return (x @ w - y) ** 2
-
-batched_loss = jax.vmap(loss, in_axes=(None, 0, 0))   # ...now for a whole batch
-grad_fn = jax.jit(jax.grad(lambda w, X, Y: batched_loss(w, X, Y).mean()))
-
-w, X, Y = jnp.zeros(3), jnp.ones((8, 3)), jnp.ones(8)   # toy data: a batch of 8
-```
-
-That composability is the whole point, and it's why JAX code can stay small even as models get large: you don't rewrite the model to parallelize it, you change how it's compiled.
-
-### What has changed: you don't need `pmap` anymore
-
-If you learned JAX a few years ago, you probably learned `pmap` for multi-device training. It's worth knowing that the JAX team now treats `pmap` as the old way, and the docs recommend migrating. (Update: in later releases, `pmap` itself was reimplemented on top of `jit` and `shard_map`.)
-
-The modern approach is to describe your device layout once, tell JAX how each array is split across it, and let the compiler figure out the communication:
-
-```python
-# continues from the snippet above
-from jax.sharding import AxisType, NamedSharding, PartitionSpec as P
-
-mesh = jax.make_mesh((jax.device_count(),), ("data",), axis_types=(AxisType.Auto,))
-X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batch (8 rows) across devices
-
-grads = grad_fn(w, X, Y)   # same jitted function; XLA adds the cross-device reductions
-```
-
-This is the same idea our own training stack was built on. MaxText, Google's open-source JAX library for LLM training, which we used for pre-training at Kakao and which I contribute to, scales by annotating how arrays are sharded rather than by writing per-device code. When going from a few chips to many is mostly a change to the mesh shape, experimenting gets a lot cheaper. If you do need explicit per-device control, such as custom collectives, `shard_map` is the tool for that.
-
-Update: on recent JAX releases, `make_mesh` defaults to *explicit* sharding, where JAX asks you to spell out how ambiguous results should be sharded. Passing `AxisType.Auto`, as above, keeps the classic behavior where the compiler decides for you.
-
-### Keras 3: no more cliff between easy and flexible
-
-JAX's functional style is powerful, but it can feel unfamiliar. That's where the session on training JAX models with `model.fit()` in Keras 3 came in.
-
-Keras has a design principle called **progressive disclosure of complexity**: simple things should take one line, and needing something slightly custom shouldn't force you to throw everything away and write a training loop from scratch.
-
-With the JAX backend, you get there by overriding a single method, `train_step`. The key difference from other backends is that it's **stateless**: it receives the current weights and optimizer state, and returns *new* ones instead of changing anything in place. Here is the core of it, trimmed down (the [official guide](https://keras.io/guides/custom_train_step_in_jax) has the full version with metrics):
+The detail that makes it work on JAX is that this `train_step` is **stateless**. It receives the weights and optimizer state, and returns new ones:
 
 ```python
 import os
@@ -112,15 +64,42 @@ class CustomModel(keras.Model):
 # If you add metrics=[...], update them in train_step too (see the guide).
 ```
 
-Why does this matter? Because you can put something unusual, like a GAN or a contrastive objective, inside `train_step` and **still keep everything `fit()` gives you for free**: callbacks, progress bars, checkpointing, distribution. For teams that want JAX's performance without asking everyone to become a JAX expert first, this is a very practical on-ramp.
+That one signature is the bridge between the two worlds. The application developer keeps the Keras workflow; the step itself is ordinary functional JAX, the same kind of code we write for pre-training. The [official guide](https://keras.io/guides/custom_train_step_in_jax) has the full version with metrics.
 
----
+## The second barrier: "scaling means rewriting"
 
-## 2. Agents are becoming software you can compose
+If you learned JAX a few years ago, you learned `pmap` for multiple devices: you wrote the program from the point of view of one device and managed the rest yourself. The JAX team now treats `pmap` as the old way. (Update: in later releases, `pmap` itself was reimplemented on top of `jit` and `shard_map`.)
 
-The other theme was everywhere: **AI agents**, meaning systems that don't just answer a question, but plan, call tools, and keep state across steps. Google's answer for building them is the **Agent Development Kit (ADK)**.
+The current approach inverts the work. You describe the devices once, say how each array is split across them, and the compiler inserts the communication:
 
-The talk that framed this best for me was *"Agent is All You Need: building agents with ADK, A2A, MCP, and Agent Engine"*, given by the general manager of the TEX AI center at Transsion, a phone maker that ships to markets around the world. His opening slide described AI as going through three shifts: first, LLMs that can express themselves fluently even in long-tail languages; then models that "think slowly" with chain-of-thought, like Gemini 2.5 Pro; and now agents that can **connect and act**, linking to outside tools through MCP and to other agents through A2A.
+```python
+import jax
+import jax.numpy as jnp
+from jax.sharding import AxisType, NamedSharding, PartitionSpec as P
+
+def loss(w, X, Y):
+    return ((X @ w - Y) ** 2).mean()
+
+grad_fn = jax.jit(jax.grad(loss))
+n = 8 * jax.device_count()                       # batch size divisible by the device count
+w, X, Y = jnp.zeros(3), jnp.ones((n, 3)), jnp.ones(n)
+
+mesh = jax.make_mesh((jax.device_count(),), ("data",), axis_types=(AxisType.Auto,))
+X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batch across devices
+grads = grad_fn(w, X, Y)   # the same jitted function; XLA adds the cross-device reductions
+```
+
+This is the idea our own training stack is built on. MaxText, Google's open-source JAX library for LLM training, which we used for pre-training at Kakao and which I contribute to, scales by annotating how arrays are sharded, not by writing per-device code. Going from a few chips to many is mostly a change to the mesh shape, and that is what makes experiments at scale cheap. For explicit per-device control, such as custom collectives, `shard_map` is still there.
+
+Seen next to the Keras session, the direction is clear. Keras hides the training loop; sharding hides the device count. Neither takes the low-level control away, but neither asks you to start with it.
+
+Update: on recent JAX releases, `make_mesh` defaults to *explicit* sharding, where JAX asks you to spell out how ambiguous results should be sharded. Passing `AxisType.Auto`, as above, keeps the classic behavior where the compiler decides.
+
+## The third layer: agents as software, not prompts
+
+Once training and scaling are within reach, the question becomes what developers build on top. In Shanghai the answer was everywhere: **agents**, systems that plan, call tools and keep state across steps.
+
+The talk that framed it best for me was *"Agent is All You Need: building agents with ADK, A2A, MCP, and Agent Engine"*, by the general manager of the TEX AI center at Transsion, a phone maker that ships to markets around the world. His opening slide described three shifts in AI: LLMs that express themselves fluently even in long-tail languages; models that "think slowly" with chain-of-thought, like Gemini 2.5 Pro; and now agents that can **connect and act**, reaching tools through MCP and other agents through A2A.
 
 <figure class="photo">
   <div class="pair">
@@ -130,25 +109,11 @@ The talk that framed this best for me was *"Agent is All You Need: building agen
   <figcaption>"AI's third qualitative shift: the ability to connect and act." Two slides from Transsion's agent talk.</figcaption>
 </figure>
 
-It helps to keep the three pieces apart, because they are easy to mix up:
+The three acronyms are easy to blur, so it helps to keep them apart: **MCP** connects an agent to tools and data, **A2A** connects it to other agents, even ones built with a different framework, and **ADK** (Agent Development Kit) is what you build the agent itself with.
 
-- **MCP (Model Context Protocol)** connects an agent to *tools and data*.
-- **A2A (Agent2Agent)** connects an agent to *other agents*, even ones built with a different framework.
-- **ADK** is the framework you use to build the agent itself.
+What I liked about ADK is that it treats an agent the way the Keras session treated a training loop: as a component with a small, predictable interface. There are agents that reason with an LLM (`LlmAgent`), and agents that only orchestrate others, in order, in parallel or in a loop (`SequentialAgent`, `ParallelAgent`, `LoopAgent`). The LLM handles the fuzzy parts, like understanding a request and choosing a tool. The control flow stays deterministic, so you can test it like any other code.
 
-What I liked about ADK is that it doesn't try to be magical. It gives you a small set of agent types and expects you to compose them like regular code.
-
-| Agent type | What it does | Does an LLM decide the flow? |
-|---|---|---|
-| `LlmAgent` | Reasons, picks tools, writes answers | Yes |
-| `SequentialAgent`, `ParallelAgent`, `LoopAgent` | Runs other agents in order, at the same time, or until a condition is met | No, the flow is fixed |
-| Custom agents | Your own Python control flow (branching, retries) | Up to you |
-
-That split is the important design choice. The LLM handles the fuzzy parts, like understanding a request and choosing a tool, while the orchestration stays deterministic and testable.
-
-### A small example: an I/O Connect session recommender
-
-Say an attendee asks, *"Which sessions should I attend if I care about JAX and agents?"* Two agents can search the AI and Cloud tracks in parallel, and a third can merge what they found. The schedule below is mock data, but the structure is real ADK:
+A session recommender for the event shows the shape. Two agents search the AI and Cloud tracks at the same time, and a third merges what they found:
 
 ```python
 from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
@@ -187,30 +152,22 @@ pipeline = SequentialAgent(
 )
 ```
 
-Three things make this work, and they're the parts worth remembering:
-
-1. **Plain Python functions become tools.** ADK reads the type hints and the docstring, so `list_sessions` needs no extra wrapper.
-2. **`output_key` saves each agent's answer to shared session state**, and `{ai_sessions}` in a later instruction reads it back. That's how agents hand work to each other.
-3. **A fast, cheap model does the searching, and a stronger model does the writing.** Choosing a model per step is one of the easiest cost wins in agent systems.
-
----
+Three details carry most of the design. A plain Python function becomes a tool, because ADK reads its type hints and docstring. Each agent writes its answer to shared state through `output_key`, and later instructions read it back with `{placeholders}`, which is how agents hand off work. And each step can use a different model, so a cheap one searches and a stronger one writes, one of the easiest cost wins in agent systems. The [parallel agents guide](https://adk.dev/agents/workflow-agents/parallel-agents/) covers more patterns.
 
 ## What I'm taking home
 
-A few honest reflections, a week later.
+**The gap between the research stack and everyone's stack is closing, from both ends.** From the top, Keras 3 lets application developers use JAX without adopting its style first. From the bottom, sharding-first JAX lets the same code run on one chip or many. Before this event, I would have recommended this stack to a team with research engineers. After Shanghai I would recommend it to anyone training a model.
 
-**The gap between the "research stack" and everyone's stack is closing.** Not long ago, scaling a JAX model meant learning a fair amount of low-level machinery. Seeing Keras 3 sessions aimed at application developers, built on the same JAX-and-TPU foundation we use for pre-training, felt like a real shift. The tools I use at work are becoming tools I can recommend to anyone.
+**Agents are turning into an engineering problem, not a prompt problem.** The most convincing part of the agent sessions wasn't any single demo. It was that the hard questions sounded like normal software questions: how components pass state, what can run in parallel, where you want deterministic control flow. That is a much healthier place for the field to be.
 
-**Agents are turning into an engineering problem, not a prompt problem.** The most convincing part of the agent sessions wasn't any single demo. It was that the hard questions sounded like normal software questions: how components pass state, what can run in parallel, and where you want deterministic control flow. That's a much healthier place for the field to be.
-
-**Being there in person mattered.** I could have read about all of this online, but a packed hall of developers building for global markets makes it concrete in a way documentation can't. As a first-time GDE, it was also a good reminder of what this role is for: helping close the distance between what's possible and what people actually get to use.
+**Being there in person mattered.** I could have read all of this online, but a packed hall of developers building for global markets makes it concrete in a way documentation can't. As a first-time GDE, it was also a reminder of what the role is for: closing the distance between what is possible and what people actually get to use.
 
 <figure class="photo portrait">
   <img src="/img/posts/20250820/atrium.jpg" alt="The venue's multi-story atrium hung with I/O Connect China banners" width="1200" height="1600" loading="lazy">
   <figcaption>The atrium between sessions.</figcaption>
 </figure>
 
-If you want to try any of this yourself, here's where I'd start:
+If you want to try it yourself, here's where I'd start:
 
 - **Keras 3 + JAX:** set `KERAS_BACKEND="jax"` on a model you already have, then follow the [custom `train_step` guide](https://keras.io/guides/custom_train_step_in_jax).
 - **Modern JAX parallelism:** read [Distributed arrays and automatic parallelization](https://docs.jax.dev/en/latest/notebooks/Distributed_arrays_and_automatic_parallelization.html), and the [`pmap` migration guide](https://docs.jax.dev/en/latest/migrate_pmap.html) if you have older code.
