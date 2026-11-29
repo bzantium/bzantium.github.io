@@ -8,6 +8,8 @@ hide_cover: true  # the cover repeats the title; keep it for cards and link prev
 image_alt: "Four TPU chips, each with only a few of its experts active"
 tags: [TPU, vLLM, MoE, Speculative Decoding, TorchTPU]
 ---
+*This post is my project for the TorchTPU Sprint 2026, a Google program in which AI GDEs and TPU builders take on a project with TorchTPU and share the results publicly.*
+
 Gemma 4 26B-A4B is a mixture-of-experts (MoE) model: 26B parameters, but each token only passes
 through about 4B of them. Every layer routes each token to 8 of its 128 experts. On paper that
 makes it cheap to serve, and the obvious place to look for speed is the experts: how they are
