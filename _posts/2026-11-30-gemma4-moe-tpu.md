@@ -25,6 +25,37 @@ everything as padding.
 This post follows that path in the order I walked it. Along the way it needed four changes to
 vLLM-TorchTPU, which are now upstream pull requests.
 
+> **TL;DR: serving Gemma 4 26B-A4B on one TPU v6e-4 with vLLM-TorchTPU**
+> - **INT8, not FP8.** The v6e matrix unit multiplies BF16 and INT8, so FP8 was the slowest
+>   choice.
+> - **TP=4 with expert parallelism.**
+> - **Turn on two existing switches:**
+>   - `TPU_MOE_SKIP_PADDED_TOKENS=1` skips padded tokens in the MoE layers.
+>   - `TPU_SAMPLER_TOPK_CANDIDATES=128` makes top-k faster. It is valid only when every request's
+>     top-k is 64 or less, which Gemma's default is.
+> - **Decode attention in 512-token blocks:** `TPU_RPA_DECODE_BLOCKS=8192,512`. This needs a patch
+>   until [#3878](https://github.com/vllm-project/vllm-torchtpu/pull/3878) is released.
+> - **MTP with 7 draft tokens** on real text.
+> - **Result on ShareGPT:** 2,025 → 5,346 output tokens/s at 64 requests (2.6x), and 108 → 559 at
+>   one request (5.2x). GSM8K stays at about 96.2%.
+>
+> These numbers come from the full setup in this post. The command below adds only the 512-token
+> blocks from #3878, not its sliding-window changes, and on ShareGPT it measured within 1% of them.
+
+```bash
+USE_MOE_SPARSE_CORE=0 MOE_REQUANTIZE_WEIGHT_DTYPE=int8 REQUANTIZE_WEIGHT_DTYPE=int8 \
+TPU_MOE_SKIP_PADDED_TOKENS=1 TPU_SAMPLER_TOPK_CANDIDATES=128 TPU_RPA_DECODE_BLOCKS=8192,512 \
+vllm serve amd/gemma-4-26B-A4B-it-w8a8-llmcompressor \
+  --tensor-parallel-size 4 --enable-expert-parallel \
+  --kv-cache-dtype fp8 --max-model-len 8192 --no-enable-prefix-caching \
+  --limit-mm-per-prompt '{"image":0,"audio":0,"video":0}' \
+  --gpu-memory-utilization 0.6 \
+  --speculative-config '{"method":"mtp","model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":7}'
+```
+
+The patches this needs until the fixes are released, and the benchmark loop, are in
+[Try it yourself](#try-it-yourself).
+
 <span class="only-light"><img src="/img/posts/20261130/journey_v6e4.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/journey_v6e4-dark.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span>
 
 ## The setup
