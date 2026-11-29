@@ -1,7 +1,7 @@
 ---
-title: "The Research Stack Is Becoming Everyone's Stack"
-subtitle: "Notes from Google I/O Connect China 2025 as an AI GDE: Keras 3, modern JAX parallelism, and agents built with ADK"
-description: "My recap of Google I/O Connect China 2025 as a first-time AI GDE: the JAX-on-TPU stack behind Gemini is being handed to application developers, through Keras 3, sharding-first JAX and composable agents with ADK."
+title: "The Research Stack Is Becoming Everyone's Stack: Notes from Google I/O Connect China 2025"
+subtitle: "Keras 3, modern JAX parallelism, and agents built with ADK, as seen by an AI GDE"
+description: "My recap of Google I/O Connect China 2025 as a first-time AI GDE: the JAX-on-TPU stack behind Gemini is being handed to application developers through Keras 3 and sharding-first JAX, while ADK makes the agents built on top of it composable."
 date: 2025-08-20 09:00:00 +0900
 image: /img/posts/20250820/google_io_connect.jpg
 image_alt: "Group photo of attendees at Google I/O Connect China 2025"
@@ -13,7 +13,7 @@ redirect_from:
 
 At Kakao, I pre-train large language models with JAX on Cloud TPUs. For most of the time I have done that, it felt like a specialist's stack: powerful, but something you adopt with a research team behind you, not something you hand to an application developer.
 
-Last week, at **Google I/O Connect China 2025** in Shanghai (August 13–14), I watched Google pitch that same stack to exactly those developers. That is the one idea I brought home, and the rest of this post is the evidence for it: the stack Google trains Gemini with is being turned, layer by layer, into everyone's stack.
+Last week, at **Google I/O Connect China 2025** in Shanghai (August 13–14), I watched Google pitch that same stack to exactly those developers. That is the one idea I brought home, and the rest of this post is the evidence for it: the stack Google trains Gemini with is being turned into everyone's stack, and a new layer of agents is being built on top of it.
 
 <figure class="photo">
   <img src="/img/posts/20250820/venue.jpg" alt="The Google logo on the glass front of the conference venue in Shanghai, with entry tents outside" width="1600" height="1200" loading="lazy">
@@ -27,11 +27,11 @@ It was my first Google event since being selected as an AI GDE (Google Developer
   <figcaption>The main hall, three minutes before the keynote.</figcaption>
 </figure>
 
-I spent most of my time in the AI and Cloud tracks. Three sessions there lined up into one story, each removing a different reason not to use this stack.
+I spent most of my time in the AI and Cloud tracks. What I saw there lined up into one story: two barriers to using this stack coming down, and a new layer being built on top of it.
 
 ## The first barrier: "JAX is for researchers"
 
-JAX's appeal is that every function you write can be transformed: `jit` compiles it with XLA, `grad` differentiates it, `vmap` batches it. Its cost is the style that comes with it. Everything is a pure function, state is passed in and returned, nothing changes in place. That is a natural fit for a pre-training codebase and an awkward one for a team that just wants to train a model.
+JAX's appeal is that every function you write can be transformed: `jit` compiles it with XLA and `grad` differentiates it. Its cost is the style that comes with it. Everything is a pure function, state is passed in and returned, nothing changes in place. That is a natural fit for a pre-training codebase and an awkward one for a team that just wants to train a model.
 
 The Keras 3 session was about removing that cost. Keras has a design rule called **progressive disclosure of complexity**: simple things take one line, and needing something a little custom should not force you to rewrite everything. With the JAX backend, you still call `model.fit()`. When you need an unusual objective, such as a GAN or a contrastive loss, you override one method, `train_step`, and keep everything else `fit()` gives you: callbacks, progress bars, checkpointing, distribution.
 
@@ -81,7 +81,8 @@ def loss(w, X, Y):
     return ((X @ w - Y) ** 2).mean()
 
 grad_fn = jax.jit(jax.grad(loss))
-w, X, Y = jnp.zeros(3), jnp.ones((8, 3)), jnp.ones(8)   # toy data: a batch of 8
+n = 8 * jax.device_count()                       # batch size divisible by the device count
+w, X, Y = jnp.zeros(3), jnp.ones((n, 3)), jnp.ones(n)
 
 mesh = jax.make_mesh((jax.device_count(),), ("data",), axis_types=(AxisType.Auto,))
 X, Y = jax.device_put((X, Y), NamedSharding(mesh, P("data")))   # split the batch across devices
@@ -155,7 +156,7 @@ Three details carry most of the design. A plain Python function becomes a tool, 
 
 ## What I'm taking home
 
-**The gap between the research stack and everyone's stack is closing, from both ends.** From the top, Keras 3 lets application developers use JAX without adopting its style first. From the bottom, sharding-first JAX lets the same code run on one chip or many. A year ago I would have recommended this stack to a team with research engineers. After Shanghai I would recommend it to anyone training a model.
+**The gap between the research stack and everyone's stack is closing, from both ends.** From the top, Keras 3 lets application developers use JAX without adopting its style first. From the bottom, sharding-first JAX lets the same code run on one chip or many. Before this event, I would have recommended this stack to a team with research engineers. After Shanghai I would recommend it to anyone training a model.
 
 **Agents are turning into an engineering problem, not a prompt problem.** The most convincing part of the agent sessions wasn't any single demo. It was that the hard questions sounded like normal software questions: how components pass state, what can run in parallel, where you want deterministic control flow. That is a much healthier place for the field to be.
 
