@@ -2,7 +2,7 @@
 title: "The Bottleneck Wasn't the Experts"
 subtitle: "Serving Gemma 4 MoE on TPU v6e with vLLM-TorchTPU"
 description: "Serving Gemma 4 26B-A4B on a TPU v6e-4: why FP8 is the slow format on v6e, how a broken MTP drafter was fixed, and how a profile found half of each decode step in masked attention."
-date: 2026-11-30 09:00:00 +0900
+date: 2026-11-29 15:00:00 +0900
 image: /img/posts/20261130/cover.png
 hide_cover: true  # the cover repeats the title; keep it for cards and link previews only
 image_alt: "Four TPU chips with quiet experts, above decode-attention tiles that compute 8,192 positions for about 300 real tokens"
