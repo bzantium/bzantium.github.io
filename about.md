@@ -31,31 +31,31 @@ I care about technology, but I care just as much about how it changes the way pe
 
 <ol class="timeline">
   <li>
-    <span class="when">Nov 2026 — Present</span>
+    <span class="when">Nov 2026 – Present</span>
     <p class="what">Research Scientist</p>
     <p class="where">TwelveLabs</p>
     <p class="desc">Training and serving Pegasus, a video language model</p>
   </li>
   <li>
-    <span class="when">Aug 2023 — Nov 2026</span>
+    <span class="when">Aug 2023 – Nov 2026</span>
     <p class="what">Sr. AI Research Engineer</p>
     <p class="where">Kakao</p>
     <p class="desc">Pre-training, post-training, and small models for the Kanana LLM family</p>
   </li>
   <li>
-    <span class="when">Mar 2022 — Aug 2023</span>
+    <span class="when">Mar 2022 – Aug 2023</span>
     <p class="what">ML Research Engineer (Volunteer)</p>
     <p class="where">EleutherAI</p>
     <p class="desc">Co-led the open-source Polyglot-Ko models</p>
   </li>
   <li>
-    <span class="when">Mar 2020 — Aug 2023</span>
+    <span class="when">Mar 2020 – Aug 2023</span>
     <p class="what">T-Brain</p>
     <p class="where">SK Telecom</p>
     <p class="desc">Tokenizers for Korean and code, and the generative AI Eraser feature</p>
   </li>
   <li>
-    <span class="when">Jul 2019 — Oct 2019</span>
+    <span class="when">Jul 2019 – Oct 2019</span>
     <p class="what">Research Intern</p>
     <p class="where">Naver</p>
     <p class="desc">Knowledge distillation for BERT compression</p>
@@ -66,7 +66,7 @@ I care about technology, but I care just as much about how it changes the way pe
 
 <ol class="timeline">
   <li>
-    <span class="when">May 2025 — Present</span>
+    <span class="when">May 2025 – Present</span>
     <p class="what">Google Developer Expert, AI/ML</p>
     <p class="where">Speaker at Google Cloud Next 2025 &amp; 2026 and the 2025 JAX &amp; OpenXLA DevLabs</p>
   </li>
@@ -79,21 +79,21 @@ I care about technology, but I care just as much about how it changes the way pe
 
 ## Selected Publications
 
-- **Kanana: Compute-efficient Bilingual Language Models** — Kanana LLM Team, 2025. [arXiv](https://arxiv.org/abs/2502.18934)
-- **A Technical Report for Polyglot-Ko: Open-Source Large-Scale Korean Language Models** — H. Ko, K. Yang, M. Ryu, et al., 2023. [arXiv](https://arxiv.org/abs/2306.02254)
-- **Knowledge Distillation for BERT Unsupervised Domain Adaptation** — M. Ryu, K. Lee, 2020. [arXiv](https://arxiv.org/abs/2010.11478)
+- **Kanana: Compute-efficient Bilingual Language Models**. Kanana LLM Team, 2025. [arXiv](https://arxiv.org/abs/2502.18934)
+- **A Technical Report for Polyglot-Ko: Open-Source Large-Scale Korean Language Models**. H. Ko, K. Yang, M. Ryu, et al., 2023. [arXiv](https://arxiv.org/abs/2306.02254)
+- **Knowledge Distillation for BERT Unsupervised Domain Adaptation**. M. Ryu, K. Lee, 2020. [arXiv](https://arxiv.org/abs/2010.11478)
 
 ## Education
 
 <ol class="timeline">
   <li>
-    <span class="when">2018 — 2020</span>
+    <span class="when">2018 – 2020</span>
     <p class="what">M.S. in Industrial Engineering</p>
     <p class="where">Hanyang University</p>
     <p class="desc">Natural Language Processing, Machine Learning</p>
   </li>
   <li>
-    <span class="when">2012 — 2018</span>
+    <span class="when">2012 – 2018</span>
     <p class="what">B.S. in Industrial Engineering</p>
     <p class="where">Hanyang University</p>
     <p class="desc">Minor in Mathematics</p>
