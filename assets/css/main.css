@@ -258,7 +258,7 @@ button { font: inherit; color: inherit; }
   .post-card.is-featured { grid-template-columns: 1fr; }
   .post-card-media { min-height: 0; aspect-ratio: 16 / 9; }
   .post-card.is-featured .post-card-body { padding: 24px; }
-  .bento { grid-template-columns: 1fr; }
+  .bento, .bento.n-2 { grid-template-columns: 1fr; }
 }
 
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
