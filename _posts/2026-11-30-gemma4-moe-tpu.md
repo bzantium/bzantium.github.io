@@ -28,7 +28,7 @@ vLLM-TorchTPU, which are now upstream pull requests.
 > **TL;DR: serving Gemma 4 26B-A4B on one TPU v6e-4 with vLLM-TorchTPU**
 > - **INT8, not FP8.** The v6e matrix unit multiplies BF16 and INT8, so FP8 was the slowest
 >   choice.
-> - **TP=4 with expert parallelism.**
+> - **TP=4 with expert parallelism.** On v6e, EP only starts with `USE_MOE_SPARSE_CORE=0`.
 > - **Turn on two existing switches:**
 >   - `TPU_MOE_SKIP_PADDED_TOKENS=1` skips padded tokens in the MoE layers.
 >   - `TPU_SAMPLER_TOPK_CANDIDATES=128` makes top-k faster. It is valid only when every request's
@@ -41,14 +41,15 @@ vLLM-TorchTPU, which are now upstream pull requests.
 
 Until the fixes are released, the command needs all three patches from
 [Try it yourself](#try-it-yourself): the MTP drafter's LM head (#3864), INT8 checkpoint loading
-(#3871, #3872) and the decode blocks (#3878). It loads the calibrated INT8 checkpoint, while the
-chart below requantized the FP8 checkpoint at load; on ShareGPT the two measured within 1%.
+(#3871, #3872) and the decode blocks (#3878). The numbers above, like the chart below, come from the
+FP8 checkpoint requantized to INT8 at load. The command loads the calibrated INT8 checkpoint instead:
+on ShareGPT the two measured within 1%, and GSM8K was 96.1%.
 
 ```bash
 M=amd/gemma-4-26B-A4B-it-w8a8-llmcompressor
 hf download $M --exclude=model.safetensors
-# The two REQUANTIZE variables keep the weights INT8 with the local patch (both default to FP8).
-# Once #3872 is released, they are no longer needed.
+# The two REQUANTIZE variables keep the weights INT8 with patches/patch_int8_ckpt.py (both default
+# to FP8). Once #3871 and #3872 are released, they are no longer needed.
 USE_MOE_SPARSE_CORE=0 MOE_REQUANTIZE_WEIGHT_DTYPE=int8 REQUANTIZE_WEIGHT_DTYPE=int8 \
 TPU_MOE_SKIP_PADDED_TOKENS=1 TPU_SAMPLER_TOPK_CANDIDATES=128 TPU_RPA_DECODE_BLOCKS=8192,512 \
 vllm serve $M \
@@ -59,7 +60,16 @@ vllm serve $M \
   --speculative-config '{"method":"mtp","model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":7}'
 ```
 
-The benchmark loop is in [Try it yourself](#try-it-yourself) too.
+The benchmark loop in [Try it yourself](#try-it-yourself) uses random prompts, which give the
+drafter nothing to guess, so run it without the MTP flags. For the MTP numbers, benchmark on
+ShareGPT:
+
+```bash
+hf download anon8231489123/ShareGPT_Vicuna_unfiltered ShareGPT_V3_unfiltered_cleaned_split.json \
+  --repo-type dataset --local-dir .
+vllm bench serve --model $M --dataset-name sharegpt \
+  --dataset-path ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 256 --max-concurrency 64
+```
 
 <span class="only-light"><img src="/img/posts/20261130/journey_v6e4.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/journey_v6e4-dark.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span>
 
@@ -385,8 +395,8 @@ python gemma4-moe-tpu/patches/rpa_decode_blocks_patch.py \
 
 M=amd/gemma-4-26B-A4B-it-w8a8-llmcompressor
 hf download $M --exclude=model.safetensors
-# The two REQUANTIZE variables keep the weights INT8 with the local patch (both default to FP8).
-# Once #3872 is released, they are no longer needed.
+# The two REQUANTIZE variables keep the weights INT8 with patches/patch_int8_ckpt.py (both default
+# to FP8). Once #3871 and #3872 are released, they are no longer needed.
 USE_MOE_SPARSE_CORE=0 MOE_REQUANTIZE_WEIGHT_DTYPE=int8 REQUANTIZE_WEIGHT_DTYPE=int8 \
 TPU_MOE_SKIP_PADDED_TOKENS=1 TPU_SAMPLER_TOPK_CANDIDATES=128 TPU_RPA_DECODE_BLOCKS=8192,512 \
 vllm serve $M \
