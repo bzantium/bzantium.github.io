@@ -33,19 +33,23 @@ vLLM-TorchTPU, which are now upstream pull requests.
 >   - `TPU_MOE_SKIP_PADDED_TOKENS=1` skips padded tokens in the MoE layers.
 >   - `TPU_SAMPLER_TOPK_CANDIDATES=128` makes top-k faster. It is valid only when every request's
 >     top-k is 64 or less, which Gemma's default is.
-> - **Decode attention in 512-token blocks:** `TPU_RPA_DECODE_BLOCKS=8192,512`. This needs a patch
->   until [#3878](https://github.com/vllm-project/vllm-torchtpu/pull/3878) is released.
+> - **Decode attention in 512-token blocks:** `TPU_RPA_DECODE_BLOCKS=8192,512`, the first change in
+>   [#3878](https://github.com/vllm-project/vllm-torchtpu/pull/3878).
 > - **MTP with 7 draft tokens** on real text.
 > - **Result on ShareGPT:** 2,025 → 5,346 output tokens/s at 64 requests (2.6x), and 108 → 559 at
->   one request (5.2x). GSM8K stays at about 96.2%.
->
-> These numbers come from the full setup in this post. The command below adds only the 512-token
-> blocks from #3878, not its sliding-window changes, and on ShareGPT it measured within 1% of them.
+>   one request (5.2x). GSM8K is 96.2%, against 96.6% for the stock FP8 checkpoint.
+
+Until the fixes are released, the command needs all three patches from
+[Try it yourself](#try-it-yourself): the MTP drafter's LM head (#3864), INT8 checkpoint loading
+(#3871, #3872) and the decode blocks (#3878). It loads the calibrated INT8 checkpoint, while the
+chart below requantized the FP8 checkpoint at load; on ShareGPT the two measured within 1%.
 
 ```bash
+M=amd/gemma-4-26B-A4B-it-w8a8-llmcompressor
+hf download $M --exclude=model.safetensors
 USE_MOE_SPARSE_CORE=0 MOE_REQUANTIZE_WEIGHT_DTYPE=int8 REQUANTIZE_WEIGHT_DTYPE=int8 \
 TPU_MOE_SKIP_PADDED_TOKENS=1 TPU_SAMPLER_TOPK_CANDIDATES=128 TPU_RPA_DECODE_BLOCKS=8192,512 \
-vllm serve amd/gemma-4-26B-A4B-it-w8a8-llmcompressor \
+vllm serve $M \
   --tensor-parallel-size 4 --enable-expert-parallel \
   --kv-cache-dtype fp8 --max-model-len 8192 --no-enable-prefix-caching \
   --limit-mm-per-prompt '{"image":0,"audio":0,"video":0}' \
@@ -53,8 +57,7 @@ vllm serve amd/gemma-4-26B-A4B-it-w8a8-llmcompressor \
   --speculative-config '{"method":"mtp","model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":7}'
 ```
 
-The patches this needs until the fixes are released, and the benchmark loop, are in
-[Try it yourself](#try-it-yourself).
+The benchmark loop is in [Try it yourself](#try-it-yourself) too.
 
 <span class="only-light"><img src="/img/posts/20261130/journey_v6e4.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/journey_v6e4-dark.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span>
 
