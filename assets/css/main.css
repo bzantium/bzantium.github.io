@@ -260,6 +260,31 @@ button { font: inherit; color: inherit; }
   .post-card.is-featured .post-card-body { padding: 24px; }
   .bento, .bento.n-2 { grid-template-columns: 1fr; }
 }
+/* Phones: the first featured post stays a large card (no tags, two-line excerpt); the rest become
+   compact rows, a thumbnail beside the date and title, so the section stays about one screen tall. */
+@media (max-width: 820px) {
+  .bento { gap: 12px; }
+  .bento > .post-card.is-featured .tags { display: none; }
+  .bento > .post-card.is-featured .post-card-excerpt { -webkit-line-clamp: 2; }
+  .bento.n-2 > .post-card.is-featured + .post-card.is-featured {
+    grid-template-columns: 112px 1fr; grid-template-rows: auto;
+  }
+  .bento.n-2 > .post-card.is-featured + .post-card.is-featured .post-card-media { aspect-ratio: auto; height: 100%; min-height: 84px; }
+  .bento.n-2 > .post-card.is-featured + .post-card.is-featured .post-card-body { padding: 12px 14px; justify-content: center; }
+  .bento.n-2 > .post-card.is-featured + .post-card.is-featured .post-card-excerpt { display: none; }
+  .bento.n-2 > .post-card.is-featured + .post-card.is-featured .meta { font-size: 12.5px; }
+  .bento.n-2 > .post-card.is-featured + .post-card.is-featured .post-card-title {
+    font-size: 15px; line-height: 1.4; margin: 4px 0 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .bento-side, .bento-side.side-2, .bento-side.side-3 { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 12px; }
+  .bento-side.side-3 > :last-child { grid-column: auto; }
+  .bento-side .mini-card { flex-direction: row; align-items: stretch; }
+  .bento-side .mini-card img,
+  .bento-side.side-2 .mini-card img,
+  .bento-side.side-3 > :last-child img { width: 112px; flex: none; aspect-ratio: auto; min-height: 84px; }
+  .bento-side .mini-card-body { padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; }
+}
 
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
 .tag {
