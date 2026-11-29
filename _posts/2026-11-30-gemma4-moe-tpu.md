@@ -47,6 +47,8 @@ chart below requantized the FP8 checkpoint at load; on ShareGPT the two measured
 ```bash
 M=amd/gemma-4-26B-A4B-it-w8a8-llmcompressor
 hf download $M --exclude=model.safetensors
+# The two REQUANTIZE variables keep the weights INT8 with the local patch (both default to FP8).
+# Once #3872 is released, they are no longer needed.
 USE_MOE_SPARSE_CORE=0 MOE_REQUANTIZE_WEIGHT_DTYPE=int8 REQUANTIZE_WEIGHT_DTYPE=int8 \
 TPU_MOE_SKIP_PADDED_TOKENS=1 TPU_SAMPLER_TOPK_CANDIDATES=128 TPU_RPA_DECODE_BLOCKS=8192,512 \
 vllm serve $M \
@@ -383,6 +385,8 @@ python gemma4-moe-tpu/patches/rpa_decode_blocks_patch.py \
 
 M=amd/gemma-4-26B-A4B-it-w8a8-llmcompressor
 hf download $M --exclude=model.safetensors
+# The two REQUANTIZE variables keep the weights INT8 with the local patch (both default to FP8).
+# Once #3872 is released, they are no longer needed.
 USE_MOE_SPARSE_CORE=0 MOE_REQUANTIZE_WEIGHT_DTYPE=int8 REQUANTIZE_WEIGHT_DTYPE=int8 \
 TPU_MOE_SKIP_PADDED_TOKENS=1 TPU_SAMPLER_TOPK_CANDIDATES=128 TPU_RPA_DECODE_BLOCKS=8192,512 \
 vllm serve $M \
