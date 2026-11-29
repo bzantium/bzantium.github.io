@@ -246,7 +246,9 @@ longer copied from HBM at all, since nothing reads them.
 
 <span class="only-light"><img src="/img/posts/20261130/sliding_window.png" alt="A sliding layer at 8,000 tokens of KV: 16 blocks copied and computed with 13 masked, then 3 computed, then 3 copied and computed" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/sliding_window-dark.png" alt="A sliding layer at 8,000 tokens of KV: 16 blocks copied and computed with 13 masked, then 3 computed, then 3 copied and computed" loading="lazy"></span>
 
-In a kernel-only benchmark of one sliding layer with 64 sequences:
+In a kernel-only benchmark of one sliding layer with 64 sequences (timed from the host, so every
+call includes dispatch overhead and the totals are several times the in-server times in the profile
+above; compare the columns, not the totals):
 
 | KV length | Stock | 512-token blocks | + start compute at the window | + start the copy at the window |
 |---:|---:|---:|---:|---:|
@@ -254,8 +256,8 @@ In a kernel-only benchmark of one sliding layer with 64 sequences:
 | 4,096 | 1,124 µs | 1,143 µs | 1,061 µs | 959 µs |
 | 8,000 | 1,264 µs | 1,369 µs | 1,288 µs | 993 µs |
 
-Most of the gain is the copy, not the compute: decode is limited by the bytes it reads, not by the
-multiplies. End to end, with all three changes, 7,680-token prompts went from 1-4% slower than the stock kernel to 3-10%
+Most of this gain is the copy, not the compute: once the compute stops near each sequence's real
+length, what is left is the bytes the kernel reads. End to end, with all three changes, 7,680-token prompts went from 1-4% slower than the stock kernel to 3-10%
 faster (27.6 against 30.7 ms per output token at 32 requests), and 4,096-token outputs, where the
 cache grows past the window during decode, from +28% to +45% at 64 requests (5,380 against 3,710
 tokens/s). Short prompts did not change (4,933 against 4,901), and GSM8K was 96.36%, against
