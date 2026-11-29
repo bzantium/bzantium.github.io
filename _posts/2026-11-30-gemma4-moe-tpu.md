@@ -35,7 +35,7 @@ shape, and a cold first pass understated throughput by up to 41%.
 
 The first decision was how to split the model over four chips. With plain tensor parallelism (TP=4),
 each chip holds a quarter of every expert. An expert's intermediate size is 704, so each chip's slice
-is 176 wide, and the v6e matrix unit (MXU) works on 256 x 256 tiles. A third of every expert matmul
+is 176 wide, and the v6e matrix unit (MXU) works on 256 x 256 tiles. 31% of every expert matmul
 was padding.
 
 <span class="only-light"><img src="/img/posts/20261130/mxu_tiles.png" alt="Under TP=4 each chip's 176-wide expert slice leaves 31% of a 256-wide MXU tile empty; whole experts under EP leave 8%" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/mxu_tiles-dark.png" alt="Under TP=4 each chip's 176-wide expert slice leaves 31% of a 256-wide MXU tile empty; whole experts under EP leave 8%" loading="lazy"></span>
@@ -193,8 +193,11 @@ to skip: it copied all 8,000 tokens from HBM, multiplied all 16 blocks, and mask
 So the window has to decide where the kernel starts, not only what it masks. I made two changes. The
 compute loop starts at the block holding the first position the window can see, so a sliding layer
 multiplies at most three 512-token blocks at any length. And the pages before that block are no
-longer copied from HBM at all, since nothing reads them. In a kernel-only benchmark of one sliding
-layer with 64 sequences:
+longer copied from HBM at all, since nothing reads them.
+
+<span class="only-light"><img src="/img/posts/20261130/sliding_window.png" alt="A sliding layer at 8,000 tokens of KV: 16 blocks copied and computed with 13 masked, then 3 computed, then 3 copied and computed" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/sliding_window-dark.png" alt="A sliding layer at 8,000 tokens of KV: 16 blocks copied and computed with 13 masked, then 3 computed, then 3 copied and computed" loading="lazy"></span>
+
+In a kernel-only benchmark of one sliding layer with 64 sequences:
 
 | KV length | Stock | 512-token blocks | + start compute at the window | + start the copy at the window |
 |---:|---:|---:|---:|---:|
