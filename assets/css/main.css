@@ -320,15 +320,16 @@ button { font: inherit; color: inherit; }
 .prose .tag-cloud a { text-decoration: none; }
 
 .about-intro { display: flex; gap: 24px; align-items: center; padding: 24px; margin-bottom: 40px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); }
-.about-intro .avatar { width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0; }
+.about-intro .avatar { width: 160px; height: 160px; border-radius: 16px; border: 1px solid var(--border); flex-shrink: 0; object-fit: cover; }
 .prose .about-intro p { margin: 0; }
-.prose .about-intro .avatar { margin: 0; border-radius: 50%; }
+.prose .about-intro .avatar { margin: 0; border-radius: 16px; }
 .prose .about-intro .social a { color: var(--text-3); text-decoration: none; }
 .prose .about-intro .social a:hover { color: var(--text); }
 .about-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .about-role { color: var(--text-2); font-size: 15px; margin: 2px 0 8px !important; }
+.about-prev { color: var(--text-2); font-size: 14px; }
 .about-intro .social { margin-left: -8px; }
-@media (max-width: 560px) { .about-intro { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 560px) { .about-intro { flex-direction: column; align-items: flex-start; } .about-intro .avatar { width: 120px; height: 120px; } }
 
 .prose .timeline { list-style: none; margin: 8px 0 32px; padding: 0 0 0 20px; border-left: 2px solid var(--border); }
 .prose .timeline li { position: relative; margin: 0 0 24px; padding: 0; }
