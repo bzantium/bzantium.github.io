@@ -7,18 +7,31 @@ related:
   - { label: "My MaxText and Grain contributions", url: "/projects/#open-source-contributions" }
 ---
 
-MegaText is a pre-training framework for large language models on TPUs, built on JAX and inspired by Google's MaxText and NVIDIA's Megatron-LM. It keeps data indexing, blending, checkpoint conversion and deployment in one codebase.
+MegaText is a pre-training framework for large language models on TPUs, built on JAX. It started as a fork of Google's [MaxText](https://github.com/AI-Hypercomputer/maxtext) and takes its data pipeline design from NVIDIA's Megatron-LM. The fork drops everything outside pre-training (post-training, the inference server, benchmarks and older conversion code, about a million lines in all) and keeps a smaller codebase built around one job: training a model from scratch, fast.
 
-## Features
+## What is in it
 
-- **C++ data indexing.** Segment-tree bin packing builds indices for 19M documents in 7 seconds, with caching on Google Cloud Storage.
-- **Multi-source blending.** Megatron-style proportional sampling across datasets, set with a simple weight and path config.
-- **Flexible config.** Validated YAML with command-line overrides and templates for 9 architectures.
-- **Optimizers and schedules.** AdamW, Muon and SGD, with constant, cosine and Warmup-Stable-Decay schedules.
-- **Autotuning.** A search over batch size, rematerialization policy and attention block size on synthetic data.
-- **Checkpoint conversion.** Two-way conversion between Hugging Face and MegaText for 8 architectures.
-- **One-command GKE deployment.** Job definitions, Docker build and submission in a single command.
+- **Models.** Templates for Qwen3, Qwen3-MoE, Qwen3 with sliding-window attention, Qwen3-Next (dense and MoE), Llama 3, DeepSeek (MLA with MoE), Gemma 4 (dense and MoE) and gpt-oss.
+- **Data.** Memory-mapped, ArrayRecord and synthetic datasets, read through Grain with one loader per host, and blended Megatron-style from a list of weights and paths. Document indices are cached, including on Google Cloud Storage.
+- **Sequence packing in C++.** Two index builders written in C++: greedy concatenation, as Megatron-LM does it, and best-fit bin packing. Best-fit sorts documents by what is left after filling whole sequences, then places each one into the fullest sequence it still fits, using a segment tree over the free space to find that sequence in logarithmic time. It indexes 19 million documents in about 7 seconds.
+- **Optimizers and schedules.** AdamW, Muon (with Polar Express coefficients) and SGD, with constant, cosine and Warmup-Stable-Decay learning-rate schedules.
+- **Autotune.** A search that maximizes throughput over rematerialization policy, per-device batch size and attention block size, or over the split between tensor and FSDP parallelism. It stops early on out-of-memory and reports the trade-off between memory and speed.
+- **Checkpoint conversion.** Two-way conversion between Hugging Face and MegaText for Qwen3 (dense, sliding-window, MoE and Next), Llama, DeepSeek-V3, Gemma 4 and gpt-oss.
+- **One-command GKE deployment.** A single command builds the image, fills in a job template and submits it with xpk, with options for a five-step smoke run and a dry run.
 
-## Making Qwen3-Next fast
+## Making it fast
 
-For Qwen3-Next 8B at 4K context on a TPU v5e-256, kernel and sharding work raised throughput from 61.6 to 84.5 TFLOP/s per device, 37% higher, with step time going from 5.98 to 4.40 seconds. The largest change replaced a triangular solve with a Pallas blockwise inversion. A separate set of memory changes made 16K sequences fit. Every step was checked against the reference paths, on loss curves and on forward and backward tensors.
+Most of the performance work went into Qwen3-Next, whose Gated DeltaNet (GDN) layers have no ready-made TPU kernel:
+
+| Change | Throughput per device | PR |
+| --- | ---: | --- |
+| Qwen3 baseline on TPU v5e-256 | 111 TFLOP/s | [#9](https://github.com/bzantium/megatext/pull/9) |
+| A Pallas kernel for GDN | 5.7 to 59.3 TFLOP/s | [#24](https://github.com/bzantium/megatext/pull/24) |
+| Blockwise triangular inversion, a single-expert fast path, sharding GDN over heads | 61.6 to 84.5 TFLOP/s (+37%) | [#25](https://github.com/bzantium/megatext/pull/25) |
+| Batching heads in each kernel grid cell | 85.8 to 87.4 TFLOP/s | [#26](https://github.com/bzantium/megatext/pull/26) |
+
+With the GDN kernel, a Qwen3-Next step ran about 7.6% faster than MaxText's own implementation of the same configuration. The largest single change in #25 replaced a triangular solve, 19% of each step, with a blockwise inversion built from full-width matrix multiplies. Separate memory work made 16K-token sequences fit. The changes in #25 were each checked against the reference implementation, on loss curves and on forward and backward tensors.
+
+## Testing
+
+The repository has about 580 unit and integration tests, run with `make test`.
