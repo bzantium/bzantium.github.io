@@ -18,6 +18,10 @@ google-smi -i 1       # refresh every second
 google-smi --json     # machine-readable output
 ```
 
+Output on a TPU v6e-8 VM with no workload running:
+
+![google-smi output on a TPU v6e-8 VM: a table of eight TPU v6e chips with NUMA node, HBM usage of 0 of 32768 MiB and 0.0% utilization each, and an empty process list](/img/projects/google-smi-output.png)
+
 For each TPU chip on the VM, `google-smi` shows HBM usage, TPU utilization, NUMA node and the processes using it, with `-d` adding the PCI bus, IOMMU group and PCIe link.
 
 - **Finding the chips.** It scans the PCI devices in sysfs for Google's vendor ID and maps device IDs to TPU generations: v2, v3, v4, v5e, v5p, v6e and 7x, each with its HBM size.
@@ -33,6 +37,8 @@ tpustat               # one line per chip
 tpustat -a            # add command, user and PID
 tpustat -i 0.5        # refresh every half second
 ```
+
+![tpustat output on a TPU v6e-8 VM: one line per chip with utilization, HBM usage and the process holding it](/img/projects/tpustat-preview.png)
 
 `tpustat` does for `google-smi` what `gpustat` does for `nvidia-smi`: it turns the full table into one colored line per chip. It reads from the `google_smi` Python package, or falls back to `google-smi --json`, and adds the user and command line of each process. It can also print JSON, filter by chip, and generate shell completions for bash and zsh.
 
