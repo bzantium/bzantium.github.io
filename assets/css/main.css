@@ -341,7 +341,7 @@ button { font: inherit; color: inherit; }
 .timeline .when { font-size: 13px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .prose .timeline .what { margin: 2px 0 0; font-weight: 700; font-size: 17px; }
 .prose .timeline .where { margin: 0; color: var(--text-2); font-size: 15px; font-weight: 500; }
-.prose .timeline .desc { margin: 2px 0 0; color: var(--text-3); font-size: 15px; line-height: 1.6; }
+.prose .timeline .desc { margin: 2px 0 0; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 .prose .timeline .did { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 .prose .timeline .did li { margin: 0 0 4px; }
 
