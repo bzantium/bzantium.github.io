@@ -53,7 +53,7 @@
   year: 2026
   icon_img: "https://github.com/bzantium.png?size=96"
   url: "https://github.com/bzantium/gemma4-moe-tpu"
-  highlight: "2.6x output throughput at 64 requests and 5.2x at one, on the same four v6e chips"
+  highlight: "2.6× output throughput at 64 requests and 5.2× at one, on the same four v6e chips"
   did:
     - "Found, by profiling, decode attention computed in mostly masked 8K blocks"
     - "Sent four patches to vLLM-TorchTPU: INT8 checkpoints, the MTP drafter and decode blocks"

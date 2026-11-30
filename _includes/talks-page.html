@@ -12,7 +12,7 @@ page stays right between builds. {%- endcomment -%}
 {%- if upcoming.size > 0 -%}
 <section class="talks-upcoming" id="talks-upcoming">
   {%- for t in upcoming -%}
-  <article class="talk-up" data-date="{{ t.date | date: '%Y-%m-%d' }}">
+  <article class="talk-up" data-date="{{ t.date | date: '%Y-%m-%d' }}" data-key="up-{{ forloop.index }}">
     <p class="talk-up-kicker">Upcoming | {{ t.date | date: "%b %-d, %Y" }}</p>
     <h2 class="talk-up-title">{{ t.title }}</h2>
     <p class="talk-up-event">{{ t.event }}{% if t.location %}, {{ t.location }}{% endif %}</p>
@@ -28,7 +28,7 @@ page stays right between builds. {%- endcomment -%}
 
 <ol class="talk-rows" id="talk-rows">
   {%- for t in upcoming -%}
-  <li class="talk-row" data-pending="{{ t.date | date: '%Y-%m-%d' }}" hidden>
+  <li class="talk-row" data-pending="up-{{ forloop.index }}" hidden>
     <span class="talk-row-year">{{ t.year }}</span>
     <div><h3 class="talk-row-title">{{ t.title }}</h3><p class="talk-row-event">{{ t.event }}</p>
     {%- if t.summary -%}<p class="talk-row-summary">{{ t.summary }}</p>{%- endif -%}
@@ -46,11 +46,12 @@ page stays right between builds. {%- endcomment -%}
 </ol>
 <script>
   (function () {
-    var today = new Date().toISOString().slice(0, 10);
+    // The site's own timezone, so the browser and the build agree on what today is.
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: '{{ site.timezone | default: "UTC" }}' }).format(new Date());
     document.querySelectorAll('.talk-up[data-date]').forEach(function (card) {
       if (card.dataset.date >= today) return;
       card.remove();
-      var row = document.querySelector('.talk-row[data-pending="' + card.dataset.date + '"]');
+      var row = document.querySelector('.talk-row[data-pending="' + card.dataset.key + '"]');
       if (row) row.hidden = false;
     });
     var box = document.getElementById('talks-upcoming');

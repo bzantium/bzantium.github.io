@@ -20,12 +20,13 @@ wide: true
         <summary class="contrib-head">
           <img class="contrib-avatar" src="https://github.com/{{ owner }}.png?size=64" alt="" width="28" height="28" loading="lazy">
           <span class="contrib-title">
-            <a class="contrib-repo" href="https://github.com/{{ r.repo }}" target="_blank" rel="noopener">{{ r.name }} {% include icon.html name="arrow-up-right" %}</a>
+            <span class="contrib-repo">{{ r.name }}</span>
             <span class="contrib-about">{{ r.about }}</span>
           </span>
           <span class="contrib-count">{% if r.merged %}{{ r.merged }} merged {% if r.merged == 1 %}PR{% else %}PRs{% endif %}{% else %}{{ r.note }}{% endif %}</span>
           <span class="contrib-chevron" aria-hidden="true"></span>
         </summary>
+        <a class="contrib-repo-link" href="https://github.com/{{ r.repo }}" target="_blank" rel="noopener">github.com/{{ r.repo }} {% include icon.html name="arrow-up-right" %}</a>
         <ul class="contrib-prs">
           {%- for pr in r.prs -%}
           {%- assign pr_repo = pr.repo | default: r.repo -%}
