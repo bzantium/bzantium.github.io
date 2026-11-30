@@ -592,7 +592,7 @@ html.has-lightbox { overflow: hidden; }
 .project-year::before { content: "|"; margin-right: 8px; color: var(--text-3); }
 .project-year { flex: none; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .project-highlight { margin: 0; padding: 10px 12px; border-left: 3px solid var(--accent); border-radius: 4px; background: var(--bg-soft); font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--text); }
-.project-grid.is-compact .project-did { display: none; }
+.project-grid.is-compact .project-did, .project-grid.is-compact .project-links { display: none; }
 .project-did { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; align-content: start; flex: 1; }
 .project-did li { position: relative; padding-left: 16px; color: var(--text-2); font-size: 14.5px; line-height: 1.55; }
 .project-did li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: .7; }
