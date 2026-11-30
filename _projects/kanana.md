@@ -12,6 +12,7 @@ related:
   - { label: "Kanana-2 development: pre-training and post-training", url: "https://tech.kakao.com/posts/807", note: "Kakao tech blog, Korean, two parts" }
   - { label: "Smaller, stronger Kanana SLMs", url: "https://tech.kakao.com/posts/826", note: "Kakao tech blog, Korean, co-author" }
   - { label: "You Only Train Once: Building Kanana SLMs More Efficiently", url: "https://if.kakao.com/2026/session?sessionId=91", note: "if(kakao) 2026 talk" }
+  - { label: "Talks on JAX and Cloud TPUs at Google Cloud Next 2025 and 2026", url: "/talks/" }
 ---
 
 Kanana is Kakao's family of bilingual Korean-English language models. I worked on it from August 2023 to November 2026: pre-training on GPUs and TPUs, the small models, post-training and the infrastructure underneath. Kakao writes up each release on its [tech blog](https://tech.kakao.com), and I co-wrote a few of them.
@@ -24,7 +25,7 @@ Kanana is Kakao's family of bilingual Korean-English language models. I worked o
 | Kanana 1.5, May 2025 | 8B, 2.1B | Apache 2.0; 32K context in training, 128K with YaRN at inference |
 | Kanana-1.5-15.7B-A3B, Jul 2025 | MoE upcycled from a dense model | 64 experts, 8 active |
 | Kanana-2, Dec 2025 and Jan 2026 | 30B-A3B: Base, Mid, Instruct, Thinking | MoE with MLA; 128 experts, 6 routed and 2 shared; 32K context; six languages |
-| Kanana-2 SLM, Jul 2026 | 3B and 1.3B, base and instruct | Pruned and distilled from the MoE family; 1.3B uses sliding-window attention |
+| Kanana-2 SLM, Jul 2026 | 3B and 1.3B, base and instruct | Pruned and distilled; a 0.9B model was also developed but not released; 1.3B uses sliding-window attention |
 
 Kakao reports that Kanana-2 30B-A3B performs at the level of Qwen3-30B-A3B-2507 overall, with more than 3× better multi-turn tool calling than Kanana-1.5-32.5B.
 
@@ -48,7 +49,7 @@ I led small-model development from Kanana-1 Nano to the Kanana-2 SLMs, including
 
 ### Post-training, inference and RL infrastructure
 
-- **Kanana-2.6 30B-A3B.** I contributed to post-training a hybrid thinking model that switches between thinking and non-thinking modes: SFT and RL for domain experts in chat, instruction following, code, math and tool use, then multi-teacher on-policy distillation to merge them into one model.
+- **Kanana-2.6 30B-A3B.** For this later version of the Kanana-2 MoE, I contributed to post-training a hybrid thinking model that switches between thinking and non-thinking modes: SFT and RL for domain experts in chat, instruction following, code, math and tool use, then multi-teacher on-policy distillation to merge them into one model.
 - **Inference and rollouts.** Kanana-2 30B-A3B uses the DeepSeek-V3 architecture. I led its inference optimization on Blackwell GPUs: custom FlashMLA kernels gave about 2×, and speculative decoding with a DFlash2-based draft model more than 4× overall, in evaluation and in RL rollout generation through vLLM.
 - **RL training.** I adapted NVIDIA NeMo RL to Kakao's GPU clusters, connecting Megatron training and vLLM rollouts through Kanana model bridges, inference plug-ins and optimized kernels, and set the GPU split between the policy, rollout, teacher and judge models.
 - **Evaluation.** I built an evaluation framework on NeMo Skills with reusable recipes and Korean benchmarks. It overlaps generation with judging, runs across nodes, recovers from failures and resumes partial results.

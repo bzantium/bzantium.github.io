@@ -4,10 +4,10 @@ slug: gemma4-moe-tpu
 description: Serving Gemma 4 26B-A4B on Cloud TPU v6e with vLLM-TorchTPU, for the TorchTPU Sprint.
 related:
   - { label: "The Bottleneck Wasn't the Experts", url: "/posts/gemma4-moe-tpu/", note: "the full write-up" }
-  - { label: "vLLM-TorchTPU #3864: load the Gemma 4 MTP drafter's LM head", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3864", note: "open" }
-  - { label: "vLLM-TorchTPU #3871: separate the MoE weight layout from requantization", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3871", note: "open" }
-  - { label: "vLLM-TorchTPU #3872: load W8A8 INT8 checkpoints natively", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3872", note: "open" }
-  - { label: "vLLM-TorchTPU #3878: chunked v6e decode attention; skip KV before the sliding window", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3878", note: "open" }
+  - { label: "vLLM-TorchTPU #3864: load the Gemma 4 MTP drafter's LM head", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3864" }
+  - { label: "vLLM-TorchTPU #3871: separate the MoE weight layout from requantization", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3871" }
+  - { label: "vLLM-TorchTPU #3872: load W8A8 INT8 checkpoints natively", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3872" }
+  - { label: "vLLM-TorchTPU #3878: chunked v6e decode attention; skip KV before the sliding window", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3878" }
 ---
 
 For Google's TorchTPU Sprint 2026, I spent a week serving Gemma 4 26B-A4B on a single Cloud TPU v6e-4 with vLLM-TorchTPU, and traced where each decode step really spent its time. Gemma 4 26B-A4B is a mixture-of-experts model: 26B parameters, of which each token uses about 4B, routed to 8 of 128 experts. The obvious place to look for speed was the experts. The two biggest wins came from elsewhere. The [repository](https://github.com/bzantium/gemma4-moe-tpu) holds the patches, the benchmark scripts and every result, and [the blog post](/posts/gemma4-moe-tpu/) tells the story in order.
@@ -53,4 +53,4 @@ That is 5.2× at one request and 2.6× at 64. GSM8K stayed at 96.2 to 96.4%.
 
 ## Upstream
 
-I sent four changes to vLLM-TorchTPU, listed below. They are open pull requests; until they are released, the repository's three patch scripts apply the same fixes to an installed vllm-torchtpu.
+I sent four changes to vLLM-TorchTPU, listed below; as of November 2026 they are still under review. Until they are released, the repository's three patch scripts apply the same fixes to an installed vllm-torchtpu.

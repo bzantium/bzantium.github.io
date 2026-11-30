@@ -38,7 +38,7 @@ Answers come back typed, as a choice or a yes/no probability, with field names s
 
 Before training, the model gives the same answer to every question: east in the maze, right in Doom. After training:
 
-- **Three mazes.** The agent reaches the exit in three 50×50 mazes in 226, 131 and 200 attempts with no wall hits, against 756, 729 and 1,856 for an earlier checkpoint under the same controller. These three maps are part of the training data.
+- **Three mazes.** The agent reaches the exit in three 50×50 mazes in 226, 131 and 200 attempts (every move it tries, counting any into walls) with no wall hits, against 756, 729 and 1,856 for an earlier checkpoint under the same controller. These three maps are part of the training data.
 - **New maps.** On four maps held out from training, total attempts fell from 4,866 to 3,218, but two routes got shorter and two got longer.
 - **Doom.** On a fixed case, the agent hits the target with one shot in 13 decisions and 49 game ticks.
 
