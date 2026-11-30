@@ -1,9 +1,21 @@
 # Talks and appearances, newest first.
+- title: "Building a Jev-style Model with Gemma and Tunix"
+  event: DevFest Surabaya 2026
+  year: 2026
+  date: 2026-12-12
+  location: Surabaya, Indonesia
+  kind: Talk
+  url: "https://github.com/bzantium/gemmajev#talk"
+  link_label: Code
+  project: gemmajev
+  summary: "How a small model can give an agent fast judgment: Gemma 3 270M scores the actions a game offers, trained with Tunix and run on a Mac with MLX."
+
 - title: "You Only Train Once: Building Kanana SLMs More Efficiently"
   event: if(kakao) 2026
   year: 2026
   kind: Talk
   url: "https://if.kakao.com/2026/session?sessionId=91"
+  project: kanana
   link_label: Watch
   summary: "How the Kanana-2 small language models were built, and how elastic training produced a family of dense models in several sizes from a single training run, instead of training each size from scratch."
 
@@ -12,6 +24,7 @@
   year: 2026
   kind: Talk
   url: "https://youtu.be/cvpasuzUB0Q?t=941"
+  project: kanana
   link_label: Watch
   summary: "Part of the AI Hypercomputer session on resilient training and serving infrastructure on Google Cloud. Shared how Kakao trains its large language models with JAX on Cloud TPUs."
 
@@ -28,6 +41,7 @@
   year: 2025
   kind: Talk
   url: "https://youtu.be/fcI9A-pjNlU?t=482"
+  project: kanana
   link_label: Watch
   summary: "Part of the session on the JAX ecosystem on Google Cloud (MaxText, MaxDiffusion and the JAX libraries). Shared how Kakao pre-trains the Kanana models with JAX on Cloud TPUs."
 
@@ -36,5 +50,6 @@
   year: 2025
   kind: Featured
   url: "https://cloud.google.com/blog/products/infrastructure-modernization/kakaos-journey-with-jax-and-cloud-tpus?hl=en"
+  project: kanana
   link_label: Read
   summary: "How Kakao moved its LLM training from GPUs to Cloud TPUs with JAX and MaxText: multi-source data blending with Grain, a 2.1B dense Kanana model and an 8B to 9.8B depth-upscaled model to validate the stack, and a 13.4B MoE (2.3B active) upcycled from the 2.1B model. Trillium TPUs gave a 2.7x throughput increase."

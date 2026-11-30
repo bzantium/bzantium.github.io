@@ -13,7 +13,10 @@ redirect_from:
   <div>
     <p class="about-name">{{ site.author.name }}</p>
     <p class="about-role">Research Scientist at TwelveLabs<br>Google Developer Expert in AI/ML<br><span class="about-prev">Previously at Kakao and SK Telecom</span></p>
-    {% include social.html %}
+    <div class="about-actions">
+      {% include social.html %}
+      <a class="resume-link" href="{{ '/resume.pdf' | relative_url }}" target="_blank" rel="noopener">Résumé (PDF) {% include icon.html name="arrow-up-right" %}</a>
+    </div>
   </div>
 </div>
 

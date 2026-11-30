@@ -1,0 +1,37 @@
+---
+layout: default
+---
+{%- assign p = site.data.projects | where: "slug", page.slug | first -%}
+<div class="container narrow page project-page">
+  <a class="back-link" href="{{ '/projects/' | relative_url }}">{% include icon.html name="arrow-left" %} All projects</a>
+  <header class="project-page-head">
+    <img class="project-icon project-icon-lg" src="{{ p.icon_img }}" alt="" width="56" height="56">
+    <div>
+      <h1 class="page-title">{{ p.name }}</h1>
+      <p class="project-page-meta">{{ p.role }} | {{ p.year }}</p>
+    </div>
+  </header>
+  {%- if p.links -%}
+  <ul class="project-page-links">
+    {%- for l in p.links -%}
+    {%- assign external = l.url | slice: 0, 4 -%}
+    <li><a href="{% if external == 'http' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}"{% if external == 'http' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}{% if external == 'http' %} {% include icon.html name="arrow-up-right" %}{% endif %}</a></li>
+    {%- endfor -%}
+  </ul>
+  {%- endif -%}
+  {%- if p.highlight -%}<p class="project-highlight project-page-highlight">{{ p.highlight }}</p>{%- endif -%}
+  <div class="prose article-body">
+    {{ content }}
+  </div>
+  {%- if page.related -%}
+  <section class="project-related">
+    <h2 class="block-title">Related</h2>
+    <ul>
+      {%- for r in page.related -%}
+      {%- assign external = r.url | slice: 0, 4 -%}
+      <li><a href="{% if external == 'http' %}{{ r.url }}{% else %}{{ r.url | relative_url }}{% endif %}"{% if external == 'http' %} target="_blank" rel="noopener"{% endif %}>{{ r.label }}</a>{% if r.note %} <span class="project-related-note">{{ r.note }}</span>{% endif %}</li>
+      {%- endfor -%}
+    </ul>
+  </section>
+  {%- endif -%}
+</div>

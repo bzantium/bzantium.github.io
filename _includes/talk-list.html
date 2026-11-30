@@ -1,9 +1,12 @@
+{%- assign now = site.time | date: "%Y-%m-%d" -%}
 {%- assign items = site.data.talks -%}
 {%- if include.limit -%}{%- assign items = site.data.talks | slice: 0, include.limit -%}{%- endif -%}
 <ul class="talk-list">
   {%- for t in items -%}
   <li class="talk">
     <div class="talk-meta">
+      {%- assign d = t.date | date: "%Y-%m-%d" -%}
+      {%- if t.date and d >= now -%}<span class="badge badge-up" data-until="{{ d }}">Upcoming</span>{%- endif -%}
       <span class="badge{% if t.kind == 'Featured' %} badge-alt{% endif %}">{{ t.kind }}</span>
       <span>{{ t.event }}</span>
     </div>
@@ -13,3 +16,9 @@
   </li>
   {%- endfor -%}
 </ul>
+<script>
+  (function () {
+    var today = new Date().toISOString().slice(0, 10);
+    document.querySelectorAll('.badge-up[data-until]').forEach(function (b) { if (b.dataset.until < today) b.remove(); });
+  })();
+</script>
