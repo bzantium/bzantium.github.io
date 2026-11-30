@@ -18,9 +18,9 @@ google-smi -i 1       # refresh every second
 google-smi --json     # machine-readable output
 ```
 
-Output on a TPU v6e-8 VM with no workload running:
+Output on an idle TPU v6e-8 VM (tap to open full size):
 
-![google-smi output on a TPU v6e-8 VM: a table of eight TPU v6e chips with NUMA node, HBM usage of 0 of 32768 MiB and 0.0% utilization each, and an empty process list](/img/projects/google-smi-output.png)
+<a href="/img/projects/google-smi-output.png"><img src="/img/projects/google-smi-output.png" width="1687" height="1152" loading="lazy" alt="google-smi output on an idle TPU v6e-8 VM: a table of eight TPU v6e chips with NUMA node, HBM usage of 0 of 32768 MiB and 0.0% utilization each, and an empty process list"></a>
 
 For each TPU chip on the VM, `google-smi` shows HBM usage, TPU utilization, NUMA node and the processes using it, with `-d` adding the PCI bus, IOMMU group and PCIe link.
 
@@ -38,7 +38,9 @@ tpustat -a            # add command, user and PID
 tpustat -i 0.5        # refresh every half second
 ```
 
-![tpustat output on a TPU v6e-8 VM: one line per chip with utilization, HBM usage and the process holding it](/img/projects/tpustat-preview.png)
+On another v6e-8 VM, with a job holding about 22 GB of HBM on every chip (a separate capture, so the numbers differ from the table above):
+
+<a href="/img/projects/tpustat-preview.png"><img src="/img/projects/tpustat-preview.png" width="1352" height="328" loading="lazy" alt="tpustat output on a TPU v6e-8 VM: one line per chip with 0.0% utilization, 21974 of 31995 MiB HBM used and the python process holding it"></a>
 
 `tpustat` does for `google-smi` what `gpustat` does for `nvidia-smi`: it turns the full table into one colored line per chip. It reads from the `google_smi` Python package, or falls back to `google-smi --json`, and adds the user and command line of each process. It can also print JSON, filter by chip, and generate shell completions for bash and zsh.
 
