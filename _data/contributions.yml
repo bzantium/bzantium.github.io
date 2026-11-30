@@ -1,16 +1,116 @@
-# Upstream open-source contributions.
-- repo: JAX & MaxText
-  url: "https://github.com/AI-Hypercomputer/maxtext/pulls?q=author%3Abzantium"
-  summary: "Multi-source data blending, best-fit sequence packing, and a cuDNN attention fix in JAX."
-- repo: Hugging Face Transformers
-  url: "https://github.com/huggingface/transformers/pulls?q=author%3Abzantium"
-  summary: "Native DeepSeek-V3 and MiniCPM3 support, plus fixes for Qwen2-MoE and RoPE scaling."
-- repo: NVIDIA Megatron-Bridge
-  url: "https://github.com/NVIDIA-NeMo/Megatron-Bridge/pulls?q=author%3Abzantium"
-  summary: "Multi-source SFT data blending and faster sequence packing."
-- repo: Grain, Optax & KerasHub
-  url: "https://github.com/google/grain/pulls?q=author%3Abzantium"
-  summary: "Packing transforms adopted upstream, a Muon optimizer memory fix, and TensorFlow-free data loading in KerasHub."
-- repo: LM Evaluation Harness & NeMo Skills
-  url: "https://github.com/EleutherAI/lm-evaluation-harness/pulls?q=author%3Abzantium"
-  summary: "New benchmarks, including Korean math and Global-MMLU, plus group-level metric aggregation."
+# Upstream open-source contributions: merged pull requests, grouped by ecosystem.
+# Small fixes (a few lines, renames, version pins) are left out on purpose.
+- group: JAX ecosystem
+  repos:
+    - name: MaxText
+      repo: AI-Hypercomputer/maxtext
+      about: "A simple, performant and scalable LLM library in JAX"
+      merged: 5
+      prs:
+        - { n: 1801, title: "Multi-source data blending in the Grain pipeline" }
+        - { n: 2354, title: "Chunk long sequences instead of truncating them" }
+        - { n: 2510, title: "Auto-tune the number of Grain workers" }
+        - { n: 2883, title: "Warmup-Stable-Decay learning-rate schedule" }
+        - { n: 2886, title: "Best-fit packing in the Grain pipeline to cut padding" }
+    - name: JAX
+      repo: jax-ml/jax
+      about: "Composable transformations of Python and NumPy programs, compiled for GPU and TPU"
+      merged: 1
+      prs:
+        - { n: 39521, title: "Fix cuDNN packed-attention KV offsets for GQA and MQA" }
+    - name: Grain
+      repo: google/grain
+      about: "Library for reading and processing ML training data"
+      note: "Adopted upstream"
+      prs:
+        - { n: 1028, title: "Best-fit packing transformations, adopted upstream" }
+    - name: KerasHub
+      repo: keras-team/keras-hub
+      about: "Pretrained model hub for Keras 3"
+      merged: 5
+      prs:
+        - { n: 2879, title: "Move PipelineModel data loading from tf.data to Grain" }
+        - { n: 2891, title: "Make TensorFlow optional at import time" }
+        - { n: 2692, title: "Explicit head_dim for MistralBackbone, enabling Magistral" }
+        - { n: 2981, title: "Match the reference YaRN implementation in RotaryEmbedding" }
+    - name: Bonsai
+      repo: jax-ml/bonsai
+      about: "Minimal, lightweight JAX implementations of popular models"
+      merged: 1
+      prs:
+        - { n: 30, title: "Qwen3 4B, 8B and 32B in JAX" }
+
+- group: NVIDIA
+  repos:
+    - name: Megatron-Bridge
+      repo: NVIDIA-NeMo/Megatron-Bridge
+      about: "Training library for Megatron models, with two-way Hugging Face conversion"
+      merged: 4
+      prs:
+        - { n: 5438, title: "Blend several data sources on the Hugging Face SFT path" }
+        - { n: 5162, title: "Shared segment-tree first-fit for sequence packing" }
+        - { n: 5262, title: "Fix DeepSeek MLA checkpoint conversion" }
+    - name: Megatron-LM
+      repo: NVIDIA/Megatron-LM
+      about: "Training transformer models at scale"
+      merged: 1
+      prs:
+        - { n: 7222, title: "Fix strict checkpoint loading with idle rerun state" }
+    - name: Transformer Engine
+      repo: NVIDIA/TransformerEngine
+      about: "Faster Transformer layers on NVIDIA GPUs, including FP8 and FP4"
+      merged: 2
+      prs:
+        - { n: 3313, title: "Prefer FlashAttention 2 for packed attention with dropout on Blackwell" }
+        - { n: 3936, title: "Free buffers earlier in the fused grouped MLP backward" }
+    - name: NeMo Skills
+      repo: NVIDIA-NeMo/Skills
+      about: "Pipelines to evaluate and improve the skills of LLMs"
+      merged: 5
+      prs:
+        - { n: 1375, title: "Six Korean benchmarks, including KMMLU and KoIFEval" }
+        - { n: 1256, title: "AIME 2026" }
+
+- group: Hugging Face
+  repos:
+    - name: Transformers
+      repo: huggingface/transformers
+      about: "Model definitions for text, vision, audio and multimodal models"
+      merged: 8
+      prs:
+        - { n: 35926, title: "DeepSeek-V3 support" }
+        - { n: 38743, title: "DeepSeek-V3 without a query LoRA rank" }
+        - { n: 40641, title: "DeepseekV3ForTokenClassification" }
+        - { n: 41116, title: "MiniCPM3 support" }
+        - { n: 45887, title: "Read the original context length correctly for YaRN" }
+
+- group: Evaluation and embeddings
+  repos:
+    - name: LM Evaluation Harness
+      repo: EleutherAI/lm-evaluation-harness
+      about: "A framework for few-shot evaluation of language models"
+      merged: 6
+      prs:
+        - { n: 2627, title: "HRM8K, Korean and English math" }
+        - { n: 2636, title: "Global-MMLU, full version" }
+        - { n: 2652, title: "Global-MMLU subject categories" }
+        - { n: 2643, title: "Group-level metric aggregation" }
+    - name: LLM2Vec
+      repo: McGill-NLP/llm2vec
+      about: "Turns decoder-only LLMs into text encoders"
+      merged: 3
+      prs:
+        - { n: 117, title: "Qwen2 models and Gemma training" }
+
+- group: Distributed training
+  repos:
+    - name: OSLO
+      repo: tunib-ai/oslo
+      about: "Open-source framework for large-scale model optimization"
+      merged: 25
+      prs:
+        - { n: 123, title: "2D tensor parallelism" }
+        - { n: 133, title: "3D tensor parallelism, with tests for every mode" }
+        - { n: 147, title: "Tensor sequence parallelism" }
+        - { n: 81, title: "Vocab-parallel cross entropy for 1D, 2D, 2.5D and 3D", repo: EleutherAI/oslo }
+        - { n: 119, title: "Fix tensor parallelism for T5", repo: EleutherAI/oslo }
