@@ -11,7 +11,7 @@
           <p class="project-meta"><span class="project-role">{{ p.role }}</span><span class="project-year">{{ p.year }}</span></p>
         </div>
       </header>
-      {%- if p.links -%}
+      {%- if p.links and include.compact != true -%}
       <ul class="project-links">
         {%- for l in p.links -%}
         {%- assign external = l.url | slice: 0, 4 -%}
@@ -22,7 +22,7 @@
     </div>
     <div class="project-body">
       {%- if p.highlight -%}<p class="project-highlight">{{ p.highlight }}</p>{%- endif -%}
-      {%- if p.did -%}
+      {%- if p.did and include.compact != true -%}
       <ul class="project-did">{%- for d in p.did -%}<li>{{ d }}</li>{%- endfor -%}</ul>
       {%- endif -%}
     </div>
