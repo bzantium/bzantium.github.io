@@ -50,6 +50,10 @@ google_analytics:
 #  Build
 # ─────────────────────────────────────────────
 permalink:    /posts/:title/
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
 markdown:     kramdown
 highlighter:  rouge
 kramdown:
@@ -71,6 +75,10 @@ feed:
   path: feed.xml
 
 defaults:
+  - scope: { path: "", type: projects }
+    values:
+      layout: project
+      image: /img/og-default.png
   - scope: { path: "", type: posts }
     values:
       layout: post

@@ -1,14 +1,31 @@
-<div class="project-grid">
+<div class="project-grid{% if include.compact %} is-compact{% endif %}">
   {%- assign items = site.data.projects -%}
   {%- if include.limit -%}{%- assign items = site.data.projects | slice: 0, include.limit -%}{%- endif -%}
   {%- for p in items -%}
   <article class="project-card">
-    <p class="project-role">{{ p.role }}</p>
-    <h3 class="project-name"><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.name }} {% include icon.html name="arrow-up-right" %}</a></h3>
-    <p class="project-summary">{{ p.summary }}</p>
-    {%- if p.tags -%}
-    <ul class="chips">{%- for tag in p.tags -%}<li>{{ tag }}</li>{%- endfor -%}</ul>
-    {%- endif -%}
+    <div class="project-side">
+      <header class="project-head">
+        <img class="project-icon" src="{{ p.icon_img }}" alt="" width="40" height="40" loading="lazy">
+        <div class="project-id">
+          <h3 class="project-name"><a href="{{ '/projects/' | append: p.slug | append: '/' | relative_url }}">{{ p.name }} {% include icon.html name="arrow-right" %}</a></h3>
+          <p class="project-meta"><span class="project-role">{{ p.role }}</span><span class="project-year">{{ p.year }}</span></p>
+        </div>
+      </header>
+      {%- if p.links -%}
+      <ul class="project-links">
+        {%- for l in p.links -%}
+        {%- assign external = l.url | slice: 0, 4 -%}
+        <li><a href="{% if external == 'http' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}"{% if external == 'http' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a></li>
+        {%- endfor -%}
+      </ul>
+      {%- endif -%}
+    </div>
+    <div class="project-body">
+      {%- if p.highlight -%}<p class="project-highlight">{{ p.highlight }}</p>{%- endif -%}
+      {%- if p.did -%}
+      <ul class="project-did">{%- for d in p.did -%}<li>{{ d }}</li>{%- endfor -%}</ul>
+      {%- endif -%}
+    </div>
   </article>
   {%- endfor -%}
 </div>
