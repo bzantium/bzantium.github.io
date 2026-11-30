@@ -250,3 +250,28 @@
     w.appendChild(t);
   }
 })();
+
+/* On phones, show the first two items of each long role in the About timeline, with a button for the rest. */
+(function () {
+  var lists = document.querySelectorAll(".prose .timeline .did");
+  for (var i = 0; i < lists.length; i++) {
+    var ul = lists[i];
+    var hidden = ul.children.length - 2;
+    if (hidden < 1) continue;
+    ul.classList.add("is-collapsible");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "did-toggle";
+    btn.setAttribute("aria-expanded", "false");
+    var more = "Show " + hidden + " more", less = "Show less";
+    btn.textContent = more;
+    btn.addEventListener("click", (function (list, b) {
+      return function () {
+        var open = list.classList.toggle("is-open");
+        b.setAttribute("aria-expanded", open ? "true" : "false");
+        b.textContent = open ? less : more;
+      };
+    })(ul, btn));
+    ul.parentNode.insertBefore(btn, ul.nextSibling);
+  }
+})();
