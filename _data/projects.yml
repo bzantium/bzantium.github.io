@@ -1,18 +1,90 @@
-# Projects I built or led.
-- name: MegaText
-  role: Author
-  url: "https://github.com/bzantium/megatext"
-  summary: "A JAX/TPU framework for pre-training LLMs, with fast sequence packing, Hugging Face checkpoint conversion, and one-command GKE deployment."
-  tags: [JAX, TPU, Pre-training]
-
+# Projects I built or led, by impact. The home page shows the first three.
+# icon_img: the organization's logo for work made there, my GitHub avatar for my own projects.
+# highlight: the one result to read first. did: what I did myself, in two or three short lines.
 - name: Kanana
-  role: Pre-training and small models
-  url: "https://huggingface.co/collections/kakaocorp/kanana-2-slm"
-  summary: "Kakao's family of bilingual Korean-English language models, including the small models that run inside KakaoTalk."
-  tags: [LLM, Distillation, On-device]
+  slug: kanana
+  role: Co-lead, Kakao
+  year: 2023–2026
+  icon_img: "https://github.com/kakao.png?size=96"
+  url: "https://huggingface.co/collections/kakaocorp/kanana-2"
+  highlight: "Kanana-2: an open 30B-A3B MoE and on-device small models for KakaoTalk"
+  did:
+    - "Post-training of the 30B-A3B MoE: hybrid thinking, RL and multi-teacher on-policy distillation"
+    - "Led the Kanana-2 small models (3B, 1.3B, 0.9B), including the on-device ones in KakaoTalk"
+    - "Sped up MoE inference and RL rollouts: about 2× from FlashMLA kernels, more than 4× with speculative decoding"
+    - "Built the MaxText and Grain stack for TPU pre-training, scaled to 768 chips"
+  links:
+    - { label: Kanana-2, url: "https://huggingface.co/collections/kakaocorp/kanana-2" }
+    - { label: Kanana-2 SLM, url: "https://huggingface.co/collections/kakaocorp/kanana-2-slm" }
+    - { label: Paper, url: "https://arxiv.org/abs/2502.18934" }
+    - { label: TPU story, url: "https://cloud.google.com/blog/products/infrastructure-modernization/kakaos-journey-with-jax-and-cloud-tpus" }
 
 - name: Polyglot-Ko
-  role: Co-lead (EleutherAI)
+  slug: polyglot-ko
+  role: Co-lead, EleutherAI
+  year: 2022–2023
+  icon_img: "https://github.com/EleutherAI.png?size=96"
   url: "https://github.com/eleutherai/polyglot"
-  summary: "Open-source Korean language models up to 12.8B parameters, trained on a 256-GPU cluster with the EleutherAI community."
-  tags: [Open source, Korean, LLM]
+  highlight: "Open Korean LLMs up to 12.8B parameters, trained on 256 A100 GPUs"
+  did:
+    - "Co-led pre-training and the public release"
+    - "Implemented 1D, 2D and 3D tensor parallelism in OSLO"
+  links:
+    - { label: GitHub, url: "https://github.com/eleutherai/polyglot" }
+    - { label: Hugging Face, url: "https://huggingface.co/EleutherAI/polyglot-ko-12.8b" }
+    - { label: Paper, url: "https://arxiv.org/abs/2306.02254" }
+
+- name: MegaText
+  slug: megatext
+  role: Author
+  year: 2026
+  icon_img: "https://github.com/bzantium.png?size=96"
+  url: "https://github.com/bzantium/megatext"
+  highlight: "37% higher throughput for Qwen3-Next 8B on TPU v5e-256"
+  did:
+    - "A JAX/TPU pre-training framework with segment-tree sequence packing"
+    - "Two-way Hugging Face checkpoint conversion and one-command GKE deployment"
+  links:
+    - { label: GitHub, url: "https://github.com/bzantium/megatext" }
+
+- name: Gemma 4 MoE on TPU
+  slug: gemma4-moe-tpu
+  role: Author, TorchTPU Sprint
+  year: 2026
+  icon_img: "https://github.com/bzantium.png?size=96"
+  url: "https://github.com/bzantium/gemma4-moe-tpu"
+  highlight: "2.6x output throughput at 64 requests and 5.2x at one, on the same four v6e chips"
+  did:
+    - "Found, by profiling, decode attention computed in mostly masked 8K blocks"
+    - "Sent four patches to vLLM-TorchTPU: INT8 checkpoints, the MTP drafter and decode blocks"
+  links:
+    - { label: GitHub, url: "https://github.com/bzantium/gemma4-moe-tpu" }
+    - { label: Post, url: "/posts/gemma4-moe-tpu/" }
+
+- name: GemmaJev
+  slug: gemmajev
+  role: Author
+  year: 2026
+  icon_img: "https://github.com/bzantium.png?size=96"
+  url: "https://github.com/bzantium/gemmajev"
+  highlight: "Maze 23% to 70% and Doom 39% to 90% on validation, from the untrained start"
+  did:
+    - "A Gemma 3 270M scorer trained with Tunix that picks only from the actions a game offers"
+    - "About 35 ms per movement question on a Mac with MLX; shown at DevFest Surabaya 2026"
+  links:
+    - { label: GitHub, url: "https://github.com/bzantium/gemmajev" }
+    - { label: Hugging Face, url: "https://huggingface.co/bzantium/gemma-3-270m-jev" }
+
+- name: google-smi, tpustat
+  slug: google-smi
+  role: Author
+  year: 2026
+  icon_img: "https://github.com/bzantium.png?size=96"
+  url: "https://github.com/bzantium/google-smi"
+  highlight: "nvidia-smi and gpustat, for Cloud TPUs"
+  did:
+    - "google-smi: per-chip HBM, utilization and processes on a TPU VM"
+    - "tpustat: a compact one-line-per-chip view, with JSON and watch modes"
+  links:
+    - { label: google-smi, url: "https://github.com/bzantium/google-smi" }
+    - { label: tpustat, url: "https://github.com/bzantium/tpustat" }

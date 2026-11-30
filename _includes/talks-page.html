@@ -1,0 +1,59 @@
+{%- comment -%} Upcoming talks (dated today or later at build time) get a highlighted card; the rest
+form one list. A small script moves an upcoming talk into the list once its date has passed, so the
+page stays right between builds. {%- endcomment -%}
+{%- assign now = site.time | date: "%Y-%m-%d" -%}
+{%- assign upcoming = "" | split: "" -%}
+{%- assign past = "" | split: "" -%}
+{%- for t in site.data.talks -%}
+  {%- assign d = t.date | date: "%Y-%m-%d" -%}
+  {%- if t.date and d >= now -%}{%- assign upcoming = upcoming | push: t -%}{%- else -%}{%- assign past = past | push: t -%}{%- endif -%}
+{%- endfor -%}
+
+{%- if upcoming.size > 0 -%}
+<section class="talks-upcoming" id="talks-upcoming">
+  {%- for t in upcoming -%}
+  <article class="talk-up" data-date="{{ t.date | date: '%Y-%m-%d' }}">
+    <p class="talk-up-kicker">Upcoming | {{ t.date | date: "%b %-d, %Y" }}</p>
+    <h2 class="talk-up-title">{{ t.title }}</h2>
+    <p class="talk-up-event">{{ t.event }}{% if t.location %}, {{ t.location }}{% endif %}</p>
+    {%- if t.summary -%}<p class="talk-up-summary">{{ t.summary }}</p>{%- endif -%}
+    <div class="talk-btns">
+      <a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>
+      {%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}
+    </div>
+  </article>
+  {%- endfor -%}
+</section>
+{%- endif -%}
+
+<ol class="talk-rows" id="talk-rows">
+  {%- for t in upcoming -%}
+  <li class="talk-row" data-pending="{{ t.date | date: '%Y-%m-%d' }}" hidden>
+    <span class="talk-row-year">{{ t.year }}</span>
+    <div><h3 class="talk-row-title">{{ t.title }}</h3><p class="talk-row-event">{{ t.event }}</p>
+    {%- if t.summary -%}<p class="talk-row-summary">{{ t.summary }}</p>{%- endif -%}
+    <div class="talk-btns"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>{%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}</div></div>
+  </li>
+  {%- endfor -%}
+  {%- for t in past -%}
+  <li class="talk-row">
+    <span class="talk-row-year">{{ t.year }}</span>
+    <div><h3 class="talk-row-title">{{ t.title }}</h3><p class="talk-row-event">{{ t.event }}{% if t.kind == "Featured" %} <span class="badge badge-alt">Featured</span>{% endif %}</p>
+    {%- if t.summary -%}<p class="talk-row-summary">{{ t.summary }}</p>{%- endif -%}
+    <div class="talk-btns"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>{%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}</div></div>
+  </li>
+  {%- endfor -%}
+</ol>
+<script>
+  (function () {
+    var today = new Date().toISOString().slice(0, 10);
+    document.querySelectorAll('.talk-up[data-date]').forEach(function (card) {
+      if (card.dataset.date >= today) return;
+      card.remove();
+      var row = document.querySelector('.talk-row[data-pending="' + card.dataset.date + '"]');
+      if (row) row.hidden = false;
+    });
+    var box = document.getElementById('talks-upcoming');
+    if (box && !box.querySelector('.talk-up')) box.remove();
+  })();
+</script>
