@@ -332,16 +332,18 @@ button { font: inherit; color: inherit; }
 @media (max-width: 560px) { .about-intro { flex-direction: column; align-items: flex-start; } .about-intro .avatar { width: 120px; height: 120px; } }
 
 .prose .timeline { list-style: none; margin: 8px 0 32px; padding: 0 0 0 20px; border-left: 2px solid var(--border); }
-.prose .timeline li { position: relative; margin: 0 0 24px; padding: 0; }
-.prose .timeline li::before {
+.prose .timeline > li { position: relative; margin: 0 0 24px; padding: 0; }
+.prose .timeline > li::before {
   content: ""; position: absolute; left: -27px; top: 7px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--bg); border: 2px solid var(--accent);
 }
-.prose .timeline li:first-child::before { background: var(--accent); }
+.prose .timeline > li:first-child::before { background: var(--accent); }
 .timeline .when { font-size: 13px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .prose .timeline .what { margin: 2px 0 0; font-weight: 700; font-size: 17px; }
 .prose .timeline .where { margin: 0; color: var(--text-2); font-size: 15px; font-weight: 500; }
 .prose .timeline .desc { margin: 2px 0 0; color: var(--text-3); font-size: 15px; line-height: 1.6; }
+.prose .timeline .did { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+.prose .timeline .did li { margin: 0 0 4px; }
 
 .not-found { text-align: center; padding: 64px 0; }
 .not-found-code { font-size: 96px; font-weight: 900; letter-spacing: -0.05em; margin: 0; line-height: 1; }

@@ -41,18 +41,32 @@ I care about technology, but I care just as much about how it changes the way pe
     <p class="what">Sr. AI Research Engineer</p>
     <p class="where">Kakao</p>
     <p class="desc">Pre-training, post-training, and small models for the Kanana LLM family</p>
+    <ul class="did">
+      <li>Sped up inference and RL rollouts for DeepSeek-V3-based models on Blackwell GPUs: about 2× with custom FlashMLA kernels, and 4×+ with speculative decoding.</li>
+      <li>Led the Kanana small models, from Kanana-1 Nano to the Kanana-2 3B, 1.3B and 0.9B family, including the on-device models that power KakaoTalk (<a href="https://huggingface.co/collections/kakaocorp/kanana-2-slm">Hugging Face</a>, <a href="https://tech.kakao.com/posts/826">blog</a>).</li>
+      <li>Co-led Kanana pre-training on GPUs and TPUs. The 32.5B model rivaled Llama-3.1-70B and Qwen2.5-32B on Korean benchmarks with 3.2T tokens, and I built Kakao's MaxText and Grain stack, scaled to 768 TPU chips (<a href="https://cloud.google.com/blog/products/infrastructure-modernization/kakaos-journey-with-jax-and-cloud-tpus">TPU story</a>).</li>
+      <li>Built a production embedding model from Kanana Nano 2.1B with LLM2Vec, outperforming Llama-3.2-3B and Qwen2.5-3B on Korean retrieval (<a href="https://tech.kakao.com/posts/682">blog</a>).</li>
+    </ul>
   </li>
   <li>
     <span class="when">Mar 2022 – Aug 2023</span>
     <p class="what">ML Research Engineer (Volunteer)</p>
     <p class="where">EleutherAI</p>
     <p class="desc">Co-led the open-source Polyglot-Ko models</p>
+    <ul class="did">
+      <li>Implemented 1D, 2D and 3D tensor parallelism in <a href="https://github.com/eleutherai/oslo">OSLO</a> for distributed training.</li>
+      <li>Co-led pre-training and release of <a href="https://github.com/eleutherai/polyglot">Polyglot-Ko</a>, open Korean LLMs up to 12.8B parameters, on 256 A100 GPUs.</li>
+    </ul>
   </li>
   <li>
     <span class="when">Mar 2020 – Aug 2023</span>
     <p class="what">T-Brain</p>
     <p class="where">SK Telecom</p>
     <p class="desc">Tokenizers for Korean and code, and the generative AI Eraser feature</p>
+    <ul class="did">
+      <li>Built a tokenizer for Korean and code that cut average sequence length by 20%.</li>
+      <li>Led AI Eraser, a generative object-removal feature shipped in the A. (A-dot) app in November 2022 (<a href="https://news.sktelecom.com/183003">news</a>).</li>
+    </ul>
   </li>
   <li>
     <span class="when">Jul 2019 – Oct 2019</span>
@@ -73,7 +87,7 @@ I care about technology, but I care just as much about how it changes the way pe
   <li>
     <span class="when">Ongoing</span>
     <p class="what">Open-source contributor</p>
-    <p class="where">JAX, MaxText, Grain, Optax, KerasHub, Hugging Face Transformers, NVIDIA Megatron-Bridge, LM Evaluation Harness</p>
+    <p class="where">JAX, MaxText, Grain, Optax, Keras and KerasHub<br>NVIDIA Megatron-LM, Megatron-Bridge, Transformer Engine and NeMo Skills<br>Hugging Face Transformers<br>LM Evaluation Harness, MTEB and LLM2Vec</p>
   </li>
 </ol>
 
