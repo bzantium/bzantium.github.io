@@ -2,25 +2,40 @@
 title: google-smi and tpustat
 slug: google-smi
 description: Command-line monitors for Cloud TPUs, in the style of nvidia-smi and gpustat.
+related:
+  - { label: "google-smi on PyPI", url: "https://pypi.org/project/google-smi/" }
+  - { label: "tpustat on PyPI", url: "https://pypi.org/project/tpustat/" }
 ---
 
-On GPUs, `nvidia-smi` and `gpustat` give a quick look at what each device is doing. These are the same two tools for Cloud TPUs. Both install with pip.
+On GPUs, `nvidia-smi` and `gpustat` give a quick look at what each device is doing. These are the same two tools for Cloud TPUs: `google-smi` prints the full status table, and `tpustat` builds a compact view on top of it. Both install with pip and need Python 3.10 or newer.
 
 ## google-smi
 
-`google-smi` is a status table in the style of `nvidia-smi`. For each TPU device on the VM it shows HBM usage, TPU utilization, PCIe, NUMA and IOMMU context, and which processes are using it.
-
 ```bash
 pip install google-smi
-google-smi
+google-smi            # one snapshot
+google-smi -i 1       # refresh every second
+google-smi --json     # machine-readable output
 ```
+
+For each TPU chip on the VM, `google-smi` shows HBM usage, TPU utilization, NUMA node and the processes using it, with `-d` adding the PCI bus, IOMMU group and PCIe link.
+
+- **Finding the chips.** It scans the PCI devices in sysfs for Google's vendor ID and maps device IDs to TPU generations: v2, v3, v4, v5e, v5p, v6e and 7x, each with its HBM size.
+- **Reading the metrics.** HBM usage and duty cycle come from the TPU runtime's metrics service, over gRPC on the VM.
+- **Finding the processes.** It looks through each process's open files for the TPU device nodes (`/dev/vfio/N` on newer generations, `/dev/accelN` on older ones), so it can tell which program holds which chip.
+- **Watch mode** redraws in place on a terminal and prints a new snapshot each interval otherwise.
 
 ## tpustat
 
-`tpustat` does for `google-smi` what `gpustat` does for `nvidia-smi`: it turns the verbose table into a compact view with one line per device. It also supports JSON output, a watch mode and richer process details, and it reads from the `google_smi` Python package or falls back to `google-smi --json`.
-
 ```bash
 pip install tpustat
-tpustat -i        # refresh continuously
-tpustat --json    # machine-readable output
+tpustat               # one line per chip
+tpustat -a            # add command, user and PID
+tpustat -i 0.5        # refresh every half second
 ```
+
+`tpustat` does for `google-smi` what `gpustat` does for `nvidia-smi`: it turns the full table into one colored line per chip. It reads from the `google_smi` Python package, or falls back to `google-smi --json`, and adds the user and command line of each process. It can also print JSON, filter by chip, and generate shell completions for bash and zsh.
+
+## License
+
+`google-smi` is Apache 2.0 and `tpustat` is MIT.
