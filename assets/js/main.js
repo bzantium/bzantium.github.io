@@ -251,27 +251,49 @@
   }
 })();
 
-/* On phones, show the first two items of each long role in the About timeline, with a button for the rest. */
+/* On phones, show the first two items of each long role in the About timeline, with a button for the rest.
+   Extra items get hidden="until-found", so find-in-page still reaches them and opens the list. */
 (function () {
   var lists = document.querySelectorAll(".prose .timeline .did");
+  if (!lists.length || !window.matchMedia) return;
+  var mq = window.matchMedia("screen and (max-width: 720px)");
+  var groups = [];
+  function sync(g) {
+    var collapsed = mq.matches && !g.open;
+    for (var j = 0; j < g.extras.length; j++) {
+      if (collapsed) g.extras[j].setAttribute("hidden", "until-found");
+      else g.extras[j].removeAttribute("hidden");
+    }
+    g.btn.setAttribute("aria-expanded", g.open ? "true" : "false");
+    g.btn.textContent = g.open ? "Show less" : "Show " + g.extras.length + " more";
+  }
+  function syncAll() { for (var k = 0; k < groups.length; k++) sync(groups[k]); }
   for (var i = 0; i < lists.length; i++) {
     var ul = lists[i];
-    var hidden = ul.children.length - 2;
-    if (hidden < 1) continue;
-    ul.classList.add("is-collapsible");
+    var items = Array.prototype.slice.call(ul.children);
+    if (items.length - 2 < 2) continue;
+    if (!ul.id) ul.id = "did-" + i;
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "did-toggle";
-    btn.setAttribute("aria-expanded", "false");
-    var more = "Show " + hidden + " more", less = "Show less";
-    btn.textContent = more;
-    btn.addEventListener("click", (function (list, b) {
+    btn.setAttribute("aria-controls", ul.id);
+    var g = { ul: ul, btn: btn, extras: items.slice(2), open: false };
+    groups.push(g);
+    btn.addEventListener("click", (function (g) {
       return function () {
-        var open = list.classList.toggle("is-open");
-        b.setAttribute("aria-expanded", open ? "true" : "false");
-        b.textContent = open ? less : more;
+        g.open = !g.open;
+        sync(g);
+        if (!g.open) g.btn.scrollIntoView({ block: "nearest" });
       };
-    })(ul, btn));
+    })(g));
+    for (var j = 0; j < g.extras.length; j++) {
+      g.extras[j].addEventListener("beforematch", (function (g) {
+        return function () { g.open = true; sync(g); };
+      })(g));
+    }
     ul.parentNode.insertBefore(btn, ul.nextSibling);
   }
+  syncAll();
+  if (mq.addEventListener) mq.addEventListener("change", syncAll);
+  else if (mq.addListener) mq.addListener(syncAll);
 })();
