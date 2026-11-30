@@ -350,6 +350,12 @@ button { font: inherit; color: inherit; }
 .prose .timeline .desc { margin: 2px 0 0; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 .prose .timeline .did { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 .prose .timeline .did li { margin: 0 0 4px; }
+.did-toggle { display: none; }
+@media print { .prose .timeline .did > li[hidden] { display: list-item !important; content-visibility: visible !important; } }
+@media screen and (max-width: 720px) {
+  .did-toggle { display: inline-flex; align-items: center; margin: 4px 0 0 18px; padding: 4px 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .did-toggle:hover { text-decoration: underline; }
+}
 
 .not-found { text-align: center; padding: 64px 0; }
 .not-found-code { font-size: 96px; font-weight: 900; letter-spacing: -0.05em; margin: 0; line-height: 1; }
