@@ -351,9 +351,9 @@ button { font: inherit; color: inherit; }
 .prose .timeline .did { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 .prose .timeline .did li { margin: 0 0 4px; }
 .did-toggle { display: none; }
-@media (max-width: 720px) {
-  .prose .timeline .did.is-collapsible:not(.is-open) > li:nth-child(n+3) { display: none; }
-  .did-toggle { display: inline-flex; align-items: center; margin: 4px 0 0 18px; padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+@media print { .prose .timeline .did > li[hidden] { display: list-item !important; content-visibility: visible !important; } }
+@media screen and (max-width: 720px) {
+  .did-toggle { display: inline-flex; align-items: center; margin: 4px 0 0 18px; padding: 4px 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .did-toggle:hover { text-decoration: underline; }
 }
 
