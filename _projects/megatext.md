@@ -21,11 +21,10 @@ MegaText is a pre-training framework for large language models on TPUs, built on
 
 ## Making it fast
 
-Most of the performance work went into Qwen3-Next, whose Gated DeltaNet (GDN) layers have no ready-made TPU kernel:
+For reference, dense Qwen3 ran at 111 TFLOP/s per device on a TPU v5e-256 after the restructuring ([#9](https://github.com/bzantium/megatext/pull/9)). Most of the performance work since went into Qwen3-Next, whose Gated DeltaNet (GDN) layers have no ready-made TPU kernel. Each row starts from that PR's own measured baseline:
 
 | Change | Throughput per device | PR |
 | --- | ---: | --- |
-| Qwen3 baseline on TPU v5e-256 | 111 TFLOP/s | [#9](https://github.com/bzantium/megatext/pull/9) |
 | A Pallas kernel for GDN | 5.7 to 59.3 TFLOP/s | [#24](https://github.com/bzantium/megatext/pull/24) |
 | Blockwise triangular inversion, a single-expert fast path, sharding GDN over heads | 61.6 to 84.5 TFLOP/s (+37%) | [#25](https://github.com/bzantium/megatext/pull/25) |
 | Batching heads in each kernel grid cell | 85.8 to 87.4 TFLOP/s | [#26](https://github.com/bzantium/megatext/pull/26) |
