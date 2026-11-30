@@ -54,8 +54,8 @@ I care about technology, but I care just as much about how it changes the way pe
   </li>
   <li>
     <span class="when">Mar 2022 – Aug 2023</span>
-    <p class="what">ML Research Engineer (Volunteer)</p>
-    <p class="where">EleutherAI</p>
+    <p class="what">ML Research Engineer</p>
+    <p class="where">EleutherAI (Volunteer)</p>
     <p class="desc">Open-source Korean LLMs and distributed training</p>
     <ul class="did">
       <li>Implemented 1D, 2D and 3D tensor parallelism in <a href="https://github.com/eleutherai/oslo">OSLO</a> for distributed training.</li>
@@ -64,8 +64,8 @@ I care about technology, but I care just as much about how it changes the way pe
   </li>
   <li>
     <span class="when">Mar 2020 – Aug 2023</span>
-    <p class="what">T-Brain</p>
-    <p class="where">SK Telecom</p>
+    <p class="what">Research Engineer</p>
+    <p class="where">SK Telecom (T-Brain)</p>
     <p class="desc">Tokenizers for Korean and code, and the generative AI Eraser feature</p>
     <ul class="did">
       <li>Built a tokenizer for Korean and code that cut average sequence length by 20%.</li>
