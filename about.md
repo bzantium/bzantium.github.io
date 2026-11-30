@@ -9,10 +9,10 @@ redirect_from:
 ---
 
 <div class="about-intro">
-  <img class="avatar" src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" width="96" height="96">
+  <img class="avatar" src="{{ '/img/profile-about.jpg' | relative_url }}" alt="{{ site.author.name }}" width="160" height="160">
   <div>
     <p class="about-name">{{ site.author.name }}</p>
-    <p class="about-role">Research Scientist at TwelveLabs and Google Developer Expert in AI/ML</p>
+    <p class="about-role">Research Scientist at TwelveLabs<br>Google Developer Expert in AI/ML<br><span class="about-prev">Previously at Kakao and SK Telecom</span></p>
     {% include social.html %}
   </div>
 </div>
