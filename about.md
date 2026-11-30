@@ -64,7 +64,7 @@ I care about technology, but I care just as much about how it changes the way pe
   </li>
   <li>
     <span class="when">Mar 2020 – Aug 2023</span>
-    <p class="what">Research Engineer</p>
+    <p class="what">ML Research Engineer</p>
     <p class="where">SK Telecom (T-Brain)</p>
     <p class="desc">Tokenizers for Korean and code, and the generative AI Eraser feature</p>
     <ul class="did">
