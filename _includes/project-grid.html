@@ -22,9 +22,6 @@
     </div>
     <div class="project-body">
       {%- if p.highlight -%}<p class="project-highlight">{{ p.highlight }}</p>{%- endif -%}
-      {%- if p.did and include.compact != true -%}
-      <ul class="project-did">{%- for d in p.did -%}<li>{{ d }}</li>{%- endfor -%}</ul>
-      {%- endif -%}
     </div>
   </article>
   {%- endfor -%}
