@@ -16,6 +16,7 @@ author:
   name:       Minho Ryu
   bio:        "I help language models see and understand the world a little better. I'm a research scientist at TwelveLabs, working on Pegasus, our video language model. As a Google Developer Expert in AI/ML, I love sharing what I learn with other developers, and this blog is where I slow down to write about the ideas, events, and people I meet along the way."
   avatar:     /img/profile.jpg
+  about_photo: /img/profile-about.jpg
   github:     bzantium
   linkedin:   minhoryu
   scholar:    "https://scholar.google.com/citations?user=MHNVvuUAAAAJ"

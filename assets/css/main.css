@@ -327,7 +327,7 @@ button { font: inherit; color: inherit; }
 .prose .about-intro .social a:hover { color: var(--text); }
 .about-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .about-role { color: var(--text-2); font-size: 15px; margin: 2px 0 8px !important; }
-.about-prev { color: var(--text-3); }
+.about-prev { color: var(--text-2); font-size: 14px; }
 .about-intro .social { margin-left: -8px; }
 @media (max-width: 560px) { .about-intro { flex-direction: column; align-items: flex-start; } .about-intro .avatar { width: 120px; height: 120px; } }
 
