@@ -185,9 +185,9 @@ the chips were busy 97-99% of the time, so the question was only which ops fille
 |---|---:|---:|
 | Step time | 4.6 ms | 16.9 ms |
 | MoE grouped matmuls | 35% | 13% |
-| All-reduces across chips | 18% | small |
+| All-reduces across chips | 18% | 6% |
 | Sampling | 9% | 15% |
-| **Attention** | small | **52%** |
+| **Attention kernel** | 5% | **52%** |
 
 At one request the experts were the biggest item, as expected. At 64 requests, more than half of
 every step was attention. That should not happen here. Each sequence holds at most 384 tokens (256
@@ -268,7 +268,9 @@ the first, since ShareGPT conversations and 256-token prompts stay inside the wi
 Two smaller items from the same profile:
 - **Padded tokens in the MoE layers.** Each step pads its batch to a bucket of at least 16 tokens,
   and at one request all 16 rows went through expert routing and the grouped matmuls.
-  vLLM-TorchTPU has a switch to skip them, `TPU_MOE_SKIP_PADDED_TOKENS=1`: +36% at one request.
+  With 16 tokens routed, the grouped matmul on each chip took as long as reading the weights of
+  about 13 of its 32 experts, for one real token that needs about 2. vLLM-TorchTPU has a switch to skip the padding,
+  `TPU_MOE_SKIP_PADDED_TOKENS=1`: +36% at one request.
 - **The sampler.** With attention down to 1.7 ms, the sampler was the largest piece left outside
   the model: 2.5 ms of each step at 64 requests. `TPU_SAMPLER_TOPK_CANDIDATES=128` keeps only the
   128 blocks of 128 logits with the highest maximum before running top-k. That sounds like an
@@ -364,10 +366,14 @@ If I had to compress the week into advice for anyone serving an MoE on TPU:
 throughput at 64 requests was 3,836 tokens/s against 3,130 on the v6e-4: 1.23x for twice the chips.
 A model with 4B active parameters is small for eight chips; two v6e-4 replicas would scale better.
 
-**What's left.** At one request the step is 4.6 ms, and its two largest parts are untouched: the INT8
-grouped matmuls over a handful of tokens (35%) and the all-reduces between chips (18%). A grouped
-matmul tiled for tiny batches, and overlapping the all-reduce with compute, are where I would look
-next.
+**What's left.** In the profile above, before the padded-token skip, the step at one request was
+4.6 ms: the INT8 grouped matmuls took 35% and the all-reduces between chips 18%. The skip cuts the
+first; the all-reduces are untouched. At one request they are not limited by bandwidth: each step
+runs 61 of them, and going from 1 to 64 requests quadrupled their data (16 padded tokens to 64) but
+made them only 1.2x (o_proj) to 1.4x (after the MoE) slower, comparing the faster of two chips. Most
+of their cost is a fixed cost per call, plus waiting for the slowest chip after the MoE layer, whose
+expert work differs by a few microseconds per layer between chips. A grouped matmul tiled for tiny
+batches, fewer and fused all-reduces, and better-balanced experts are where I would look next.
 
 **Upstream.** The changes from this post, as pull requests to vLLM-TorchTPU:
 
