@@ -5,7 +5,8 @@ description: Serving Gemma 4 26B-A4B on Cloud TPU v6e with vLLM-TorchTPU, for th
 related:
   - { label: "The Bottleneck Wasn't the Experts", url: "/posts/gemma4-moe-tpu/", note: "the full write-up" }
   - { label: "vLLM-TorchTPU #3864: load the Gemma 4 MTP drafter's LM head", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3864" }
-  - { label: "vLLM-TorchTPU #3871 and #3872: load W8A8 INT8 checkpoints natively", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3872" }
+  - { label: "vLLM-TorchTPU #3871: refactor for native INT8 checkpoint loading", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3871" }
+  - { label: "vLLM-TorchTPU #3872: load W8A8 INT8 checkpoints natively", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3872" }
   - { label: "vLLM-TorchTPU #3878: decode attention in 512-token blocks", url: "https://github.com/vllm-project/vllm-torchtpu/pull/3878" }
 ---
 

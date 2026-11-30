@@ -18,7 +18,7 @@
 </ul>
 <script>
   (function () {
-    var today = new Date().toISOString().slice(0, 10);
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: '{{ site.timezone | default: "UTC" }}' }).format(new Date());
     document.querySelectorAll('.badge-up[data-until]').forEach(function (b) { if (b.dataset.until < today) b.remove(); });
   })();
 </script>
