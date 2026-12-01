@@ -19,8 +19,10 @@ on:
 permissions:
   contents: write
 
+# Publishing runs queue behind each other; pull request checks get their own
+# group so they never cancel a waiting publish run.
 concurrency:
-  group: stats
+  group: stats-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -29,13 +31,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch statistics
+        id: fetch
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
-        run: python3 scripts/goatcounter_stats.py "$RUNNER_TEMP/stats.json"
+        run: |
+          python3 scripts/goatcounter_stats.py "$RUNNER_TEMP/stats.json"
+          if [ -f "$RUNNER_TEMP/stats.json" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; fi
       - name: Summarize
+        if: steps.fetch.outputs.ok == 'true'
         run: python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['daily']), 'days,', len(d['pages']), 'paths,', sum(x['count'] for x in d['daily']), 'visitors')" "$RUNNER_TEMP/stats.json"
       - name: Publish to the stats-data branch
-        if: github.event_name != 'pull_request'
+        if: steps.fetch.outputs.ok == 'true' && github.event_name != 'pull_request'
         run: |
           cd "$RUNNER_TEMP"
           rm -rf out && mkdir out && cd out

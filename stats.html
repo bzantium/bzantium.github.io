@@ -77,6 +77,9 @@ other data (for local previews).
     if (p.slice(-1) !== "/" && p.indexOf(".") < 0) p += "/";
     return p;
   }
+  // Paths come from GoatCounter, where anyone can record any path, so only
+  // same-site paths become links.
+  function safePath(p) { return typeof p === "string" && /^\/(?!\/)/.test(p) && !/[\s\\]/.test(p) ? p : null; }
   function sum(a) { return a.reduce(function (s, x) { return s + x.count; }, 0); }
   function round1(v) { return Math.round(v * 10) / 10; }
   function pad(k, n) { return k + new Array(Math.max(1, n - k.length + 1)).join(" "); }
@@ -85,7 +88,7 @@ other data (for local previews).
   function allDays(d) {
     var by = {};
     (d.daily || []).forEach(function (x) { by[x.day] = x; });
-    var out = [], end = Date.parse(d.generated.slice(0, 10) + "T00:00:00Z");
+    var out = [], end = Date.parse((d.today || d.generated.slice(0, 10)) + "T00:00:00Z");
     for (var t = Date.parse(d.since + "T00:00:00Z"); t <= end; t += DAY) {
       var s = dayStr(t), x = by[s] || {};
       out.push({ day: s, count: x.count || 0, hourly: x.hourly && x.hourly.length ? x.hourly : null });
@@ -105,7 +108,7 @@ other data (for local previews).
 
   function model() {
     var d = state.data, days = allDays(d), r = state.range;
-    var nowHour = new Date(d.generated).getUTCHours();
+    var nowHour = typeof d.hour === "number" ? d.hour : new Date(d.generated).getUTCHours();
     var m = { range: r, days: days, since: d.since };
     var cur = rangeDays(days, r), prev = null, prevLabel = "";
     m.from = cur[0].day;
@@ -147,7 +150,7 @@ other data (for local previews).
       .sort(function (a, b) { return b.count - a.count; })
       .forEach(function (e) {
         var isPost = !!titles[e.path];
-        var row = { label: titles[e.path] || (e.path === "/" ? "Home" : e.path), href: e.path, count: e.count };
+        var row = { label: titles[e.path] || (e.path === "/" ? "Home" : e.path), href: safePath(e.path), count: e.count };
         if (isPost) row.select = e.path;
         (isPost ? m.posts : m.other).push(row);
       });
@@ -323,7 +326,7 @@ other data (for local previews).
     close.onclick = function () { openPost(null); };
     var head = add(el("div", "st-post-head"), el("span", "st-prompt", "$ goatcounter stats --post=" + path + " --range=" + m.range), close);
     var a = el("a", null, title);
-    a.href = path;
+    a.href = safePath(path) || "#";
     var summary = el("pre", "st-term-summary");
     summary.textContent =
       pad("visitors", 12) + fmt.format(inRange) + (m.visitors ? "  (" + Math.round((100 * inRange) / m.visitors) + "% of all visitors " + (m.range === "today" ? "today" : "in this range") + ")" : "") + "\n" +
@@ -339,7 +342,7 @@ other data (for local previews).
   function render() {
     if (!state.data) return;
     var m = model();
-    if (state.post && !m.byPath[state.post]) state.post = null;
+    if (state.post && !(m.byPath[state.post] && (window.STATS_POSTS || {})[state.post])) state.post = null;
     var term = add(el("div", "st-term"),
       add(el("div", "st-term-bar"), el("span", "st-term-dots"), el("span", null, "~/bzantium.github.io $ goatcounter stats --range=" + m.range)),
       add(el("div", "st-term-chart"), chart(m.points, { label: m.unit === "hour" ? "Visitors per hour" : "Visitors per day" }), dataTable(m.points, m.unit)),
@@ -376,7 +379,9 @@ other data (for local previews).
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.post) openPost(null); });
 
   var hashPost = /^#post=(\/.+)$/.exec(location.hash);
-  if (hashPost) state.post = normPath(decodeURIComponent(hashPost[1]));
+  if (hashPost) {
+    try { state.post = normPath(decodeURIComponent(hashPost[1])); } catch (e) { state.post = null; }
+  }
 
   var resizeTimer;
   window.addEventListener("resize", function () {
@@ -390,7 +395,7 @@ other data (for local previews).
     .then(function (data) {
       state.data = data;
       var mins = Math.max(0, Math.round((Date.now() - Date.parse(data.generated)) / 60000));
-      document.getElementById("st-updated").textContent = "Updated " + (mins < 1 ? "just now" : mins < 60 ? mins + " min ago" : mins < 2880 ? Math.round(mins / 60) + " h ago" : Math.round(mins / 1440) + " days ago");
+      document.getElementById("st-updated").textContent = "Updated " + (mins < 1 ? "just now" : mins < 60 ? mins + " min ago" : mins < 2880 ? Math.round(mins / 60) + " h ago" : Math.round(mins / 1440) + " days ago") + " (" + (data.timezone || "UTC") + " time)";
       document.getElementById("st-status").hidden = true;
       render();
     })

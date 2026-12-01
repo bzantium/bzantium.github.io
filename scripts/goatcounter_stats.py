@@ -14,11 +14,16 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
 SITE = os.environ.get("GOATCOUNTER_SITE", "bzantium")
 API = f"https://{SITE}.goatcounter.com/api/v0"
+# Days and hours are counted in this time zone. Set the GoatCounter account to the
+# same zone (Settings > Time zone) so its per-day and per-hour numbers line up.
+TZ_NAME = os.environ.get("STATS_TZ", "Asia/Seoul")
+TZ = ZoneInfo(TZ_NAME)
 # GoatCounter was added to the blog on this day; there is no data before it.
-SINCE = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
+SINCE = dt.datetime(2026, 12, 1, tzinfo=TZ)
 RANGES = {"today": 0, "7d": 7, "30d": 30, "all": None}
 LISTS = ["toprefs", "locations", "browsers", "systems", "sizes"]
 POSTS_PREFIX = "/posts/"
@@ -46,7 +51,7 @@ def get(path, **params):
 
 
 def iso(t):
-    return t.strftime("%Y-%m-%dT%H:00:00Z")
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:00:00Z")
 
 
 def rows(data, key="stats"):
@@ -54,9 +59,14 @@ def rows(data, key="stats"):
 
 
 def main(out):
-    now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
-    end = iso(now + dt.timedelta(hours=1))  # include the current, unfinished hour
-    span = {"start": iso(SINCE), "end": end}
+    if not os.environ.get("GOATCOUNTER_TOKEN"):
+        # Pull requests from forks get no secrets; skip instead of failing.
+        print("GOATCOUNTER_TOKEN is not set; skipping.")
+        return
+    now = dt.datetime.now(TZ).replace(minute=0, second=0, microsecond=0)
+    today = now.replace(hour=0)
+    end = now + dt.timedelta(hours=1)  # include the current, unfinished hour
+    span = {"start": iso(SINCE), "end": iso(end)}
 
     total = get("/stats/total", **span)
 
@@ -78,13 +88,17 @@ def main(out):
     # day through the API, so fetch them once per range.
     ranges = {}
     for key, days in RANGES.items():
+        # The same windows as the page: today so far, full days ending yesterday
+        # for 7 and 30 days, and everything for all time.
         if days is None:
-            start = SINCE
+            start, stop = SINCE, end
         elif days == 0:
-            start = now.replace(hour=0)
+            start, stop = today, end
         else:
-            start = max(SINCE, now - dt.timedelta(days=days))
-        r = {"start": iso(start), "end": end}
+            start, stop = max(SINCE, today - dt.timedelta(days=days)), today
+            if start >= stop:  # tracking started today: the page shows today
+                start, stop = today, end
+        r = {"start": iso(start), "end": iso(stop)}
         ranges[key] = {name: rows(get(f"/stats/{name}", limit=25, **r)) for name in LISTS}
         # Sources and countries for each post, for the per-post view.
         ranges[key]["posts"] = {
@@ -99,6 +113,9 @@ def main(out):
     stats = {
         "site": SITE,
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "timezone": TZ_NAME,
+        "today": today.strftime("%Y-%m-%d"),
+        "hour": now.hour,
         "since": SINCE.strftime("%Y-%m-%d"),
         # Hourly counts make the "Today" chart and the weekday x hour heatmap.
         "daily": [{"day": s["day"], "count": s.get("daily", 0), "hourly": s.get("hourly") or []} for s in total.get("stats") or []],
