@@ -30,5 +30,5 @@ Run this list at the end, before anything goes public (that step waits for the u
   vllm ...).
 - **Tag** the commit the post's numbers came from (e.g. `v1.0`), and pin that tag in the post's
   commands if the repo will keep changing.
-- Run the quickstart once more from a fresh clone.
+- Run the README's Reproduce once more from a fresh clone.
 

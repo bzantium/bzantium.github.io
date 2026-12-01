@@ -28,7 +28,7 @@ This is what the references converge on, trimmed for a benchmark repo that goes 
 3. **Results at a glance:** one figure (light and dark), a caption line saying what is plotted and
    on what hardware, and one table of at most five columns with the best values in bold. End with
    how the numbers were taken and a link to `docs/results.md`, where each row names its run.
-4. **Quickstart** (or **Reproduce**): the hardware and runtime it needs, then one copyable block
+4. **Reproduce** (always this name, so posts can link `#reproduce`): the hardware and runtime it needs, then one copyable block
    from a fresh machine to the headline number, with a comment on every non-obvious line. Where
    possible, a small test or script that shows the post's main claim on its own.
 5. **Layout** (optional, for repos with many folders): a short tree with one line per folder.
