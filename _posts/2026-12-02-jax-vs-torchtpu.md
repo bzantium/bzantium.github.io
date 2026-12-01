@@ -109,8 +109,8 @@ from profiles (`jax.profiler` and `torch.profiler`) of a few steps with a synchr
 counting the XLA modules on the TPU's timeline.
 
 Before comparing speed, I checked that both sides compute the same thing. In fp32 with matmul
-precision "highest", the first-step loss of every TorchTPU mode was identical to JAX's (4.905652),
-the worst gradient differed by 7.7e-6 relative to its scale, and `optax.adamw`,
+precision "highest", the first-step loss of strict eager, torch.compile and SingleTraceTrainer was
+identical to JAX's (4.905652), the worst gradient differed by 7.7e-6 relative to its scale, and `optax.adamw`,
 `torch.optim.AdamW` and `torch.tpu.optimizers.AdamW` produced the same parameters to within 6e-7
 after three steps on the same gradients. At that precision the two frameworks do the same
 arithmetic, so the speed differences below come from how the work is split and compiled. The bf16
