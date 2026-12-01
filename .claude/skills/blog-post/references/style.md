@@ -37,6 +37,7 @@
 ## Figures
 
 - Each figure makes one point; its title states that point.
+- Charts are made with plotkit (https://github.com/bzantium/plotkit; the `plotkit` skill says which template fits).
 - Light and dark versions (`name.png`, `name-dark.png`), same fonts as the site.
 - Alt text states the finding, not "chart of X" ("Under TP=4 each chip's 176-wide expert slice
   leaves 31% of a 256-wide MXU tile empty").
