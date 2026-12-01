@@ -76,3 +76,4 @@
 - [ ] Each figure has a light and dark version and finding-style alt text.
 - [ ] Local preview checked in light, dark and phone width.
 - [ ] Title, subtitle, description and cover image read well as a link preview.
+- [ ] The front matter `date` is not later than the merge time (future posts are not built).

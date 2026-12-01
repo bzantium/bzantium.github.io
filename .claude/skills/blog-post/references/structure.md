@@ -30,7 +30,8 @@ Reference: `_posts/2026-11-30-gemma4-moe-tpu.md`. Structure it as 기승전결:
 | 전 | Consequence of the fix | Re-measure old answers; what changed | ~600 |
 | 결 | Where it ended up; Try it yourself | Final table, lessons, what's left, upstream, commands, further reading | ~600 |
 
-Target about 3,500-3,800 words. The core section is the longest and holds the main figure.
+Target about 3,500-3,800 words of prose, not counting code blocks and tables (the Gemma post is
+about 3,700 prose words, 4,700 with code). The core section is the longest and holds the main figure.
 
 Opening, in order:
 1. *Italic program line* when the work belongs to a program (e.g. TorchTPU Sprint, with one clause
@@ -90,7 +91,9 @@ without evidence.
 - **Title** names the insight or the surprise, not the deliverable. "The Bottleneck Wasn't the
   Experts" beat "Four Fixes from 2,336 to N Tokens per Second" (a list of contributions). "The
   Research Stack Is Becoming Everyone's Stack" states the claim of the recap.
-- **Subtitle** carries the concrete specifics: model, hardware, software, event.
+- **Subtitle** carries the concrete specifics: model, hardware, software. An event recap may put
+  the event in the title after a colon instead ("...: Notes from Google I/O Connect China 2025"),
+  since the event name is what readers search for; the subtitle then names the topics.
 - **Description** (cards, search, link previews): one sentence with the 2-3 concrete findings.
 - Offer 3-4 candidates with a recommendation; the user decides.
 
