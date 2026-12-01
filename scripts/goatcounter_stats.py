@@ -21,6 +21,7 @@ API = f"https://{SITE}.goatcounter.com/api/v0"
 SINCE = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
 RANGES = {"today": 0, "7d": 7, "30d": 30, "all": None}
 LISTS = ["toprefs", "locations", "browsers", "systems", "sizes"]
+POSTS_PREFIX = "/posts/"
 
 
 def get(path, **params):
@@ -68,7 +69,7 @@ def main(out):
             if h.get("event"):
                 continue
             days = {s["day"]: s["daily"] for s in h.get("stats") or [] if s.get("daily")}
-            pages.append({"path": h["path"], "title": h.get("title") or "", "days": days})
+            pages.append({"path": h["path"], "path_id": h["path_id"], "title": h.get("title") or "", "days": days})
         if not data.get("more") or not batch:
             break
         params["exclude_paths"] = params.get("exclude_paths", []) + [h["path_id"] for h in batch]
@@ -85,6 +86,15 @@ def main(out):
             start = max(SINCE, now - dt.timedelta(days=days))
         r = {"start": iso(start), "end": end}
         ranges[key] = {name: rows(get(f"/stats/{name}", limit=25, **r)) for name in LISTS}
+        # Sources and countries for each post, for the per-post view.
+        ranges[key]["posts"] = {
+            p["path"]: {
+                "toprefs": rows(get(f"/stats/hits/{p['path_id']}", limit=10, **r), key="refs"),
+                "locations": rows(get("/stats/locations", limit=10, include_paths=[p["path_id"]], **r)),
+            }
+            for p in pages
+            if p["path"].startswith(POSTS_PREFIX)
+        }
 
     stats = {
         "site": SITE,
