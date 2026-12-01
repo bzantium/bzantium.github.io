@@ -50,21 +50,37 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
    parts). Then wait for the user's direction.
 3. **Draft** against the guideline, following `references/style.md`. Mark numbers that are not
    final with `<!-- FINAL -->` and list them for the user.
-4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
+4. **Revise in three passes.** Each pass has its own focus; don't fold them into one reread.
+   After each pass, tell the user in Korean what changed and why, in a few lines.
+   1. **Structure and sources.** Does the draft keep the guideline's promise and follow its
+      structure table? Does each section do its job, and is anything there that should go? Then
+      check every claim against the experiment material and the user's notes (the results file,
+      logs, the guideline): not only the numbers but what they are said to mean. Causes,
+      comparisons, conditions (hardware, versions, batch sizes) and the order things were tried in
+      must match what was measured and written down. Cut or soften any claim the material does
+      not support, and list for the user anything you could not trace.
+   2. **Paragraphs and sentences**, against `references/style.md`: padding, vague subjects,
+      numbers with no explanation, jargon used before it is defined.
+   3. **Cold read.** Give a subagent with no other context the draft, the reader line from the
+      guideline, and the results file and notes. Ask where a reader would get lost (undefined
+      terms, skipped steps, a title or TL;DR that doesn't match the body, a weak ending) and where
+      the text says more than the material shows, since pass 2 can drift wording. Fix what holds
+      up; tell the user what you left and why.
+5. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
    Make charts with plotkit (load the `plotkit` skill), in the companion repo's
    `analysis/plots.py`. For anything a plotkit template doesn't cover (a mechanism diagram, a
    schematic, a drawn cover), also load the `dataviz` skill and use plotkit's colors and fonts.
    A post without a companion repo keeps its figure scripts in the blog repo under
    `scripts/posts/<slug>/` (Jekyll skips `scripts/`). Rendered PNGs always go to
    `img/posts/YYYYMMDD/` (`name.png` and `name-dark.png`), never next to the script.
-5. **Verify.** Run every code block and every command in "Try it yourself" as written (on the real
+6. **Verify.** Run every code block and every command in "Try it yourself" as written (on the real
    hardware for TPU commands, or say in the post what was and wasn't run). Check numbers against
    the results file, and links resolve.
-6. **Preview** on localhost:4000 (`references/site.md`) and give the user the URL. Look at both
+7. **Preview** on localhost:4000 (`references/site.md`) and give the user the URL. Look at both
    themes and phone width.
-7. **Review and publish.** Branch, commit, PR, `/code-review`, fix every finding. **Merge only when
+8. **Review and publish.** Branch, commit, PR, `/code-review`, fix every finding. **Merge only when
    the user says so** ("리뷰 후 머지" means review, fix, then merge).
-8. **Announce.** Draft the LinkedIn post (`references/announce.md`) as a plain code block the user
+9. **Announce.** Draft the LinkedIn post (`references/announce.md`) as a plain code block the user
    can copy. The user posts it; never post for them.
 
 ## Rules that matter most
