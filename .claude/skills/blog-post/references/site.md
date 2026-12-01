@@ -40,6 +40,8 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 ## Cover image
 
 - 1600x900 PNG (16:9), used for the post header, cards on the home page and link previews.
+- Event recaps use a photo from the event (the I/O Connect post uses its group photo, processed
+  like any other photo below). Posts with experiments or explanations use a drawn cover:
 - An original illustration of the post's one idea (Gemma: four TPU chips with only a few experts
   active). No third-party logos, no screenshot of a chart.
 - Draw it with code so it can be redrawn: `analysis/cover.py` in the companion repo, or
