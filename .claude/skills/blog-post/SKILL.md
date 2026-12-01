@@ -33,7 +33,8 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
 
 1. **Collect the material.** Results files, logs, notes, photos, slides, links. Every number in the
    post must come from a file you can point to (for experiments: one results file in the companion
-   repo, `docs/results.md`; see `references/repo.md`). Every first-person experience must come from the user; never invent one.
+   repo, `docs/results.md`; see `references/repo.md`). Every first-person experience must come
+   from the user; never invent one.
 2. **Write a guideline and talk it through with the user before drafting.** Put it in a scratch
    file (not in the code repo) and summarize it in Korean:
    - **Reader:** who, and what they already know (e.g. "serves LLMs, knows vLLM and GPUs, has not
