@@ -3,8 +3,9 @@ title: "Same Math, Different Programs: JAX and TorchTPU on a TPU"
 subtitle: "What one training step turns into on a TPU v5e chip: 1 XLA program in jax.jit, 438 in TorchTPU's default mode, and why"
 description: "On one TPU v5e chip, JAX and TorchTPU compute the same math. Speed comes from how many XLA programs a training step becomes, and from a few defaults."
 date: 2026-12-02 15:00:00 +0900  # <!-- FINAL --> not later than the merge time
-image: /img/posts/20261202/cover.png  # <!-- FINAL --> cover not drawn yet
-image_alt: "One training step drawn as a single block on one side and as many small blocks on the other"
+image: /img/posts/20261202/cover.png
+hide_cover: true  # the cover repeats the title; keep it for cards and link previews only
+image_alt: "One training step as one XLA program in jax.jit, 5 in torch.compile, 154 in DeferAndFuse and 438 in strict eager"
 tags: [TPU, JAX, TorchTPU, XLA]
 ---
 PyTorch now runs on TPUs through [TorchTPU](https://pytorch.org/blog/introducing-torchtpu/), a
@@ -68,7 +69,7 @@ That gives two costs to watch in every mode below:
 So the question for each framework is: how many programs does one step become, and how much work
 does each one hold?
 
-<!-- FINAL --> figure: diagram of one step as one program vs many programs (mechanism, plotkit canvas)
+<span class="only-light"><img src="/img/posts/20261202/program_boundaries.png" alt="The same three operations as one XLA program, with one launch and intermediates kept in VMEM, and as three programs, with three launches and every intermediate written to HBM and read back" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261202/program_boundaries-dark.png" alt="The same three operations as one XLA program, with one launch and intermediates kept in VMEM, and as three programs, with three launches and every intermediate written to HBM and read back" loading="lazy"></span>
 
 ## The setup
 
@@ -168,7 +169,7 @@ cases and counted programs per call:
 | forward and backward of the MLP | 7 |
 | the same gradients written out by hand, no autograd | 7 |
 
-<!-- FINAL --> figure: diagram of the split rule (shared intermediate, two results, three programs)
+<span class="only-light"><img src="/img/posts/20261202/fuse_split.png" alt="DeferAndFuse: when a deferred tensor h feeds two separate results it becomes its own program and each result gets one, three programs; when the branches rejoin into one result, one program" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261202/fuse_split-dark.png" alt="DeferAndFuse: when a deferred tensor h feeds two separate results it becomes its own program and each result gets one, three programs; when the branches rejoin into one result, one program" loading="lazy"></span>
 
 The rule these cases point to: **a deferred tensor that is not itself a result, but that two or
 more separate results need, ends a graph.** DeferAndFuse moves it into its own program and gives
