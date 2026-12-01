@@ -161,8 +161,11 @@ other data (for local previews).
     m.countries = countries(lists.locations);
     m.browsers = named(lists.browsers, "Unknown");
     m.systems = named(lists.systems, "Unknown");
+    // GoatCounter paths may lack the trailing slash, so match them normalized.
+    var postLists = {};
+    Object.keys(lists.posts || {}).forEach(function (k) { postLists[normPath(k)] = lists.posts[k]; });
     m.postLists = function (path) {
-      var p = (lists.posts || {})[path] || {};
+      var p = postLists[path] || {};
       return { sources: named(p.toprefs, "Direct or unknown"), countries: countries(p.locations) };
     };
     return m;
