@@ -9,9 +9,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - scripts/goatcounter_stats.py
       - .github/workflows/stats.yml
+  # On pull requests, only check that fetching works; nothing is published.
+  pull_request:
+    paths: *paths
 
 permissions:
   contents: write
@@ -29,7 +32,10 @@ jobs:
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
         run: python3 scripts/goatcounter_stats.py "$RUNNER_TEMP/stats.json"
+      - name: Summarize
+        run: python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['daily']), 'days,', len(d['pages']), 'paths,', sum(x['count'] for x in d['daily']), 'visitors')" "$RUNNER_TEMP/stats.json"
       - name: Publish to the stats-data branch
+        if: github.event_name != 'pull_request'
         run: |
           cd "$RUNNER_TEMP"
           rm -rf out && mkdir out && cd out
