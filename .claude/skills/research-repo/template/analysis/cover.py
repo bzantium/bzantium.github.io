@@ -1,7 +1,7 @@
 """The post's cover (one 1600 x 900 PNG). Start from the closest layout in plotkit's
 examples/covers.py and draw the post's one idea; see the plotkit skill's Covers section.
 
-    python analysis/cover.py      # docs/figures/cover_<name>.png and docs/figures/covers.png
+    uv run python analysis/cover.py      # docs/figures/cover_<name>.png and docs/figures/covers.png
 """
 import os
 

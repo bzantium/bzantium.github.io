@@ -1,6 +1,6 @@
 """Figures from results/*.tsv with plotkit: name.png and name-dark.png in docs/figures/.
 
-    python analysis/plots.py
+    uv run python analysis/plots.py
 """
 import csv
 import os
@@ -18,13 +18,21 @@ def tsv(name):
 
 def example(size="blog"):
     rows = tsv("example")
-    xs, ys = [r["size"] for r in rows], [float(r["ms"]) for r in rows]
+    by_tag = {}  # one line per run tag (the source column starts with it)
+    for r in rows:
+        by_tag.setdefault(r["source"].split("/")[0], []).append(r)
+    xs = sorted({int(r["size"]) for r in rows})
     t = pk.current()
     fig, ax = pk.figure(size, title="TITLE STATES THE FINDING",
                         subtitle="What is plotted, units, hardware", note="Source: results/example.tsv")  # fmt: skip
     pk.style_axes(ax, "ms")
     pk.category_axis(ax, xs, "size")
-    pk.line(ax, range(len(xs)), ys, t.blue, "example", f"{ys[-1]:.2f}")
+    for color, (tag, rs) in zip(t.series, by_tag.items()):  # at most three series
+        rs = sorted(rs, key=lambda r: int(r["size"]))
+        ys = [float(r["ms"]) for r in rs]
+        pk.line(ax, [xs.index(int(r["size"])) for r in rs], ys, color, tag, f"{ys[-1]:.2f}")
+    if len(by_tag) > 1:
+        pk.legend(ax, [(tag, c) for c, tag in zip(t.series, by_tag)], kind="line")
     return fig
 
 

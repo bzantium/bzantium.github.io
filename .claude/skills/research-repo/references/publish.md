@@ -19,7 +19,8 @@ Run this list at the end, before anything goes public (that step waits for the u
   `gitleaks dir .`. Logs and scratch env files are the usual leak.
 - **No private provenance.** `results/env.tsv` and the raw JSON carry the platform, never host
   names or local paths (the harness skips `*_HOME`, `*_DIR`, `*_PATH`, cache and credential env
-  vars). Check logs too: `grep -rn "$HOME" results/ docs/` should find nothing.
+  vars, and replaces paths inside values with `<path>`). Check raw JSON, `env.tsv` and logs
+  too: `grep -rn "$HOME" results/ docs/` should find nothing.
 - **No large or private files.** Traces, HLO dumps and raw logs stay out of git (`.gitignore`) or
   go in a release asset or a Hugging Face dataset, linked from `docs/results.md`.
 - **Move working notes out of the way.** Research notes and plans go in `docs/notes.md` or
