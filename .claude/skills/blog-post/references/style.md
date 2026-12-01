@@ -27,6 +27,8 @@
 - Thousands with commas (5,346). Times in ms or µs. Gains as % or x against a named baseline
   ("2,025 → 5,346 output tokens/s at 64 requests (2.6x)").
 - Say what was measured: dataset, concurrency, input/output lengths, which pass (warm).
+- How the numbers were taken (warm passes, repeats, versions) is in `references/repo.md`; the post
+  states the method once, in the setup section.
 
 ## Tables
 
@@ -41,9 +43,8 @@
 - Light and dark versions (`name.png`, `name-dark.png`), same fonts as the site.
 - Alt text states the finding, not "chart of X" ("Under TP=4 each chip's 176-wide expert slice
   leaves 31% of a 256-wide MXU tile empty").
-- Charts follow the `dataviz` skill: one y-axis, fixed categorical order, 2px lines, a legend for
-  two or more series, gray for baselines. The Gemma post's `analysis/plot_style.py` in
-  `~/project/gemma4-moe-tpu` is a working example.
+- Charts follow the `dataviz` rules that plotkit already applies: one y-axis, fixed categorical
+  order, 2px lines, a legend for two or more series, gray for baselines.
 - Diagrams that explain a mechanism (a tile, a block, a bucket) are worth more than another
   results chart.
 - A schematic with made-up values is labeled "Example", nothing more.
