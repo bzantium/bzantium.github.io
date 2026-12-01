@@ -45,7 +45,8 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 - An original illustration of the post's one idea (Gemma: four TPU chips with only a few experts
   active). No third-party logos, no screenshot of a chart.
 - Draw it with code so it can be redrawn: `analysis/cover.py` in the companion repo, or
-  `scripts/posts/<slug>/cover.py` in the blog repo when there is none. Use plotkit colors and fonts. Keep the composition centered with balanced margins.
+  `scripts/posts/<slug>/cover.py` in the blog repo when there is none. Use plotkit colors and
+  fonts. Keep the composition centered with balanced margins.
 - Keep it simple, but not empty. When the user found the Gemma cover too bare after text was
   removed, the fix was a fuller illustration, not more words.
 - If the cover repeats the title, set `hide_cover: true`: it stays on cards and previews but not
@@ -111,6 +112,17 @@ end
 export PATH=/opt/homebrew/opt/ruby/bin:$PATH BUNDLE_GEMFILE=<scratch>/gem/Gemfile BUNDLE_PATH=<scratch>/bundle
 bundle install
 cd <repo>   # the blog checkout; -s . must be the repo root, not the scratchpad
+bundle exec jekyll serve -s . -d <scratch>/site --port 4000 --livereload
+```
+
+On Linux without sudo (e.g. WSL Ubuntu), take Ruby from conda-forge into a scratch environment;
+the same Gemfile then works with the bundler that ships with that Ruby:
+
+```bash
+conda create -y -p <scratch>/rubyenv -c conda-forge ruby=3.3 compilers make
+export PATH=<scratch>/rubyenv/bin:$PATH BUNDLE_GEMFILE=<scratch>/gem/Gemfile BUNDLE_PATH=<scratch>/bundle
+bundle install
+cd <repo>
 bundle exec jekyll serve -s . -d <scratch>/site --port 4000 --livereload
 ```
 
