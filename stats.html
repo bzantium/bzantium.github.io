@@ -82,7 +82,6 @@ other data (for local previews).
   function safePath(p) { return typeof p === "string" && /^\/(?!\/)/.test(p) && !/[\s\\]/.test(p) ? p : null; }
   function sum(a) { return a.reduce(function (s, x) { return s + x.count; }, 0); }
   function round1(v) { return Math.round(v * 10) / 10; }
-  function pad(k, n) { return k + new Array(Math.max(1, n - k.length + 1)).join(" "); }
 
   /* ── model ───────────────────────────────────────────── */
   function allDays(d) {
@@ -179,16 +178,21 @@ other data (for local previews).
   }
   function deltaClass(m) { return !m.delta ? "" : m.delta.pct > 0 ? "up" : m.delta.pct < 0 ? "down" : ""; }
 
-  // Big numbers in one row, divided by hairlines.
-  function headline(m) {
-    function stat(label, value, sub, cls) {
-      return add(el("div", "st-inline-item"), el("span", "st-inline-label", label), el("span", "st-inline-value", value), sub ? el("span", "st-inline-sub " + (cls || ""), sub) : null);
-    }
-    return add(el("div", "st-inline"),
-      stat("Visitors", fmt.format(m.visitors), deltaText(m), deltaClass(m)),
-      stat(m.unit === "hour" ? "Per hour" : "Per day", fmt.format(round1(m.avg)), m.peak && m.peak.count ? "Peak " + fmt.format(m.peak.count) + " at " + m.peak.label : null),
-      stat("Posts read", fmt.format(m.posts.length)),
-      stat("Countries", fmt.format(m.countries.length)));
+  // Big numbers in one row, divided by hairlines: the summary of every view.
+  // items: [label, value, sub?, subClass?]
+  function headline(items, cls) {
+    var row = el("div", "st-inline" + (cls ? " " + cls : ""));
+    items.forEach(function (it) {
+      add(row, add(el("div", "st-inline-item"), el("span", "st-inline-label", it[0]), el("span", "st-inline-value", it[1]), it[2] ? el("span", "st-inline-sub " + (it[3] || ""), it[2]) : null));
+    });
+    return row;
+  }
+  function siteHeadline(m) {
+    return headline([
+      ["Visitors", fmt.format(m.visitors), deltaText(m), deltaClass(m)],
+      [m.unit === "hour" ? "Per hour" : "Per day", fmt.format(round1(m.avg)), m.peak && m.peak.count ? "Peak " + fmt.format(m.peak.count) + " at " + m.peak.label : null],
+      ["Posts read", fmt.format(m.posts.length)],
+      ["Countries", fmt.format(m.countries.length)]]);
   }
 
   function list(rows, opts) {
@@ -330,11 +334,11 @@ other data (for local previews).
     var head = add(el("div", "st-post-head"), el("span", "st-prompt", "$ goatcounter stats --post=" + path + " --range=" + m.range), close);
     var a = el("a", null, title);
     a.href = safePath(path) || "#";
-    var summary = el("pre", "st-term-summary");
-    summary.textContent =
-      pad("visitors", 12) + fmt.format(inRange) + (m.visitors ? "  (" + Math.round((100 * inRange) / m.visitors) + "% of all visitors " + (m.range === "today" ? "today" : "in this range") + ")" : "") + "\n" +
-      pad("all time", 12) + fmt.format(allTime) + (first ? "  (first visit " + niceDay(first, true) + ")" : "") + "\n" +
-      pad("peak", 12) + (peak.count ? fmt.format(peak.count) + " @ " + peak.long : "-");
+    var summary = headline([
+      ["Visitors", fmt.format(inRange), m.range === "today" ? "Today" : "In this range"],
+      ["Share", (m.visitors ? Math.round((100 * inRange) / m.visitors) : 0) + "%", "Of all visitors"],
+      ["All time", fmt.format(allTime), first ? "Since " + niceDay(first, true) : null],
+      ["Peak", peak.count ? fmt.format(peak.count) : "–", peak.count ? "On " + peak.long : null]], "small");
     var note = m.range === "today" ? el("p", "st-note", "Per-post counts are daily, so this chart shows the last 14 days.") : null;
     return add(wrap, head, add(el("h3", "st-post-title"), a), summary,
       add(el("div", "st-term-chart"), chart(points, { height: 130, label: "Visitors to " + title }), note),
@@ -355,7 +359,7 @@ other data (for local previews).
         block("posts", m.posts, 10, true), block("sources", m.sources), block("countries", m.countries),
         block("browsers", m.browsers, 5), block("systems", m.systems, 5), block("pages", m.other, 5)));
     view.textContent = "";
-    add(view, headline(m), term);
+    add(view, siteHeadline(m), term);
   }
 
   function openPost(path) {
