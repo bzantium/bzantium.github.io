@@ -11,25 +11,22 @@ layout: default
   </div>
 </section>
 
-{%- comment -%} Featured: posts with `featured: true` in front matter, newest first; with none
-     flagged, the newest posts. It shows 5 when there are at least 5, 3 when there are 3 or 4
-     (an odd count fills the rows), and 1 or 2 when that is all there is. At most two cards per
-     row: with an odd count the newest takes a full-width row of its own and the rest go in
-     pairs. Every cover keeps its 16:9, so none is cropped. {%- endcomment -%}
-{%- assign featured = site.posts | where: "featured", true -%}
-{%- if featured.size == 0 -%}{%- assign featured = site.posts -%}{%- endif -%}
-{%- assign featured_urls = "" -%}
-{%- assign n_featured = featured.size -%}
-{%- if n_featured >= 5 -%}{%- assign n_featured = 5 -%}{%- elsif n_featured >= 3 -%}{%- assign n_featured = 3 -%}{%- endif -%}
-{%- assign odd = n_featured | modulo: 2 -%}
-{%- if featured.size > 0 -%}
+{%- comment -%} Recent Posts: the newest posts as cards. It shows 5 when there are at least 5,
+     3 when there are 3 or 4 (an odd count fills the rows), and 1 or 2 when that is all there is;
+     View all lists the rest. At most two cards per row: with an odd count the newest takes a
+     full-width row of its own and the rest go in pairs. Every cover keeps its 16:9, so none is
+     cropped. {%- endcomment -%}
+{%- assign n_recent = site.posts.size -%}
+{%- if n_recent >= 5 -%}{%- assign n_recent = 5 -%}{%- elsif n_recent >= 3 -%}{%- assign n_recent = 3 -%}{%- endif -%}
+{%- assign odd = n_recent | modulo: 2 -%}
+{%- if n_recent > 0 -%}
 <section class="container section">
   <div class="section-head">
-    <h2 class="section-title">Featured</h2>
+    <h2 class="section-title">Recent Posts</h2>
+    <a class="more" href="{{ '/posts/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
   </div>
-  <div class="bento{% if n_featured == 1 %} is-single{% elsif odd == 1 %} is-odd{% endif %}">
-    {%- for post in featured limit: n_featured -%}
-      {%- assign featured_urls = featured_urls | append: post.url | append: "|" %}
+  <div class="bento{% if n_recent == 1 %} is-single{% elsif odd == 1 %} is-odd{% endif %}">
+    {%- for post in site.posts limit: n_recent %}
     {% include post-card.html post=post featured=true %}
     {%- endfor %}
   </div>
@@ -53,28 +50,6 @@ layout: default
     <a class="more" href="{{ '/projects/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
   </div>
   {% include project-grid.html limit=3 compact=true %}
-</section>
-{%- endif -%}
-
-{%- capture recent -%}
-  {%- assign shown = 0 -%}
-  {%- for post in site.posts -%}
-    {%- assign key = post.url | append: "|" -%}
-    {%- unless featured_urls contains key or shown >= 6 -%}
-      {% include post-card.html post=post %}
-      {%- assign shown = shown | plus: 1 -%}
-    {%- endunless -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- if recent != "" -%}
-<section class="container section">
-  <div class="section-head">
-    <h2 class="section-title">Recent Posts</h2>
-    <a class="more" href="{{ '/posts/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
-  </div>
-  <div class="post-list">
-    {{ recent }}
-  </div>
 </section>
 {%- endif -%}
 
