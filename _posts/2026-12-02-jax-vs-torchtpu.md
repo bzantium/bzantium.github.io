@@ -234,7 +234,10 @@ graph. Its graph-break log (`TORCH_LOGS=graph_breaks`) names three: `Optimizer.z
 Dynamo's skip list, the optimizer step calls `torch._dynamo.graph_break()` itself, and
 `loss.backward()` can't run inside the compiled function because it would consume the autograd
 graph of tensors the function returns. The transformer block's step ran as 4 programs, the GPT's
-as 5.
+as 5. Turning on PyTorch's compiled autograd
+(`torch._dynamo.config.compiled_autograd = True`), its usual fix for the backward break, changed
+neither count: Dynamo then reports that `autograd.grad()` inside torch.compile isn't supported
+with compiled autograd, and the GPT step stayed at 41.0 ms.
 
 The GPT exposed a second problem. Of torch.compile's 42.3 ms step, the TPU was busy for 41 ms, and 24 ms of that were `copy`,
 `as_strided_inverse` and `as_strided` operations: layout changes around
