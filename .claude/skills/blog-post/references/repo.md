@@ -104,10 +104,11 @@ unnecessary), add a dated note at the top, as nanoGPT does, instead of deleting 
   grep -rinE "$P" --exclude-dir=.git --exclude-dir=.venv .
   ```
 
-  The pattern looks for assignments, not the word "token", so "tokens/s" lines don't bury real
-  hits. The last alternative catches JSON Web Tokens by their shape (`eyJ...` header and payload):
-  Colab runtime proxy tokens are JWTs and can end up in logs or env files without a variable name. If [gitleaks](https://github.com/gitleaks/gitleaks) is installed, also run
-  `gitleaks git .` and `gitleaks dir .`. Logs and scratch env files are the usual leak.
+  The pattern looks for assignments, not the word "token", so "tokens/s" lines don't bury real hits.
+  The last alternative catches JSON Web Tokens by their shape (`eyJ...` header and payload): Colab
+  runtime proxy tokens are JWTs and can end up in logs or env files without a variable name. If
+  [gitleaks](https://github.com/gitleaks/gitleaks) is installed, also run `gitleaks git .` and
+  `gitleaks dir .`. Logs and scratch env files are the usual leak.
 - **No large or private files.** Traces, HLO dumps and raw logs stay out of git (`.gitignore`) or
   go in a release asset or a Hugging Face dataset, linked from `docs/results.md`.
 - **Move working notes out of the way.** Research notes and plans go in `docs/notes.md` or

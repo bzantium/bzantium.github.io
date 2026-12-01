@@ -116,13 +116,15 @@ bundle exec jekyll serve -s . -d <scratch>/site --port 4000 --livereload
 ```
 
 On Linux without sudo (e.g. WSL Ubuntu), take Ruby from conda-forge into a scratch environment;
-the same Gemfile then works with the bundler that ships with that Ruby:
+the same Gemfile then works with the bundler that ships with that Ruby. No conda yet: install
+[Miniforge](https://github.com/conda-forge/miniforge) into `$HOME` (no sudo needed).
+`--override-channels` keeps a Miniconda install from asking to accept its default channel's terms.
 
 ```bash
-conda create -y -p <scratch>/rubyenv -c conda-forge ruby=3.3 compilers make
+conda create -y -p <scratch>/rubyenv --override-channels -c conda-forge ruby=3.3 compilers make
 export PATH=<scratch>/rubyenv/bin:$PATH BUNDLE_GEMFILE=<scratch>/gem/Gemfile BUNDLE_PATH=<scratch>/bundle
 bundle install
-cd <repo>
+cd <repo>   # the blog checkout; -s . must be the repo root, not the scratchpad
 bundle exec jekyll serve -s . -d <scratch>/site --port 4000 --livereload
 ```
 
