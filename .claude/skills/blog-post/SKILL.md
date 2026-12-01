@@ -1,6 +1,6 @@
 ---
 name: blog-post
-description: Plan, write, revise and publish a post on bzantium.github.io (Jekyll, English body). Use when the user wants a new blog post, a draft from experiment results or an event, a rewrite or restructure of an existing post, a title/TL;DR/ending, figures for a post, or the LinkedIn post that announces one. Encodes the skeletons, style rules, markup and publish flow used for the Gemma 4 MoE and Google I/O Connect China posts.
+description: Plan, write, revise and publish a post on bzantium.github.io (Jekyll, English body). Use when the user wants a new blog post, a draft from experiment results or an event, a rewrite or restructure of an existing post, a title/TL;DR/ending, figures for a post, or the LinkedIn post that announces one. Picks a narrative style from the material (investigation, optimization journey, explainer, comparison, benchmark report, claim and evidence, tutorial, postmortem) and encodes the style rules, covers, markup and publish flow.
 ---
 
 # Writing a post for bzantium.github.io
@@ -8,21 +8,17 @@ description: Plan, write, revise and publish a post on bzantium.github.io (Jekyl
 The author is Minho Ryu: research scientist, Google Developer Expert in AI/ML, works with JAX and
 TPUs. Posts are in **English**; talk to the user in **Korean**.
 
-Two posts are the reference. Read the one closest to the new post before drafting (a
-comparison or explainer post borrows from both; see Skeleton C in `references/structure.md`):
-
-| Post | Type | File |
-|---|---|---|
-| The Bottleneck Wasn't the Experts | Technical deep-dive from experiments | `_posts/2026-11-30-gemma4-moe-tpu.md` |
-| The Research Stack Is Becoming Everyone's Stack: Notes from Google I/O Connect China 2025 | Event recap with code | `_posts/2025-08-20-google-io-connect-china-2025.md` |
+The shape of a post comes from its material, not from earlier posts: `references/structure.md`
+maps what the material looks like to one of eight narrative styles. Read one or two recent posts
+in `_posts/` for the voice only, and don't copy their sections, figures or cover.
 
 Reference files in this skill:
 
-- `references/structure.md`: three skeletons (deep-dive, comparison/explainer, event recap),
-  section pattern, when to split into a series, titles, TL;DR, endings.
+- `references/structure.md`: how to pick a narrative style, the eight styles (arc, sections,
+  pitfalls), openings and endings, when to split into a series, titles, TL;DR.
 - `references/style.md`: voice, sentences, punctuation, numbers, tables, figures, what to leave out.
-- `references/site.md`: front matter, tags, cover image, figure and chart markup, photos, preview,
-  PR and merge.
+- `references/site.md`: front matter, tags, cover (layouts and surfaces from plotkit), figure and
+  chart markup, photos, preview, PR and merge.
 - `references/repo.md`: the companion code repo (layout, results file, README, cleanup before
   going public) and how to measure so the numbers hold up.
 - `references/announce.md`: LinkedIn post template and reply style.
@@ -37,13 +33,18 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
    from the user; never invent one.
 2. **Write a guideline and talk it through with the user before drafting.** Put it in a scratch
    file (not in the code repo) and summarize it in Korean:
-   - **Reader:** who, and what they already know (e.g. "serves LLMs, knows vLLM and GPUs, has not
-     looked inside a TPU").
+   - **Reader:** who, and what they already know (e.g. "trains models in PyTorch on GPUs, has
+     never used a TPU").
    - **Promise:** the one sentence the reader should remember, and the reusable lessons they leave
      with (not a list of flags).
    - **Main thread:** the question or surprise that pulls the reader through.
-   - **Structure table:** part, section, job, rough length (see `references/structure.md`).
+   - **Narrative style:** the spine (and at most one borrowed style) from
+     `references/structure.md`, with one line on why the material fits it. If two styles fit,
+     name both and recommend one.
+   - **Structure table:** part, section, job, rough length, following the style's arc.
    - **Title candidates:** 3-4, with a recommendation and why.
+   - **Cover idea:** the one idea the cover draws, and two layout and surface pairs to try
+     (`references/site.md`).
    - **Leave out:** what will not be in the post.
    - **One post or a series:** if the material holds two stories, propose splitting it.
    Ask only what the material cannot answer (reader, the one sentence, I vs we, emphasis between
@@ -52,8 +53,9 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
    final with `<!-- FINAL -->` and list them for the user.
 4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
    Make charts with plotkit (load the `plotkit` skill), in the companion repo's
-   `analysis/plots.py`. For anything a plotkit template doesn't cover (a mechanism diagram, a
-   schematic, a drawn cover), also load the `dataviz` skill and use plotkit's colors and fonts.
+   `analysis/plots.py`. The cover uses plotkit's cover layouts and surfaces (`references/site.md`).
+   For anything plotkit doesn't cover (a mechanism diagram, a schematic), also load the `dataviz`
+   skill and use plotkit's colors and fonts.
    A post without a companion repo keeps its figure scripts in the blog repo under
    `scripts/posts/<slug>/` (Jekyll skips `scripts/`). Rendered PNGs always go to
    `img/posts/YYYYMMDD/` (`name.png` and `name-dark.png`), never next to the script.
@@ -95,9 +97,9 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
 These came from the user's corrections. Breaking one means a rewrite.
 
 - No "·" (middle dot) and no em dash (—) anywhere, in posts, captions, PRs or READMEs.
-- A post is a story about finding something out, not a changelog. "Fix 1 → number → fix 2 →
-  number" reads like a PR list. Lead with the question and the surprise; contributions are the
-  ending, not the headline.
+- A post is a story, not a changelog. "Fix 1 → number → fix 2 → number" reads like a PR list.
+  Lead with the question (and the surprise, if there was one); contributions are the ending, not
+  the headline.
 - Don't let it become only numbers and short explanations. Explain the mechanism (with a
   diagram), and include the dead ends you actually hit.
 - First person ("I") for what the author did. Only experiences and opinions the user confirmed.

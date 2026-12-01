@@ -5,13 +5,13 @@ and show the exact final text before they post.
 
 ## LinkedIn post template
 
-Short: a hook line, two or three sentences, links, thanks, hashtags. The first draft for the Gemma
-post was too long; this is the length that was used.
+Short: a hook line, two or three sentences, links, thanks, hashtags. First drafts tend to run
+long; the example below is the length that works.
 
 ```
 <Hook: the insight in one line, same idea as the title.>
 
-<What I did, on what, for which program (#ProgramTag).> <The surprising finding in one sentence.> <The result with the headline numbers, and what went upstream.>
+<What I did, on what (and for which program, #ProgramTag).> <The finding, the model or the claim in one sentence, matching the post's style.> <The headline numbers or the takeaway, and what went upstream if anything.>
 
 Take a look at the full story and the code:
 📝 https://bzantium.github.io/posts/<slug>/
@@ -22,7 +22,7 @@ Thanks to <who> for <what>.
 #Tag1 #Tag2 #Tag3
 ```
 
-The published Gemma version:
+One published example (an optimization journey; match its length, not its content):
 
 ```
 Serving an MoE on TPU with TorchTPU: the bottleneck wasn't the experts.
