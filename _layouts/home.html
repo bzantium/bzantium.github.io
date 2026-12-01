@@ -11,14 +11,16 @@ layout: default
   </div>
 </section>
 
-{%- comment -%} Featured: posts with `featured: true` in front matter, newest first, up to 5.
-     With none flagged, the 5 newest. At most two cards per row: with an odd count the newest
-     takes a full-width row of its own and the rest go in pairs; with an even count all go in
+{%- comment -%} Featured: posts with `featured: true` in front matter, newest first; with none
+     flagged, the newest posts. It shows 5 when there are at least 5, 3 when there are 3 or 4
+     (an odd count fills the rows), and 1 or 2 when that is all there is. At most two cards per
+     row: with an odd count the newest takes a full-width row of its own and the rest go in
      pairs. Every cover keeps its 16:9, so none is cropped. {%- endcomment -%}
 {%- assign featured = site.posts | where: "featured", true -%}
 {%- if featured.size == 0 -%}{%- assign featured = site.posts -%}{%- endif -%}
 {%- assign featured_urls = "" -%}
-{%- assign n_featured = featured.size -%}{%- if n_featured > 5 -%}{%- assign n_featured = 5 -%}{%- endif -%}
+{%- assign n_featured = featured.size -%}
+{%- if n_featured >= 5 -%}{%- assign n_featured = 5 -%}{%- elsif n_featured >= 3 -%}{%- assign n_featured = 3 -%}{%- endif -%}
 {%- assign odd = n_featured | modulo: 2 -%}
 {%- if featured.size > 0 -%}
 <section class="container section">
@@ -26,7 +28,7 @@ layout: default
     <h2 class="section-title">Featured</h2>
   </div>
   <div class="bento{% if n_featured == 1 %} is-single{% elsif odd == 1 %} is-odd{% endif %}">
-    {%- for post in featured limit: 5 -%}
+    {%- for post in featured limit: n_featured -%}
       {%- assign featured_urls = featured_urls | append: post.url | append: "|" %}
     {% include post-card.html post=post featured=true %}
     {%- endfor %}
