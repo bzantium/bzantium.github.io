@@ -47,7 +47,7 @@ giscus:
 google_analytics:
 
 # Optional: GoatCounter site code (the "code" in https://code.goatcounter.com)
-goatcounter:
+goatcounter: bzantium
 
 # ─────────────────────────────────────────────
 #  Build
