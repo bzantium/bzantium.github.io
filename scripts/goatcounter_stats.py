@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Fetch blog statistics from the GoatCounter API and write them as one JSON file.
+
+Usage: GOATCOUNTER_TOKEN=... python3 scripts/goatcounter_stats.py OUT.json
+
+The token needs only the "Read statistics" permission. The output holds
+aggregated visitor counts only: no token and no per-visitor data.
+"""
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+SITE = os.environ.get("GOATCOUNTER_SITE", "bzantium")
+API = f"https://{SITE}.goatcounter.com/api/v0"
+# GoatCounter was added to the blog on this day; there is no data before it.
+SINCE = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
+RANGES = {"7d": 7, "30d": 30, "all": None}
+LISTS = ["toprefs", "locations", "browsers", "systems", "sizes"]
+
+
+def get(path, **params):
+    query = urllib.parse.urlencode(params, doseq=True)
+    req = urllib.request.Request(
+        f"{API}{path}?{query}",
+        headers={"Authorization": f"Bearer {os.environ['GOATCOUNTER_TOKEN']}", "Content-Type": "application/json"},
+    )
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                time.sleep(0.3)  # the API allows 4 requests per second
+                return json.load(resp)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 4:
+                time.sleep(2 ** attempt)
+                continue
+            raise
+
+
+def iso(t):
+    return t.strftime("%Y-%m-%dT%H:00:00Z")
+
+
+def rows(data, key="stats"):
+    return [{"id": r.get("id", ""), "name": r.get("name") or "", "count": r.get("count", 0)} for r in data.get(key) or []]
+
+
+def main(out):
+    now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+    span = {"start": iso(SINCE), "end": iso(now)}
+
+    total = get("/stats/total", **span)
+
+    # Every path with its visitors per day, so the page can sum any date range.
+    pages, params = [], dict(span, limit=100, daily="true")
+    while True:
+        data = get("/stats/hits", **params)
+        batch = data.get("hits") or []
+        for h in batch:
+            if h.get("event"):
+                continue
+            days = {s["day"]: s["daily"] for s in h.get("stats") or [] if s.get("daily")}
+            pages.append({"path": h["path"], "title": h.get("title") or "", "days": days})
+        if not data.get("more") or not batch:
+            break
+        params["exclude_paths"] = params.get("exclude_paths", []) + [h["path_id"] for h in batch]
+
+    # Referrers, countries, browsers, systems and screen sizes cannot be split by
+    # day through the API, so fetch them once per range.
+    ranges = {}
+    for key, days in RANGES.items():
+        start = SINCE if days is None else max(SINCE, now - dt.timedelta(days=days))
+        r = {"start": iso(start), "end": iso(now)}
+        ranges[key] = {name: rows(get(f"/stats/{name}", limit=25, **r)) for name in LISTS}
+
+    stats = {
+        "site": SITE,
+        "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "since": SINCE.strftime("%Y-%m-%d"),
+        "daily": [{"day": s["day"], "count": s.get("daily", 0)} for s in total.get("stats") or []],
+        "pages": pages,
+        "ranges": ranges,
+    }
+    with open(out, "w") as f:
+        json.dump(stats, f, separators=(",", ":"), ensure_ascii=False)
+    print(f"Wrote {out}: {total.get('total', 0)} visitors, {len(pages)} paths")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "stats.json")
