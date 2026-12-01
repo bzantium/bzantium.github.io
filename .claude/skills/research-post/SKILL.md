@@ -144,7 +144,8 @@ listed for Gate B, not fixed by force.
 ## Phase 4: finish
 
 1. Companion repo: README per `research-repo`'s `references/readme.md`, its publish checklist,
-   figures and cover regenerated from scripts, "Try it yourself" commands run as written.
+   figures and cover regenerated from scripts, the README's Reproduce run as written from a fresh
+   clone (and the post's "Try it yourself", if the style calls for one).
 2. Preview (blog-post step 7): both themes and phone width. If this machine can't run Jekyll,
    say so at Gate B and give the command to run it where it can.
 3. Blog: branch, PR, `/code-review`, fix every finding (blog-post step 8, without merging).
