@@ -1,0 +1,404 @@
+---
+title: Stats
+description: Who reads this blog, and how they find it.
+permalink: /stats/
+prose: false
+wide: true
+noindex: true
+sitemap: false
+---
+{%- comment -%}
+Not linked from the navigation. .github/workflows/stats.yml fetches the numbers
+from GoatCounter and publishes stats.json on the stats-data branch.
+#post=/posts/<slug>/ opens one post's view; ?src=<url of a stats.json> loads
+other data (for local previews).
+{%- endcomment -%}
+<div class="st" id="st" data-src="https://raw.githubusercontent.com/bzantium/bzantium.github.io/stats-data/stats.json">
+  <div class="st-toolbar">
+    <div class="st-seg st-range" role="radiogroup" aria-label="Date range">
+      <button type="button" role="radio" data-range="today">Today</button>
+      <button type="button" role="radio" data-range="7d">7 days</button>
+      <button type="button" role="radio" data-range="30d">30 days</button>
+      <button type="button" role="radio" data-range="all">All time</button>
+    </div>
+    <span class="st-updated" id="st-updated"></span>
+  </div>
+
+  <p class="st-empty" id="st-status">Loading…</p>
+  <div class="st-view" id="st-view"></div>
+</div>
+
+<script>
+  window.STATS_POSTS = {
+    {%- for p in site.posts -%}
+    {{ p.url | jsonify }}: {{ p.title | jsonify }}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  };
+</script>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("st");
+  var view = document.getElementById("st-view");
+  var fmt = new Intl.NumberFormat("en-US");
+  var compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+  var NS = "http://www.w3.org/2000/svg";
+  var DAY = 86400000;
+  var params = new URLSearchParams(location.search);
+  var state = { range: "30d", post: null, data: null };
+  try { state.range = localStorage.getItem("stats-range") || state.range; } catch (e) {}
+  if (["today", "7d", "30d", "all"].indexOf(state.range) < 0) state.range = "30d";
+
+  /* ── helpers ─────────────────────────────────────────── */
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
+  function svg(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function dayStr(t) { return new Date(t).toISOString().slice(0, 10); }
+  function niceDay(s, withYear) {
+    return new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
+  }
+  function hourLabel(h) { return (h < 10 ? "0" : "") + h + ":00"; }
+  function plural(n, word) { return fmt.format(n) + " " + word + (n === 1 ? "" : "s"); }
+  function flag(code) {
+    if (!/^[A-Z]{2}$/.test(code || "")) return "";
+    return String.fromCodePoint.apply(null, code.split("").map(function (c) { return 127397 + c.charCodeAt(0); })) + " ";
+  }
+  function normPath(p) {
+    p = (p || "").split("?")[0].split("#")[0].replace(/index\.html$/, "");
+    if (p.slice(-1) !== "/" && p.indexOf(".") < 0) p += "/";
+    return p;
+  }
+  // Paths come from GoatCounter, where anyone can record any path, so only
+  // same-site paths become links.
+  function safePath(p) { return typeof p === "string" && /^\/(?!\/)/.test(p) && !/[\s\\]/.test(p) ? p : null; }
+  function sum(a) { return a.reduce(function (s, x) { return s + x.count; }, 0); }
+  function round1(v) { return Math.round(v * 10) / 10; }
+  function pad(k, n) { return k + new Array(Math.max(1, n - k.length + 1)).join(" "); }
+
+  /* ── model ───────────────────────────────────────────── */
+  function allDays(d) {
+    var by = {};
+    (d.daily || []).forEach(function (x) { by[x.day] = x; });
+    var out = [], end = Date.parse((d.today || d.generated.slice(0, 10)) + "T00:00:00Z");
+    for (var t = Date.parse(d.since + "T00:00:00Z"); t <= end; t += DAY) {
+      var s = dayStr(t), x = by[s] || {};
+      out.push({ day: s, count: x.count || 0, hourly: x.hourly && x.hourly.length ? x.hourly : null });
+    }
+    return out;
+  }
+
+  // The days a range covers. Like Plausible, "last N days" are full days ending
+  // yesterday; all time includes today.
+  function rangeDays(days, r) {
+    if (r === "today") return days.slice(-1);
+    var full = r === "all" ? days : days.slice(0, -1);
+    var n = r === "7d" ? 7 : r === "30d" ? 30 : full.length;
+    var cur = full.slice(-n);
+    return cur.length ? cur : days.slice(-1);
+  }
+
+  function model() {
+    var d = state.data, days = allDays(d), r = state.range;
+    var nowHour = typeof d.hour === "number" ? d.hour : new Date(d.generated).getUTCHours();
+    var m = { range: r, days: days, since: d.since };
+    var cur = rangeDays(days, r), prev = null, prevLabel = "";
+    m.from = cur[0].day;
+    m.to = cur[cur.length - 1].day;
+    if (r === "today") {
+      var yday = days[days.length - 2];
+      m.points = (cur[0].hourly || new Array(24).fill(0)).slice(0, nowHour + 1).map(function (c, h) {
+        return { label: hourLabel(h), long: hourLabel(h) + "–" + hourLabel((h + 1) % 24) + " today", count: c };
+      });
+      m.visitors = cur[0].count;
+      if (yday && yday.hourly) {
+        prev = yday.hourly.slice(0, nowHour + 1).reduce(function (a, b) { return a + b; }, 0);
+        prevLabel = "vs yesterday by this hour";
+      }
+      m.unit = "hour";
+    } else {
+      var full = r === "all" ? days : days.slice(0, -1), n = cur.length;
+      if (r !== "all" && full.length >= 2 * n) { prev = sum(full.slice(-2 * n, -n)); prevLabel = "vs previous " + n + " days"; }
+      m.points = cur.map(function (x) { return { label: niceDay(x.day), long: niceDay(x.day, true), count: x.count }; });
+      m.visitors = sum(cur);
+      m.unit = "day";
+    }
+    m.delta = prev ? { pct: Math.round((100 * (m.visitors - prev)) / prev), label: prevLabel } : null;
+    m.avg = m.points.length ? m.visitors / m.points.length : 0;
+    m.peak = m.points.reduce(function (a, b) { return b.count > a.count ? b : a; }, m.points[0] || { count: 0 });
+
+    var titles = window.STATS_POSTS || {};
+    m.byPath = {};
+    (d.pages || []).forEach(function (pg) {
+      var path = normPath(pg.path), entry = m.byPath[path] || (m.byPath[path] = { path: path, days: {}, count: 0 });
+      for (var k in pg.days) {
+        entry.days[k] = (entry.days[k] || 0) + pg.days[k];
+        if (k >= m.from && k <= m.to) entry.count += pg.days[k];
+      }
+    });
+    m.posts = []; m.other = [];
+    Object.keys(m.byPath).map(function (p) { return m.byPath[p]; })
+      .filter(function (e) { return e.count > 0; })
+      .sort(function (a, b) { return b.count - a.count; })
+      .forEach(function (e) {
+        var isPost = !!titles[e.path];
+        var row = { label: titles[e.path] || (e.path === "/" ? "Home" : e.path), href: safePath(e.path), count: e.count };
+        if (isPost) row.select = e.path;
+        (isPost ? m.posts : m.other).push(row);
+      });
+    var lists = (d.ranges || {})[r] || {};
+    function named(rows, fallback) { return (rows || []).map(function (x) { return { label: x.name || fallback, count: x.count }; }); }
+    function countries(rows) { return (rows || []).map(function (x) { return { label: flag(x.id) + (x.name || "Unknown"), count: x.count }; }); }
+    m.sources = named(lists.toprefs, "Direct or unknown");
+    m.countries = countries(lists.locations);
+    m.browsers = named(lists.browsers, "Unknown");
+    m.systems = named(lists.systems, "Unknown");
+    m.postLists = function (path) {
+      var p = (lists.posts || {})[path] || {};
+      return { sources: named(p.toprefs, "Direct or unknown"), countries: countries(p.locations) };
+    };
+    return m;
+  }
+
+  /* ── pieces ──────────────────────────────────────────── */
+  function deltaText(m) {
+    if (!m.delta) return m.range === "today" ? "So far today" : "Since " + niceDay(m.from, true);
+    var p = m.delta.pct;
+    return (p > 0 ? "▲ " : p < 0 ? "▼ " : "") + Math.abs(p) + "% " + m.delta.label;
+  }
+  function deltaClass(m) { return !m.delta ? "" : m.delta.pct > 0 ? "up" : m.delta.pct < 0 ? "down" : ""; }
+
+  // Big numbers in one row, divided by hairlines.
+  function headline(m) {
+    function stat(label, value, sub, cls) {
+      return add(el("div", "st-inline-item"), el("span", "st-inline-label", label), el("span", "st-inline-value", value), sub ? el("span", "st-inline-sub " + (cls || ""), sub) : null);
+    }
+    return add(el("div", "st-inline"),
+      stat("Visitors", fmt.format(m.visitors), deltaText(m), deltaClass(m)),
+      stat(m.unit === "hour" ? "Per hour" : "Per day", fmt.format(round1(m.avg)), m.peak && m.peak.count ? "Peak " + fmt.format(m.peak.count) + " at " + m.peak.label : null),
+      stat("Posts read", fmt.format(m.posts.length)),
+      stat("Countries", fmt.format(m.countries.length)));
+  }
+
+  function list(rows, opts) {
+    opts = opts || {};
+    var ol = el("ol", "st-list");
+    if (!rows.length) { add(ol, el("li", "st-none", "(no visitors in this range)")); return ol; }
+    var max = rows[0].count || 1;
+    rows.slice(0, opts.limit || 8).forEach(function (r) {
+      var li = el("li");
+      var width = 12, filled = Math.max(1, Math.round((width * r.count) / max));
+      add(li, el("span", "st-tbar", "█".repeat(filled) + "░".repeat(width - filled)));
+      var name;
+      if (r.select) {
+        name = el("button", "st-name st-pick", r.label);
+        name.type = "button";
+        name.setAttribute("aria-pressed", String(state.post === r.select));
+        name.onclick = function () { openPost(state.post === r.select ? null : r.select); };
+      } else if (r.href) {
+        name = el("a", "st-name", r.label);
+        name.href = r.href;
+      } else name = el("span", "st-name", r.label);
+      name.title = r.label;
+      add(li, name, el("span", "st-count", fmt.format(r.count)));
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+
+  /* Bar chart with rounded tops; hover, focus and arrow keys read each bar. */
+  function chart(points, opts) {
+    opts = opts || {};
+    var box = el("div", "st-chart");
+    box.tabIndex = 0;
+    box.setAttribute("role", "img");
+    box._redraw = function () { drawChart(box, points, opts); };
+    requestAnimationFrame(box._redraw);
+    return box;
+  }
+  function drawChart(box, points, opts) {
+    box.textContent = "";
+    if (!points.length) return;
+    var w = Math.max(260, box.clientWidth), h = opts.height || 160;
+    var mg = { t: 10, r: 4, b: 24, l: 36 };
+    var iw = w - mg.l - mg.r, ih = h - mg.t - mg.b, n = points.length, last = n - 1;
+    var max = Math.max.apply(null, points.map(function (p) { return p.count; }));
+    var raw = Math.max(1, max) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = Math.max(1, [1, 2, 5, 10].map(function (k) { return k * mag; }).find(function (s) { return s >= raw; }));
+    var top = step * Math.max(1, Math.ceil(max / step));
+    var band = iw / n, bw = Math.min(24, Math.max(2, band - 2));
+    var x = function (i) { return mg.l + band * i + band / 2; };
+    var y = function (v) { return mg.t + ih - (v / top) * ih; };
+    var s = svg("svg", { viewBox: "0 0 " + w + " " + h, width: w, height: h });
+    for (var v = 0; v <= top; v += step) {
+      s.appendChild(svg("line", { class: "st-grid-line", x1: mg.l, x2: w - mg.r, y1: y(v), y2: y(v) }));
+      var tl = svg("text", { class: "st-axis", x: mg.l - 8, y: y(v) + 4, "text-anchor": "end" });
+      tl.textContent = v >= 10000 ? compact.format(v) : fmt.format(v);
+      s.appendChild(tl);
+    }
+    var ticks = Math.min(n, w < 560 ? 3 : 6);
+    for (var k = 0; k < ticks; k++) {
+      var i = ticks === 1 ? 0 : Math.round((k * last) / (ticks - 1));
+      var anchor = ticks === 1 ? "middle" : k === 0 ? "start" : k === ticks - 1 ? "end" : "middle";
+      var xl = svg("text", { class: "st-axis", x: x(i) + (anchor === "start" ? -bw / 2 : anchor === "end" ? bw / 2 : 0), y: h - 6, "text-anchor": anchor });
+      xl.textContent = points[i].label;
+      s.appendChild(xl);
+    }
+    var marks = points.map(function (p, i) {
+      var bh = p.count ? Math.max(2, (p.count / top) * ih) : 0, r = Math.min(4, bw / 2, bh);
+      var x0 = x(i) - bw / 2, y0 = mg.t + ih - bh, base = mg.t + ih;
+      var d = bh ? "M" + x0 + "," + base + "V" + (y0 + r) + "Q" + x0 + "," + y0 + " " + (x0 + r) + "," + y0 + "H" + (x0 + bw - r) + "Q" + (x0 + bw) + "," + y0 + " " + (x0 + bw) + "," + (y0 + r) + "V" + base + "Z" : "";
+      var path = svg("path", { class: "st-col", d: d });
+      s.appendChild(path);
+      return path;
+    });
+    box.appendChild(s);
+
+    var tip = el("div", "st-tip"), tv = el("strong"), td = el("span");
+    tip.hidden = true;
+    add(tip, tv, td);
+    box.appendChild(tip);
+    var cur = null;
+    function at(i) {
+      i = Math.max(0, Math.min(last, i));
+      cur = i;
+      var p = points[i], cx = x(i), cy = y(p.count);
+      marks.forEach(function (mk, j) { mk.classList.toggle("on", j === i); });
+      tv.textContent = plural(p.count, "visitor");
+      td.textContent = p.long;
+      tip.hidden = false;
+      var tw = tip.offsetWidth, left = cx + 12;
+      if (left + tw > w) left = cx - tw - 12;
+      tip.style.left = Math.max(0, left) + "px";
+      tip.style.top = Math.max(0, cy - 52) + "px";
+    }
+    function off() { cur = null; tip.hidden = true; marks.forEach(function (mk) { mk.classList.remove("on"); }); }
+    box.onpointermove = function (e) {
+      var r = s.getBoundingClientRect();
+      at(Math.floor(((((e.clientX - r.left) / r.width) * w) - mg.l) / band));
+    };
+    box.onpointerleave = off;
+    box.onblur = off;
+    box.onkeydown = function (e) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); at((cur == null ? last : cur) + (e.key === "ArrowLeft" ? -1 : 1)); }
+      else if (e.key === "Escape") off();
+    };
+    box.setAttribute("aria-label", (opts.label || "Visitors") + ", " + points[0].long + " to " + points[last].long + ", peak " + fmt.format(max) + ". Use the arrow keys to read each bar.");
+  }
+
+  function dataTable(points, unit) {
+    var det = add(el("details", "st-data"), el("summary", null, "show data"));
+    var t = el("table", "st-table"), tb = el("tbody");
+    add(t, add(el("thead"), add(el("tr"), el("th", null, unit === "hour" ? "hour" : "day"), el("th", "num", "visitors"))), tb);
+    points.slice().reverse().forEach(function (p) { tb.appendChild(add(el("tr"), el("td", null, p.long), el("td", "num", fmt.format(p.count)))); });
+    return add(det, t);
+  }
+
+  function block(title, rows, lim, wide) {
+    return add(el("section", "st-term-block" + (wide ? " wide" : "")), el("h2", null, "## " + title), list(rows, { limit: lim }));
+  }
+
+  /* One post: visitors per day, its share of the range, sources and countries. */
+  function postView(m, path) {
+    var e = m.byPath[path] || { days: {}, count: 0 };
+    var title = (window.STATS_POSTS || {})[path] || path;
+    // Per-path counts are daily, so Today shows the post's last 14 days.
+    var span = m.range === "today" ? m.days.slice(-14) : rangeDays(m.days, m.range);
+    var points = span.map(function (x) { return { label: niceDay(x.day), long: niceDay(x.day, true), count: e.days[x.day] || 0 }; });
+    var inRange = m.range === "today" ? (e.days[m.to] || 0) : e.count;
+    var allTime = 0, first = null;
+    for (var k in e.days) { allTime += e.days[k]; if (e.days[k] && (!first || k < first)) first = k; }
+    var peak = points.reduce(function (a, b) { return b.count > a.count ? b : a; }, points[0] || { count: 0 });
+    var lists = m.postLists(path);
+
+    var wrap = el("section", "st-post");
+    wrap.id = "st-post";
+    var close = el("button", "st-close", "[x] close");
+    close.type = "button";
+    close.onclick = function () { openPost(null); };
+    var head = add(el("div", "st-post-head"), el("span", "st-prompt", "$ goatcounter stats --post=" + path + " --range=" + m.range), close);
+    var a = el("a", null, title);
+    a.href = safePath(path) || "#";
+    var summary = el("pre", "st-term-summary");
+    summary.textContent =
+      pad("visitors", 12) + fmt.format(inRange) + (m.visitors ? "  (" + Math.round((100 * inRange) / m.visitors) + "% of all visitors " + (m.range === "today" ? "today" : "in this range") + ")" : "") + "\n" +
+      pad("all time", 12) + fmt.format(allTime) + (first ? "  (first visit " + niceDay(first, true) + ")" : "") + "\n" +
+      pad("peak", 12) + (peak.count ? fmt.format(peak.count) + " @ " + peak.long : "-");
+    var note = m.range === "today" ? el("p", "st-note", "Per-post counts are daily, so this chart shows the last 14 days.") : null;
+    return add(wrap, head, add(el("h3", "st-post-title"), a), summary,
+      add(el("div", "st-term-chart"), chart(points, { height: 130, label: "Visitors to " + title }), note),
+      add(el("div", "st-term-grid two"), block("sources", lists.sources, 6), block("countries", lists.countries, 6)));
+  }
+
+  /* ── render ──────────────────────────────────────────── */
+  function render() {
+    if (!state.data) return;
+    var m = model();
+    if (state.post && !(m.byPath[state.post] && (window.STATS_POSTS || {})[state.post])) state.post = null;
+    var term = add(el("div", "st-term"),
+      add(el("div", "st-term-bar"), el("span", "st-term-dots"), el("span", null, "~/bzantium.github.io $ goatcounter stats --range=" + m.range)),
+      add(el("div", "st-term-chart"), chart(m.points, { label: m.unit === "hour" ? "Visitors per hour" : "Visitors per day" }), dataTable(m.points, m.unit)),
+      state.post ? postView(m, state.post) : null,
+      state.post ? null : el("p", "st-hint", "# select a post to see its own numbers"),
+      add(el("div", "st-term-grid"),
+        block("posts", m.posts, 10, true), block("sources", m.sources), block("countries", m.countries),
+        block("browsers", m.browsers, 5), block("systems", m.systems, 5), block("pages", m.other, 5)));
+    view.textContent = "";
+    add(view, headline(m), term);
+  }
+
+  function openPost(path) {
+    state.post = path;
+    try { history.replaceState(null, "", location.pathname + location.search + (path ? "#post=" + path : "")); } catch (e) {}
+    render();
+    if (path) {
+      var p = document.getElementById("st-post");
+      if (p) p.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  var buttons = root.querySelectorAll(".st-range button");
+  function mark() { buttons.forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-range") === state.range)); }); }
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.range = b.getAttribute("data-range");
+      try { localStorage.setItem("stats-range", state.range); } catch (e) {}
+      mark();
+      render();
+    });
+  });
+  mark();
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.post) openPost(null); });
+
+  var hashPost = /^#post=(\/.+)$/.exec(location.hash);
+  if (hashPost) {
+    try { state.post = normPath(decodeURIComponent(hashPost[1])); } catch (e) { state.post = null; }
+  }
+
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { view.querySelectorAll(".st-chart").forEach(function (c) { c._redraw(); }); }, 120);
+  });
+
+  var src = params.get("src") || root.getAttribute("data-src");
+  fetch(src + (src.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (data) {
+      state.data = data;
+      var mins = Math.max(0, Math.round((Date.now() - Date.parse(data.generated)) / 60000));
+      document.getElementById("st-updated").textContent = "Updated " + (mins < 1 ? "just now" : mins < 60 ? mins + " min ago" : mins < 2880 ? Math.round(mins / 60) + " h ago" : Math.round(mins / 1440) + " days ago") + " (" + (data.timezone || "UTC") + " time)";
+      document.getElementById("st-status").hidden = true;
+      render();
+    })
+    .catch(function () { document.getElementById("st-status").textContent = "No statistics yet. They appear after the first update."; });
+})();
+</script>
