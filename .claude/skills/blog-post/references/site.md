@@ -12,7 +12,7 @@
 ---
 title: "The Bottleneck Wasn't the Experts"
 subtitle: "Serving Gemma 4 MoE on TPU v6e with vLLM-TorchTPU"
-description: "One sentence with the 2-3 concrete findings, for cards and link previews."
+description: "One sentence with the one or two concrete findings, for cards and link previews."
 date: 2026-11-29 15:00:00 +0900
 image: /img/posts/20261130/cover.png
 image_alt: "What the cover shows"
@@ -23,7 +23,8 @@ tags: [TPU, vLLM, MoE]
 
 - **title:** see `references/structure.md`.
 - **description:** about 160 characters or less, so link previews and search results don't cut
-  it. Lead with the concrete finding.
+  it. Lead with the concrete finding. The two earlier posts run longer (180 and 240 characters);
+  new posts should not copy that.
 - **tags:** reuse existing tags first (`grep -h '^tags' _posts/*.md`), in the same spelling and
   case (TPU, JAX, vLLM, MoE, TorchTPU, Keras ...). Three to five per post. Add a new tag only for a
   topic the post is mainly about.

@@ -23,8 +23,8 @@ Reference files in this skill:
 - `references/style.md`: voice, sentences, punctuation, numbers, tables, figures, what to leave out.
 - `references/site.md`: front matter, tags, cover image, figure and chart markup, photos, preview,
   PR and merge.
-- `references/repo.md`: the companion code repo (results file, figure scripts, README) and how to
-  measure so the numbers hold up.
+- `references/repo.md`: the companion code repo (layout, results file, README, cleanup before
+  going public) and how to measure so the numbers hold up.
 - `references/announce.md`: LinkedIn post template and reply style.
 
 ## Workflow
@@ -51,7 +51,8 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
    final with `<!-- FINAL -->` and list them for the user.
 4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
    Make charts with plotkit (load the `plotkit` skill), in the companion repo's
-   `analysis/plots.py`.
+   `analysis/plots.py`; a post without a companion repo (an event recap) keeps its figure script
+   in the scratchpad.
 5. **Verify.** Run every code block and every command in "Try it yourself" as written (on the real
    hardware for TPU commands, or say in the post what was and wasn't run). Check numbers against
    the results file, and links resolve.
