@@ -22,8 +22,11 @@ Reference files:
 
 ## Start from the template
 
+The template is this skill's `template/` folder (`.claude/skills/research-repo/template` in the
+blog repo; `~/.claude/skills/research-repo` is a symlink to it on the user's machines):
+
 ```bash
-cp -r ~/.claude/skills/research-repo/template ~/project/<slug>
+cp -r <this skill's folder>/template ~/project/<slug>
 cd ~/project/<slug> && git init && sed -i "s/SLUG/<slug>/g" pyproject.toml README.md
 uv sync --group dev && uv run pytest -q          # the CPU pipeline test must pass before real work
 ```

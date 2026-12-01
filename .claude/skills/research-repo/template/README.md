@@ -22,8 +22,9 @@ HARDWARE AND RUNTIME NEEDED.
 
 ```bash
 git clone https://github.com/bzantium/SLUG && cd SLUG
+uv sync                                        # https://docs.astral.sh/uv/ ; workloads may need more (docs/guide.md)
 RUN_TAG=HARDWARE-DATE bash scripts/run_all.sh   # writes results/raw/$RUN_TAG and the tables
-python analysis/plots.py                       # figures in docs/figures/
+uv run python analysis/plots.py                # figures in docs/figures/
 ```
 
 ## Known issues

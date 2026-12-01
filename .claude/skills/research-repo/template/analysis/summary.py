@@ -75,7 +75,9 @@ def write_tsv(name, header, rows):
 
 def md_table(header, rows):
     def cell(v):
-        return f"{v:,}" if isinstance(v, int) else str(v)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return f"{v:,}"  # thousands with commas, ints and floats alike
+        return " ".join(str(v).split()).replace("|", "\\|")  # one line, no stray column breaks
     num = [bool(rows) and all(isinstance(r[i], (int, float)) for r in rows) for i in range(len(header))]
     out = ["| " + " | ".join(header) + " |",
            "|" + "|".join("---:" if n else "---" for n in num) + "|"]  # fmt: skip

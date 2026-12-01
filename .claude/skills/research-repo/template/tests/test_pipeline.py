@@ -33,3 +33,22 @@ def test_pipeline(tmp_path):
     assert "y\n<!-- AUTO:empty -->\n(no rows)\n<!-- /AUTO:empty -->" in text
     assert summary.refresh_docs({"example": (header, rows)}) == ["example"]  # idempotent
     assert doc.read_text() == text
+
+
+def test_env_values_lose_paths(monkeypatch):
+    sys.path.insert(0, str(ROOT / "bench"))
+    import harness
+
+    monkeypatch.setenv("XLA_FLAGS", "--xla_dump_to=/home/someone/dumps --xla_foo=true")
+    monkeypatch.setenv("LIBTPU_INIT_ARGS", "--cache=~/x")
+    env = harness.meta()["env"]
+    assert env["XLA_FLAGS"] == "--xla_dump_to=<path> --xla_foo=true"
+    assert env["LIBTPU_INIT_ARGS"] == "--cache=<path>"
+
+
+def test_table_cells_stay_on_one_row():
+    sys.path.insert(0, str(ROOT / "analysis"))
+    import summary
+
+    out = summary.md_table(["source", "error", "ms"], [["a", "line1\nline2 | x", 1234.5]])
+    assert out.splitlines()[-1] == "| a | line1 line2 \\| x | 1,234.5 |"

@@ -17,6 +17,7 @@ import importlib.metadata
 import json
 import os
 import platform
+import re
 import statistics
 import subprocess
 import time
@@ -27,6 +28,12 @@ ENV_PREFIXES = tuple(p for p in os.environ.get("BENCH_ENV_PREFIXES", "XLA_,LIBTP
 ENV_NAMES = {"RUN_TAG", "MODE", "SEED", *filter(None, os.environ.get("BENCH_ENV", "").split(","))}
 # Never recorded: values that are local paths or could hold credentials. The results go public.
 SKIP = ("_HOME", "_DIR", "_PATH", "CACHE", "TOKEN", "SECRET", "KEY", "PASSWORD", "CREDENTIAL")
+_PATH = re.compile(r"(?<![\w.])(?:~|/)[^\s,;:=\"']+")  # absolute or home paths inside a value
+
+
+def _redact(value: str) -> str:
+    """Replace paths inside an env value (XLA_FLAGS=--xla_dump_to=/home/...) with <path>."""
+    return _PATH.sub("<path>", value)
 PACKAGES = [p for p in os.environ.get("BENCH_PACKAGES", "jax,jaxlib,libtpu,torch,numpy").split(",") if p]
 
 
@@ -99,7 +106,7 @@ def meta(extra: dict | None = None) -> dict:
             versions[p] = importlib.metadata.version(p)
         except importlib.metadata.PackageNotFoundError:
             pass
-    env = {k: v for k, v in sorted(os.environ.items())
+    env = {k: _redact(v) for k, v in sorted(os.environ.items())
            if (k.startswith(ENV_PREFIXES) or k in ENV_NAMES) and not any(s in k for s in SKIP)}
     # The platform, not the host name: host names and paths are private and the results go public.
     m = {"git_sha": _git_sha(), "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
