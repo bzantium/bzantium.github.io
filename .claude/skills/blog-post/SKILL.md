@@ -13,7 +13,7 @@ Two posts are the reference. Read the one closest to the new post before draftin
 | Post | Type | File |
 |---|---|---|
 | The Bottleneck Wasn't the Experts | Technical deep-dive from experiments | `_posts/2026-11-30-gemma4-moe-tpu.md` |
-| The Research Stack Is Becoming Everyone's Stack | Event recap with code | `_posts/2025-08-20-google-io-connect-china-2025.md` |
+| The Research Stack Is Becoming Everyone's Stack: Notes from Google I/O Connect China 2025 | Event recap with code | `_posts/2025-08-20-google-io-connect-china-2025.md` |
 
 Reference files in this skill:
 

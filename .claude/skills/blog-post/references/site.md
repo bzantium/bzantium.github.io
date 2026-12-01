@@ -21,6 +21,10 @@ tags: [TPU, vLLM, MoE]
 ---
 ```
 
+The `date` must not be later than the time the post is built. GitHub Pages skips future-dated
+posts (`future: false`), so the URL returns 404 with no error, and local `jekyll serve` hides it
+too unless you pass `--future`.
+
 Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: true`, `noindex`,
 `redirect_from`.
 
@@ -31,19 +35,26 @@ Copy originals out of Downloads into their own folder first. Fix rotation, shrin
 
 ```python
 from PIL import Image, ImageOps
-im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+src_im = Image.open(src)
+icc = src_im.info.get("icc_profile")          # keep the color profile (iPhone photos are Display P3)
+im = ImageOps.exif_transpose(src_im).convert("RGB")
 im.thumbnail((1600, 1600))
-im.save(dst, "JPEG", quality=82, optimize=True, progressive=True)  # no exif= drops EXIF
+im.save(dst, "JPEG", quality=82, optimize=True, progressive=True, icc_profile=icc)  # no exif= drops EXIF
+print(im.size)                                 # use these as width and height in the markup
 ```
+
+HEIC files need `pillow-heif` (`from pillow_heif import register_heif_opener; register_heif_opener()`).
 
 ```html
 <figure class="photo">
-  <img src="/img/posts/YYYYMMDD/name.jpg" alt="..." width="1600" height="1200" loading="lazy">
+  <img src="/img/posts/YYYYMMDD/name.jpg" alt="..." width="<w>" height="<h>" loading="lazy">
   <figcaption>...</figcaption>
 </figure>
 ```
 
-- Portrait: `class="photo portrait"` and `width="1200" height="1600"`.
+- `width` and `height` are the real size after resizing (4:3 is 1600x1200, 16:9 is 1600x900), so
+  the page doesn't shift as the photo loads.
+- Portrait: `class="photo portrait"` (e.g. `width="1200" height="1600"`).
 - Two side by side: wrap the two `img` in `<div class="pair">` (stacks on phones).
 - Photos inside `figure.photo` zoom on click.
 
@@ -75,6 +86,7 @@ end
 ```bash
 export PATH=/opt/homebrew/opt/ruby/bin:$PATH BUNDLE_GEMFILE=<scratch>/gem/Gemfile BUNDLE_PATH=<scratch>/bundle
 bundle install
+cd <repo>   # the blog checkout; -s . must be the repo root, not the scratchpad
 bundle exec jekyll serve -s . -d <scratch>/site --port 4000 --livereload
 ```
 
