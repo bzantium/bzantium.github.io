@@ -1,0 +1,53 @@
+name: Stats
+
+# Fetch GoatCounter statistics every six hours and publish them as stats.json on the
+# `stats-data` branch, which /stats/ reads. Keeping the data off `main` avoids a
+# daily commit and site rebuild.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - scripts/goatcounter_stats.py
+      - .github/workflows/stats.yml
+  # On pull requests, only check that fetching works; nothing is published.
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: write
+
+# Publishing runs queue behind each other; pull request checks get their own
+# group so they never cancel a waiting publish run.
+concurrency:
+  group: stats-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch statistics
+        id: fetch
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          python3 scripts/goatcounter_stats.py "$RUNNER_TEMP/stats.json"
+          if [ -f "$RUNNER_TEMP/stats.json" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Summarize
+        if: steps.fetch.outputs.ok == 'true'
+        run: python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['daily']), 'days,', len(d['pages']), 'paths,', sum(x['count'] for x in d['daily']), 'visitors')" "$RUNNER_TEMP/stats.json"
+      - name: Publish to the stats-data branch
+        if: steps.fetch.outputs.ok == 'true' && github.event_name != 'pull_request'
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf out && mkdir out && cd out
+          git init -q -b stats-data
+          cp ../stats.json .
+          git add stats.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Update stats"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stats-data
