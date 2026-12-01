@@ -744,11 +744,10 @@ a.st-name:hover { color: var(--accent-text); }
 .st-open { display: inline-flex; vertical-align: -0.15em; color: var(--accent-text); text-decoration: none; }
 .st-open svg { width: 1.1em; height: 1.1em; }
 .st-open:hover { color: var(--accent); }
-.st-post-title a:hover { color: var(--accent-text); }
 
 @media (max-width: 860px) {
   .st-inline { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
-  .st-inline-item:nth-child(3) { padding-left: 0; border-left: 0; }
+  .st-inline-item:nth-child(3), .st-inline.small .st-inline-item:nth-child(3) { padding-left: 0; border-left: 0; }
   .st-term-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
