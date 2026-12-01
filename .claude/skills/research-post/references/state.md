@@ -40,13 +40,17 @@ and for the reviewers, not for readers.
 ```markdown
 # Experiment plan
 
-| id | question (hypothesis) | setup | metric | repeats | est. h | status |
-|---|---|---|---|---:|---:|---|
-| E1 | H1: <...> | <workload, sizes, flags> | <what is measured> | 3 | 0.5 | open |
+| id | question (hypothesis) | serves | thread | setup | metric | repeats | est. h | status |
+|---|---|---|---|---|---|---:|---:|---|
+| E1 | H1: <...> | <post section or sentence> | T1 | <workload, sizes, flags> | <what is measured> | 3 | 0.5 | open |
 ```
 
+`serves` names where the result lands in the post; an experiment without one isn't run. `thread`
+groups an experiment with its follow-ups (a follow-up keeps its parent's thread), so depth and
+compute per thread can be counted.
+
 Status: `open`, `running`, `done` (with the results.md section), `dropped` (with a reason),
-`needs approval` (outside the cap).
+`parked` (moved to Parked threads), `needs approval` (outside the cap).
 
 ## docs/ledger.md
 
@@ -70,8 +74,22 @@ it), `needs approval` (an experiment outside the cap, for Gate B), `dropped` (wi
 ## Round <n>: <phase>, <date>
 
 - **Ran:** <experiment ids>
-- **Compute:** <hours this round> (total <h> of <cap> h)
+- **Compute:** <hours this round> (total <h> of <cap> h; by thread: T1 <h>, T2 <h>)
 - **Review:** <n> gaps confirmed (<high>/<medium>/<low>), <n> dropped by skeptics
-- **Decisions:** <each judgment call, one line with the reason>
+- **Decisions:** <each judgment call, one line with the reason; threads closed or parked>
 - **Next:** <the first thing the next round does>
 ```
+
+## docs/notes.md: Parked threads
+
+```markdown
+## Parked threads
+
+### <question>
+
+- **Seen so far:** <what the runs showed, with result ids>
+- **Next experiment:** <what would answer it>
+- **Why parked:** <how it falls outside this post's promise>
+- **Own post?** <could it carry a post of its own, and for which reader>
+```
+
