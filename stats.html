@@ -332,15 +332,20 @@ other data (for local previews).
     close.type = "button";
     close.onclick = function () { openPost(null); };
     var head = add(el("div", "st-post-head"), el("span", "st-prompt", "$ goatcounter stats --post=" + path + " --range=" + m.range), close);
-    var a = el("a", null, title);
-    a.href = safePath(path) || "#";
+    var titleRow = add(el("h3", "st-post-title"), el("span", null, title));
+    if (safePath(path)) {
+      var open = el("a", "st-open", "open ↗");
+      open.href = path;
+      open.setAttribute("aria-label", "Open the post: " + title);
+      titleRow.appendChild(open);
+    }
     var summary = headline([
       ["Visitors", fmt.format(inRange), m.range === "today" ? "Today" : "In this range"],
       ["Share", (m.visitors ? Math.round((100 * inRange) / m.visitors) : 0) + "%", "Of all visitors"],
       ["All time", fmt.format(allTime), first ? "Since " + niceDay(first, true) : null],
       ["Peak", peak.count ? fmt.format(peak.count) : "–", peak.count ? "On " + peak.long : null]], "small");
     var note = m.range === "today" ? el("p", "st-note", "Per-post counts are daily, so this chart shows the last 14 days.") : null;
-    return add(wrap, head, add(el("h3", "st-post-title"), a), summary,
+    return add(wrap, head, titleRow, summary,
       add(el("div", "st-term-chart"), chart(points, { height: 130, label: "Visitors to " + title }), note),
       add(el("div", "st-term-grid two"), block("sources", lists.sources, 6), block("countries", lists.countries, 6)));
   }
