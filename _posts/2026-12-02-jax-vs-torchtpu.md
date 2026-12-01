@@ -33,7 +33,8 @@ the result when you compare the two frameworks.
 >   attention written out).
 > - **TorchTPU's default (strict eager) runs every operator as its own program:** 438 per step here.
 > - **DeferAndFuse** (`TORCH_TPU_DEFER_AND_FUSE=1`) fuses a forward pass into one program, but cuts a
->   training step apart, by all appearances at every deferred tensor that several results share: 154 programs per step.
+>   training step apart, by all appearances at every deferred tensor that several results share:
+>   154 programs per step.
 > - **`torch.compile(backend="tpu")`** captures a training step as several graphs (5 programs per
 >   GPT step: Dynamo breaks the graph at `optimizer.zero_grad()`, inside the optimizer step and at
 >   `loss.backward()`), and spent most of its GPT step copying tensors around
@@ -108,14 +109,50 @@ how a training loop runs; "per call" means a synchronize after every call. Progr
 from profiles (`jax.profiler` and `torch.profiler`) of a few steps with a synchronize after each,
 counting the XLA modules on the TPU's timeline.
 
+The MLP block is written the way each framework is usually written. In JAX, a function of its
+parameters, with the weights stored (in, out):
+
+```python
+def rms(x, g):
+    xf = x.astype(jnp.float32)
+    return (xf * jax.lax.rsqrt(jnp.mean(xf * xf, -1, keepdims=True) + 1e-6)).astype(x.dtype) * g
+
+def mlp_block(params, x):            # x: (tokens, 1024), bf16
+    w1, b1, w2, b2, g = params       # w1: (1024, 4096), w2: (4096, 1024)
+    h = jax.nn.gelu(rms(x, g) @ w1 + b1, approximate=True)
+    return x + h @ w2 + b2
+```
+
+In PyTorch, a module with `nn.Linear` layers, which store their weights (out, in):
+
+```python
+def rms(x, g):
+    xf = x.float()
+    return (xf * torch.rsqrt(xf.pow(2).mean(-1, keepdim=True) + 1e-6)).to(x.dtype) * g
+
+class MLP(torch.nn.Module):
+    def __init__(self, d=1024, f=4096):
+        super().__init__()
+        self.g = torch.nn.Parameter(torch.ones(d))
+        self.fc1 = torch.nn.Linear(d, f)
+        self.fc2 = torch.nn.Linear(f, d)
+
+    def forward(self, x):            # x: (tokens, 1024), bf16
+        return x + self.fc2(F.gelu(self.fc1(rms(x, self.g)), approximate="tanh"))
+```
+
+The GPT uses the same pieces in each layer, with (in, out) weights on both sides; its full code
+is in [`bench/train_jax.py`](https://github.com/bzantium/jax-vs-torchtpu/blob/main/bench/train_jax.py)
+and [`bench/train_torch.py`](https://github.com/bzantium/jax-vs-torchtpu/blob/main/bench/train_torch.py).
+
 Before comparing speed, I checked that both sides compute the same thing. In fp32 with matmul
 precision "highest", the first-step loss of strict eager, torch.compile and SingleTraceTrainer was
-identical to JAX's (4.905652), the worst gradient differed by 7.7e-6 relative to its scale, and `optax.adamw`,
-`torch.optim.AdamW` and `torch.tpu.optimizers.AdamW` produced the same parameters to within 6e-7
-after three steps on the same gradients. At that precision the two frameworks do the same
-arithmetic, so the speed differences below come from how the work is split and compiled. The bf16
-defaults do differ, in attention and in how much precision fusions keep; both have their own part
-near the end.
+identical to JAX's (4.905652), the worst gradient differed by 7.7e-6 relative to its scale, and
+`optax.adamw`, `torch.optim.AdamW` and `torch.tpu.optimizers.AdamW` produced the same parameters to
+within 6e-7 after three steps on the same gradients. At that precision the two frameworks do the
+same arithmetic, so the speed differences below come from how the work is split and compiled. The
+bf16 defaults do differ, in attention and in how much precision fusions keep; both have their own
+part near the end.
 
 ## One program per operator: the eager modes
 
