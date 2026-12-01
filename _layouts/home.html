@@ -11,43 +11,17 @@ layout: default
   </div>
 </section>
 
-{%- comment -%} Featured: posts with `featured: true` in front matter, newest first, up to 5.
-     With none flagged, the 5 newest. The layout follows the count, so no cell is left empty:
-     1 = one wide card; 2 = two equal cards; 3 = a large card and two stacked beside it;
-     4 = a large card, two small and one wide beside it; 5 = a large card and a 2x2 block. {%- endcomment -%}
-{%- assign featured = site.posts | where: "featured", true -%}
-{%- if featured.size == 0 -%}{%- assign featured = site.posts -%}{%- endif -%}
-{%- assign featured_urls = "" -%}
-{%- assign n_featured = featured.size -%}{%- if n_featured > 5 -%}{%- assign n_featured = 5 -%}{%- endif -%}
-{%- if featured.size > 0 -%}
+{%- comment -%} Recent Posts: the newest posts, up to 3, one per row as full-width cards (cover
+     beside the text; stacked on phones); View all lists the rest. {%- endcomment -%}
+{%- if site.posts.size > 0 -%}
 <section class="container section">
   <div class="section-head">
-    <h2 class="section-title">Featured</h2>
+    <h2 class="section-title">Recent Posts</h2>
+    <a class="more" href="{{ '/posts/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
   </div>
-  <div class="bento n-{{ n_featured }}{% if n_featured == 1 %} is-single{% endif %}">
-    {%- for post in featured limit: 5 -%}
-      {%- assign featured_urls = featured_urls | append: post.url | append: "|" -%}
-      {%- if n_featured == 2 %}
+  <div class="bento">
+    {%- for post in site.posts limit: 3 %}
     {% include post-card.html post=post featured=true %}
-      {%- elsif forloop.first -%}
-    {% include post-card.html post=post featured=true %}
-        {%- if forloop.length > 1 %}
-    <div class="bento-side side-{{ forloop.length | minus: 1 }}">
-        {%- endif -%}
-      {%- else %}
-      <article class="mini-card">
-        {%- if post.image %}
-        <img src="{{ post.image | relative_url }}" alt="" loading="lazy" decoding="async">
-        {%- endif %}
-        <div class="mini-card-body">
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-          <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-        </div>
-      </article>
-      {%- endif -%}
-      {%- if forloop.last and forloop.length > 2 %}
-    </div>
-      {%- endif -%}
     {%- endfor %}
   </div>
 </section>
@@ -70,28 +44,6 @@ layout: default
     <a class="more" href="{{ '/projects/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
   </div>
   {% include project-grid.html limit=3 compact=true %}
-</section>
-{%- endif -%}
-
-{%- capture recent -%}
-  {%- assign shown = 0 -%}
-  {%- for post in site.posts -%}
-    {%- assign key = post.url | append: "|" -%}
-    {%- unless featured_urls contains key or shown >= 6 -%}
-      {% include post-card.html post=post %}
-      {%- assign shown = shown | plus: 1 -%}
-    {%- endunless -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- if recent != "" -%}
-<section class="container section">
-  <div class="section-head">
-    <h2 class="section-title">Recent Posts</h2>
-    <a class="more" href="{{ '/posts/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
-  </div>
-  <div class="post-list">
-    {{ recent }}
-  </div>
 </section>
 {%- endif -%}
 
