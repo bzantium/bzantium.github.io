@@ -63,6 +63,34 @@ Ending (in "Where it ended up"):
   saying what that run produced and how it differs from the post's numbers.
 - "Further reading": 3-6 official links.
 
+## Skeleton C: comparison or explainer (how X and Y work on Z)
+
+For posts that explain a system and compare two ways of using it, e.g. "How differently do JAX and
+TorchTPU work on TPU?". The question is "how does it work and why does it matter", not "what did I
+find", so the surprise is smaller and the mental model carries the post.
+
+| Part | Section | Job | Length |
+|---|---|---|---|
+| 기 | Hook, the question, TL;DR | Why the difference matters to a practitioner; the answer in 3-5 bullets | ~400 words |
+| 기 | The hardware (or system) in one picture | The parts the reader needs and nothing more, as one diagram they keep | ~600 |
+| 승 | One section per part or mechanism | Principle → how X handles it → how Y handles it → the experiment that shows it | ~600 each |
+| 전 | Where they really differ | The one or two differences that change what you write or how fast it runs, with the decisive measurement | ~700 |
+| 결 | When to use which; Try it yourself | A short decision guide, caveats, the benchmark repo and commands, further reading | ~500 |
+
+Rules for this type:
+
+- **Build the mental model first, then spend it.** Introduce each hardware part once (e.g. MXU,
+  VPU, HBM, host link) with the number the reader needs (size, bandwidth), then refer back to it.
+  Each later section names which part it is about.
+- **Same experiment, both sides, same machine.** Every comparison runs the same workload on both
+  frameworks in one environment and one table or figure. Explain any setting that differs.
+- **Fair to both.** Use each framework the way its docs recommend; say when a mode is the
+  default and when it is opt-in. If one side loses because of a missing feature or a bug, say
+  that, and link the issue. No winner in the title unless the data is one-sided.
+- **Show the mechanism, not only the timing.** A trace, a count of compiled programs, an op list,
+  a dumped graph. Timings answer "how much"; the mechanism answers "why", which is the point here.
+- **End with guidance**, not a score: "If your code does X, expect Y; do Z."
+
 ## Skeleton B: event recap or experience post
 
 Reference: `_posts/2025-08-20-google-io-connect-china-2025.md`.
@@ -85,6 +113,19 @@ Reference: `_posts/2025-08-20-google-io-connect-china-2025.md`.
 
 Recap don'ts: session-by-session lists, schedules and venue logistics, promotional adjectives
 without evidence.
+
+## One post or a series
+
+Split when the material holds two stories that each have their own question and their own
+reader, or when one part is still in progress. For the Gemma work, serving results became one post
+and kernel optimization was left for a second one. Signs that a split is due:
+
+- The guideline needs two "promise" sentences.
+- The draft passes about 5,000 prose words, or a section needs its own setup to make sense.
+- One part's numbers are final and the other's are not.
+
+When you split, each post stands alone: its own TL;DR and setup, a one-line link to the other
+part, and no "stay tuned" promises without a plan.
 
 ## Titles, subtitles, descriptions
 
