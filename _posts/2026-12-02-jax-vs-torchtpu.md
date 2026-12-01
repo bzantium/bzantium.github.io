@@ -338,7 +338,7 @@ lower in both frameworks. The excess-precision rows are one batch order each; th
 or three, which varied by 0.02 ms or less.) Which framework is faster depends on what you match:
 with every default left alone the trainer was 12% faster, and with fp32 scores JAX was 17%
 faster. With the same attention code on both sides JAX took 15% less time; with its own SDPA
-lowering it stayed within 10% of JAX in either direction. The gap with identical code is not a
+lowering the trainer stayed within 10% of JAX in either direction. The gap with identical code is not a
 default, and I didn't find its cause. The two default
 configurations compute different things, and a benchmark of defaults measures that choice.
 
