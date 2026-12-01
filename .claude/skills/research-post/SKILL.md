@@ -56,7 +56,7 @@ name changes, rename the folder and update the paths in the state files before a
    it has everything that guideline has. List the hypotheses the experiments
    test; each must be able to come out false.
 3. **Design the experiments** in `docs/plan.md`: for each hypothesis, the measurement that decides
-   it, the baseline, the controls, the repeats (measurement rules in `research-repo`'s
+   it, which sentence or section of the post it feeds (the `serves` column), the baseline, the controls, the repeats (measurement rules in `research-repo`'s
    `references/measure.md`). Add
    what a skeptical expert would ask for first (the obvious baseline, the other framework's
    recommended mode, a second size or load).
@@ -84,16 +84,44 @@ Repeat until the exit condition:
    writes `results/raw/<tag>/`, the TSVs, `results/env.tsv` and the AUTO tables in
    `docs/results.md`. Add the compute used to the journal.
 2. **Look at the results yourself first.** Did each hypothesis hold? Anything strange (a number
-   too good, a curve with a kink) is a gap: investigate it now, before review.
+   too good, a curve with a kink) is a gap: investigate it now, before review, within the depth
+   limit in "Staying on the promise".
 3. **Review**: run the review workflow at stage `experiments`. Add the confirmed gaps to the ledger.
-4. **Act on the gaps.** `experiment` gaps go into the plan if they fit the cap; ones that don't are
-   marked "needs approval" and wait for Gate B. `text` and `figure` gaps wait for the draft.
+4. **Act on the gaps.** `experiment` gaps go into the plan only if they pass the tests in "Staying
+   on the promise" and fit the cap; ones outside the cap are marked "needs approval" and wait for
+   Gate B. `scope` gaps close or park what they name. `text` and `figure` gaps wait for the draft.
    `code` gaps are fixed now.
 5. **Journal** the round and commit.
 
 Exit when a review round finds no high or medium `experiment` gap, or after 4 experiment rounds
-in the whole run (a return from Phase 3 counts against the same 4), or when the cap is reached. If the results contradict the promise (the main claim turns out false), that is
-a new story, not a gap: stop and ask, with what was found and a proposed new promise.
+in the whole run (a return from Phase 3 counts against the same 4), or when the cap is reached.
+If the results contradict the promise (the main claim turns out false), that is a new story, not
+a gap: stop and ask, with what was found and a proposed new promise.
+
+## Staying on the promise
+
+Experiments narrow. A surprising number invites a follow-up, the follow-up invites another, and a
+reviewer can always name one more case. Each step looks reasonable; together they turn a post
+about the main question into a study of one corner of it. These rules keep the loop on the
+promise in `docs/brief.md`:
+
+- **Every experiment serves something.** Its `serves` entry in `docs/plan.md` names a hypothesis
+  and the sentence or section of the post it feeds. No entry, no run.
+- **Would the post change?** Before adding an experiment, write down what the post would say if
+  it came out each way. If both outcomes leave the post the same, don't run it.
+- **Two levels of "why".** Following a surprise, run at most two levels of follow-up experiments
+  on the same question (the surprise, then its cause). Going deeper is allowed only if the answer
+  would change the promise, and that stops the run to ask (Phase 2's exit rule).
+- **Stop at diminishing returns.** When two experiments in a row on the same thread change no
+  sentence in the brief's structure, close the thread.
+- **Watch the spend per thread.** Track compute per thread in the journal. When one thread passes
+  30% of the cap, write down why it is still worth it, or close it.
+- **Park, don't chase.** An interesting thread that doesn't serve this post goes to
+  `docs/notes.md` under "Parked threads": the question, what was seen, the next experiment, and
+  why it might be its own post. Gate B lists them.
+- **The scope reviewer pulls the other way.** The review workflow's `scope` lens looks for work
+  that has drifted from the promise; its gaps close or park that work, and they count like any
+  other gap.
 
 ## Phase 3: write, review, rewrite
 
@@ -122,7 +150,8 @@ listed for Gate B, not fixed by force.
 
 One Korean report: the PR links, the preview (or how to open it), the cover candidates, a short
 history of the rounds (what the reviews caught and what changed), compute used against the cap,
-open items ("needs approval" experiments, low gaps left), and the LinkedIn draft. Making the repo
+open items ("needs approval" experiments, low gaps left), parked threads (possible next posts),
+and the LinkedIn draft. Making the repo
 public, merging and posting all wait for the user.
 
 ## The review workflow
@@ -138,8 +167,9 @@ Workflow({ scriptPath: "<this skill's folder>/workflows/review.js",
                    known: [<one line per gap already in the ledger, any status>] } })
 ```
 
-It returns `{ gaps: [...], dropped: <n>, unverified: <n> }`. A gap whose verifier failed is kept
-with `verified: false`; check it yourself before acting on it. Each gap has `kind` (experiment, text, figure, code),
+It returns `{ gaps: [...], dropped: <n>, unverified: <n> }`. Every stage includes a `scope` lens
+that argues for less work, against the others that argue for more. A gap whose verifier failed is kept
+with `verified: false`; check it yourself before acting on it. Each gap has `kind` (experiment, text, figure, code, scope),
 `severity` (high, medium, low), `claim` (what is wrong or missing), `evidence` (file and line, or
 the number), `action` (what to do) and `cost` (compute, for experiments). Give each a ledger id
 (`<P|E|D><round>-<n>`; rounds are numbered across the whole run, see `references/state.md`).
@@ -161,6 +191,7 @@ Record each in the journal with one line of reasoning:
 - Which of two reasonable experiment designs to run (pick the one closer to how practitioners use
   the tool).
 - Dropping a gap as out of scope for the promise.
+- Closing or parking a thread under "Staying on the promise".
 - Cutting a section that the data no longer supports.
 - Re-running a noisy measurement with more repeats.
 
