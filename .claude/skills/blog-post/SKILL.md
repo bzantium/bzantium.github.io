@@ -53,7 +53,8 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
    final with `<!-- FINAL -->` and list them for the user.
 4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
    Make charts with plotkit (load the `plotkit` skill), in the companion repo's
-   `analysis/plots.py`. The cover uses plotkit's cover layouts and surfaces (`references/site.md`).
+   `analysis/plots.py`. The cover is one PNG with no dark pair, drawn with plotkit's cover layouts
+   and surfaces (`references/site.md`).
    For anything plotkit doesn't cover (a mechanism diagram, a schematic), also load the `dataviz`
    skill and use plotkit's colors and fonts.
    A post without a companion repo keeps its figure scripts in the blog repo under
