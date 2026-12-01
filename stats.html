@@ -332,12 +332,13 @@ other data (for local previews).
     close.type = "button";
     close.onclick = function () { openPost(null); };
     var head = add(el("div", "st-post-head"), el("span", "st-prompt", "$ goatcounter stats --post=" + path + " --range=" + m.range), close);
-    var titleRow = add(el("h3", "st-post-title"), el("span", null, title));
+    var titleRow = el("h3", "st-post-title", title);
     if (safePath(path)) {
-      var open = el("a", "st-open", "open ↗");
+      var open = el("a", "st-open", "↗");
       open.href = path;
+      open.title = "Open the post";
       open.setAttribute("aria-label", "Open the post: " + title);
-      titleRow.appendChild(open);
+      add(titleRow, document.createTextNode(" "), open);
     }
     var summary = headline([
       ["Visitors", fmt.format(inRange), m.range === "today" ? "Today" : "In this range"],
