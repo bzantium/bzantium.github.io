@@ -42,18 +42,22 @@ To resume: read the five files, find the last journal entry, continue from its "
 From the user's message, collect: the topic, the environment (hardware, accounts, MCP tools such
 as Colab, any repo or code to start from), and constraints they stated. Check the environment
 works (a trivial run on the hardware) before planning around it. Create the companion repo
-locally (`~/project/<slug>`) with the layout in `blog-post`'s `references/repo.md`, and the state
-files. It goes to GitHub, as a private repo, only after Gate A approves its name.
+locally (`~/project/<working-slug>`) with the layout in `blog-post`'s `references/repo.md`, and
+the state files. It goes to GitHub, as a private repo, only after Gate A approves its name; if the
+name changes, rename the folder and update the paths in the state files before anything else.
 
 ## Phase 1: refine the topic and design the experiments
 
 1. **Read around the topic**: official docs, the source code involved, prior posts and papers.
    The point is to know what is already known, so the post adds something.
-2. **Write the brief.** Reader, promise, main question, and the narrative style from `blog-post`'s
-   `references/structure.md` (with why the material fits it). List the hypotheses the experiments
+2. **Write the brief.** Reader, promise, main question, the narrative style from `blog-post`'s
+   `references/structure.md` (with why the material fits it), the structure table that follows
+   the style's arc, and one post or a series. The brief replaces blog-post's step 2 guideline, so
+   it has everything that guideline has. List the hypotheses the experiments
    test; each must be able to come out false.
 3. **Design the experiments** in `docs/plan.md`: for each hypothesis, the measurement that decides
-   it, the baseline, the controls, the repeats (measurement rules in `references/repo.md`). Add
+   it, the baseline, the controls, the repeats (measurement rules in `blog-post`'s
+   `references/repo.md`). Add
    what a skeptical expert would ask for first (the obvious baseline, the other framework's
    recommended mode, a second size or load).
 4. **Estimate compute**: hardware, hours per experiment, total, with a margin for the follow-up
@@ -64,7 +68,7 @@ files. It goes to GitHub, as a private repo, only after Gate A approves its name
 ### Gate A
 
 Send one Korean summary and wait: the refined topic and promise, the reader, the narrative style,
-title candidates, the experiment list (one line each), the compute cap you propose (hardware and
+the structure table, title candidates, the experiment list (one line each), the compute cap you propose (hardware and
 hours), the companion repo's name, and what is out of scope. If the session has PushNotification, notify the user.
 
 Record the answer in `docs/brief.md`: what was approved, the cap, any changes. From here on, every
@@ -86,8 +90,8 @@ Repeat until the exit condition:
    `code` gaps are fixed now.
 5. **Journal** the round and commit.
 
-Exit when a review round finds no high or medium `experiment` gap, or after 4 rounds, or when the
-cap is reached. If the results contradict the promise (the main claim turns out false), that is
+Exit when a review round finds no high or medium `experiment` gap, or after 4 experiment rounds
+in the whole run (a return from Phase 3 counts against the same 4), or when the cap is reached. If the results contradict the promise (the main claim turns out false), that is
 a new story, not a gap: stop and ask, with what was found and a proposed new promise.
 
 ## Phase 3: write, review, rewrite
@@ -106,10 +110,12 @@ listed for Gate B, not fixed by force.
 
 ## Phase 4: finish
 
-1. Companion repo: README per `references/repo.md`, cleanup before going public, figures and
+1. Companion repo: README per `blog-post`'s `references/repo.md`, cleanup before going public, figures and
    cover regenerated from scripts, "Try it yourself" commands run as written.
-2. Blog: branch, PR, `/code-review`, fix every finding (blog-post step 8, without merging).
-3. Draft the LinkedIn post (blog-post step 9).
+2. Preview (blog-post step 7): both themes and phone width. If this machine can't run Jekyll,
+   say so at Gate B and give the command to run it where it can.
+3. Blog: branch, PR, `/code-review`, fix every finding (blog-post step 8, without merging).
+4. Draft the LinkedIn post (blog-post step 9).
 
 ### Gate B
 
@@ -127,13 +133,16 @@ the session that did the work and each finding is checked by a skeptic before it
 Workflow({ scriptPath: "<this skill's folder>/workflows/review.js",
            args: { stage: "plan" | "experiments" | "draft", round: <n>,
                    repo: "<abs path of companion repo>", post: "<abs path of draft or null>",
+                   skill: "<abs path of the blog-post skill folder>",
                    known: [<one line per gap already in the ledger, any status>] } })
 ```
 
-It returns `{ gaps: [...], dropped: <n> }`. Each gap has `kind` (experiment, text, figure, code),
+It returns `{ gaps: [...], dropped: <n>, unverified: <n> }`. A gap whose verifier failed is kept
+with `verified: false`; check it yourself before acting on it. Each gap has `kind` (experiment, text, figure, code),
 `severity` (high, medium, low), `claim` (what is wrong or missing), `evidence` (file and line, or
 the number), `action` (what to do) and `cost` (compute, for experiments). Give each a ledger id
-(`R<round>-<n>`). Passing `known` keeps old gaps from coming back as new ones.
+(`<P|E|D><round>-<n>`; rounds are numbered across the whole run, see `references/state.md`).
+Passing `known` keeps old gaps from coming back as new ones.
 
 What counts as a gap, by severity (the reviewers get the same scale):
 

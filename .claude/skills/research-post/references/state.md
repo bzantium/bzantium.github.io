@@ -17,10 +17,17 @@ and for the reviewers, not for readers.
 - **Hypotheses:**
   - H1: <a claim that the experiments can show false>
   - H2: ...
+- **Structure:**
+
+  | part | section | job | words |
+  |---|---|---|---:|
+  | <from the style's arc> | <...> | <...> | <...> |
+
+- **One post or a series:** <one post, or how it splits>
 - **Title candidates:** <3-4, recommended first>
 - **Cover idea:** <the one idea the cover draws; two layout + surface pairs>
 - **Out of scope:** <what the post won't cover>
-- **Companion repo:** <name>
+- **Companion repo:** <working name until Gate A, then the approved name>
 
 ## Gate A
 
@@ -48,10 +55,12 @@ Status: `open`, `running`, `done` (with the results.md section), `dropped` (with
 
 | id | stage | kind | sev | claim | action | status |
 |---|---|---|---|---|---|---|
-| R1-1 | experiments | experiment | high | <what is wrong or missing> | <what to do> | open |
+| E2-1 | experiments | experiment | high | <what is wrong or missing> | <what to do> | open |
 ```
 
-Status: `open`, `done` (with the commit or the plan id that closed it), `dropped` (with a reason).
+Ids are `<P|E|D><round>-<n>` (plan, experiments, draft review); rounds are numbered across the
+whole run, so ids never repeat. Status: `open`, `done` (with the commit or the plan id that closed
+it), `needs approval` (an experiment outside the cap, for Gate B), `dropped` (with a reason).
 
 ## docs/journal.md
 

@@ -9,16 +9,19 @@ export const meta = {
   ],
 }
 
-// args: { stage: 'plan'|'experiments'|'draft', round: number, repo: string, post: string|null, known: string[] }
+// args: { stage: 'plan'|'experiments'|'draft', round: number, repo: string, post: string|null,
+//         skill: string (absolute path of the blog-post skill folder), known: string[] }
 const A = args || {}
 const STAGE = A.stage
 const REPO = A.repo
 const POST = A.post
 const KNOWN = Array.isArray(A.known) ? A.known : []
+const SKILL = A.skill
 if (!['plan', 'experiments', 'draft'].includes(STAGE) || !REPO) {
   throw new Error('args needs stage (plan|experiments|draft) and repo (absolute path)')
 }
 if (STAGE === 'draft' && !POST) throw new Error('stage draft needs post (absolute path of the draft)')
+if (STAGE === 'draft' && !SKILL) throw new Error('stage draft needs skill (absolute path of the blog-post skill folder)')
 
 const SEVERITY = `Severity scale:
 - high: the promise or a headline claim isn't supported, a comparison is unfair or confounded, a number is wrong, a command doesn't run.
@@ -48,9 +51,9 @@ const LENSES = {
   ],
   draft: [
     { key: 'facts', ask: 'You fact-check. For every claim in the post, captions and alt text included (numbers, causes, comparisons, conditions, the order things were tried), find its support in docs/results.md, results/, or the notes. The brief is the plan, not evidence. Report claims with no support or that say more than the data.' },
-    { key: 'reader', ask: `You are the post's reader, as described in the brief's Reader line, and you know nothing else. Read ONLY ${POST} and the Reader line in brief.md; do not open results or code. Report where you got lost: undefined terms, skipped steps, a figure you could not read, a title or TL;DR that does not match the body, a weak ending, a question you were left with.` },
+    { key: 'reader', blind: true, ask: `You are the post's reader, as described in the brief's Reader line, and you know nothing else. Read ONLY ${POST} and the line starting "- **Reader:**" in ${REPO}/docs/brief.md; do not open anything else in the brief, the results or the code. Report where you got lost: undefined terms, skipped steps, a figure you could not read, a title or TL;DR that does not match the body, a weak ending, a question you were left with.` },
     { key: 'expert', ask: 'You are a skeptical expert on this topic reading the published post. What would you reply in a comment: an experiment the post should have run, a fairer setting, an alternative explanation not ruled out, a claim that holds only on this hardware? Check the repo before claiming something is missing.' },
-    { key: 'craft', ask: 'You check the post against the blog-post skill: ~/.claude/skills/blog-post/SKILL.md (rules), references/structure.md (the chosen narrative style\'s arc and pitfalls), references/style.md (voice, numbers, tables, figures, the pre-publish checklist) and references/site.md (front matter, cover, markup). Any "·" or em dash is high. Also check that the Try it yourself commands match the repo README and scripts.' },
+    { key: 'craft', ask: `You check the post against the blog-post skill: ${SKILL}/SKILL.md (rules), ${SKILL}/references/structure.md (the chosen narrative style's arc and pitfalls), ${SKILL}/references/style.md (voice, numbers, tables, figures, the pre-publish checklist) and ${SKILL}/references/site.md (front matter, cover, markup). Any "·" or em dash is high. Also check that the Try it yourself commands match the repo README and scripts.` },
   ],
 }
 
@@ -92,7 +95,7 @@ const found = await parallel(LENSES[STAGE].map(l => () =>
 
 ${l.ask}
 
-${FILES}
+${l.blind ? 'Open only the files named above.' : FILES}
 
 ${KNOWN_TEXT}
 
@@ -129,10 +132,14 @@ Gap (JSON):
 ${JSON.stringify(g, null, 1)}
 
 Do not edit any file.`, { label: `verify:${i + 1}`, phase: 'Verify', schema: VERDICT })
-    .then(v => (v && v.real ? { ...g, severity: v.severity, verified: true, verdict: v.reason } : null))
+    .then(v => {
+      if (!v) return { ...g, verified: false, verdict: 'unverified: the verifier failed' }  // keep it
+      return v.real ? { ...g, severity: v.severity, verified: true, verdict: v.reason } : null
+    })
 }))
 const confirmed = checked.filter(Boolean)
+const unverified = confirmed.filter(g => g.verdict === 'unverified: the verifier failed').length
 const order = { high: 0, medium: 1, low: 2 }
 confirmed.sort((a, b) => order[a.severity] - order[b.severity])
-log(`${confirmed.length} gaps kept, ${gaps.length - confirmed.length} refuted`)
-return { gaps: confirmed, dropped: gaps.length - confirmed.length }
+log(`${confirmed.length} gaps kept (${unverified} unverified because a verifier failed), ${gaps.length - confirmed.length} refuted`)
+return { gaps: confirmed, dropped: gaps.length - confirmed.length, unverified }
