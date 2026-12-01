@@ -1,11 +1,12 @@
 name: Stats
 
-# Fetch GoatCounter statistics every six hours and publish them as stats.json on the
-# `stats-data` branch, which /stats/ reads. Keeping the data off `main` avoids a
-# daily commit and site rebuild.
+# Fetch GoatCounter statistics every hour and publish them as stats.json on the
+# `stats-data` branch, which /stats/ reads. Keeping the data off `main` avoids an
+# hourly commit and site rebuild. Minute 41 avoids the top-of-hour rush, when GitHub
+# delays or drops scheduled runs most.
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "41 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
