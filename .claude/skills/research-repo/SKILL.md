@@ -83,8 +83,8 @@ Large traces and dumps stay out of git (`.gitignore`) and are linked from `docs/
 - **Keep failed runs.** They are data, and the reviews in `research-post` look for them.
 - **One commit per step that changes numbers**, with the run tag in the message.
 - **Pin what you depend on:** plotkit by tag, framework versions in `docs/results.md`'s setup.
-- **The README's "Reproduce" and the post's "Try it yourself" are the same commands**, run as
-  written from a fresh clone before publishing.
+- **The README always has "Reproduce"**, run as written from a fresh clone before publishing. If
+  the post has a "Try it yourself" section, it uses the same commands.
 - **Nothing private in the repo:** no host names, local paths or tokens in results or logs
   (`references/publish.md`).
 - **Going public is the user's decision.** Run the publish checklist, report, and wait.

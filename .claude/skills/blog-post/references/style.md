@@ -77,7 +77,8 @@
 - [ ] Every claim (cause, comparison, condition, order), including captions and alt text,
       traces to the results file, logs or the user's notes; untraced ones were cut or listed for
       the user.
-- [ ] Every code block and "Try it yourself" command was run as written.
+- [ ] Every code block was run as written, and the "Try it yourself" commands if the post has
+      them; otherwise the post links the repo's Reproduce section.
 - [ ] No "·", no em dash: `grep -n '·\|—' _posts/<file>.md` returns nothing.
 - [ ] Links resolve. PRs are linked at first mention.
 - [ ] Each figure has a light and dark version and finding-style alt text.
