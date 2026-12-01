@@ -452,7 +452,14 @@ sequences get long.
 in the compiled program; it would take the TPU's per-operation schedule. Why SingleTraceTrainer
 idles with batches already on the device is open too.
 Everything here is one v5e chip; I didn't measure v6e or multi-chip training.
-<!-- FINAL --> link upstream issues if filed
+Four of the TorchTPU findings are now upstream issues: the GELU lowering
+([#7277](https://github.com/google-pytorch/torch_tpu/issues/7277)), splash attention inside
+SingleTraceTrainer ([#7278](https://github.com/google-pytorch/torch_tpu/issues/7278), with a fix in
+[#7281](https://github.com/google-pytorch/torch_tpu/pull/7281)), the copies around SDPA under
+torch.compile ([#7279](https://github.com/google-pytorch/torch_tpu/issues/7279)), and the compile
+cache ignoring the excess-precision setting
+([#7280](https://github.com/google-pytorch/torch_tpu/issues/7280), fix in
+[#7282](https://github.com/google-pytorch/torch_tpu/pull/7282)).
 
 The benchmarks, the raw results behind every number in this post, and the scripts that produce
 them are in [bzantium/jax-vs-torchtpu](https://github.com/bzantium/jax-vs-torchtpu).
