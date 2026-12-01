@@ -235,26 +235,29 @@ button { font: inherit; color: inherit; }
 .post-card.is-featured .post-card-body { padding: 32px; display: flex; flex-direction: column; justify-content: center; }
 .post-card.is-featured .post-card-title { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.35; margin: 12px 0 12px; }
 .post-card.is-featured .post-card-excerpt { -webkit-line-clamp: 3; }
-/* Featured bento: large card left, up to four mini cards in a 2x2 block right */
+/* Featured bento (see _layouts/home.html for the layout per post count) */
 .bento { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
 .bento.is-single { grid-template-columns: 1fr; }
 .bento:not(.is-single) > .post-card.is-featured { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
 .bento:not(.is-single) > .post-card.is-featured .post-card-media { min-height: 0; aspect-ratio: 16 / 9; }
 .bento:not(.is-single) > .post-card.is-featured .post-card-body { padding: 24px 28px 28px; justify-content: flex-start; }
 .bento-side { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; gap: 16px; align-content: start; }
-/* Fewer than four side cards: fill the column instead of leaving 2x2 cells empty */
 .bento.n-2 { grid-template-columns: 1fr 1fr; }
-/* Three posts: three equal cards, each cover at its own 16:9 so nothing is cropped */
+/* Three or four posts: equal cards in a row, each cover at its own 16:9 so nothing is cropped */
 .bento.n-3 { grid-template-columns: repeat(3, 1fr); }
-.bento.n-3 > .post-card.is-featured .post-card-body { padding: 18px 20px 20px; }
+.bento.n-4 { grid-template-columns: repeat(4, 1fr); }
+.bento.n-3 > .post-card.is-featured .post-card-body,
+.bento.n-4 > .post-card.is-featured .post-card-body { padding: 18px 20px 20px; }
 .bento.n-3 > .post-card.is-featured .post-card-title { font-size: clamp(18px, 1.7vw, 21px); margin: 10px 0 8px; }
+.bento.n-4 > .post-card.is-featured .post-card-title { font-size: clamp(16px, 1.4vw, 18px); margin: 8px 0 6px; }
 .bento.n-3 > .post-card.is-featured .post-card-excerpt { -webkit-line-clamp: 2; }
-.bento.n-3 > .post-card.is-featured .tags { display: none; }
-.bento-side.side-2 { grid-template-columns: 1fr; grid-auto-rows: 1fr; align-content: stretch; }
-.bento-side.side-2 .mini-card img { aspect-ratio: auto; flex: 1; min-height: 0; }
-.bento-side.side-3 { grid-auto-rows: 1fr; align-content: stretch; }
-.bento-side.side-3 > :last-child { grid-column: span 2; }
-.bento-side.side-3 > :last-child img { aspect-ratio: 21 / 9; }
+.bento.n-4 > .post-card.is-featured .post-card-excerpt { display: none; }
+.bento.n-3 > .post-card.is-featured .tags,
+.bento.n-4 > .post-card.is-featured .tags { display: none; }
+/* Five posts: a large card and a 2x2 block of mini cards that fills its height */
+.bento-side.side-4 { grid-auto-rows: 1fr; align-content: stretch; }
+.bento-side.side-4 .mini-card img { aspect-ratio: 16 / 9; flex: none; }
+.bento-side.side-4 .mini-card-body { flex: 1; }
 .mini-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); transition: box-shadow .25s, transform .25s, border-color .25s; }
 .mini-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--border-strong); }
 .mini-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-soft); }
@@ -266,7 +269,7 @@ button { font: inherit; color: inherit; }
   .post-card.is-featured { grid-template-columns: 1fr; }
   .post-card-media { min-height: 0; aspect-ratio: 16 / 9; }
   .post-card.is-featured .post-card-body { padding: 24px; }
-  .bento, .bento.n-2, .bento.n-3 { grid-template-columns: 1fr; }
+  .bento, .bento.n-2, .bento.n-3, .bento.n-4 { grid-template-columns: 1fr; }
 }
 /* Phones: the first featured post stays a large card (no tags, two-line excerpt); the rest become
    compact rows, a thumbnail beside the date and title, so the section stays about one screen tall. */
@@ -275,29 +278,35 @@ button { font: inherit; color: inherit; }
   .bento > .post-card.is-featured .tags { display: none; }
   .bento > .post-card.is-featured .post-card-excerpt { -webkit-line-clamp: 2; }
   .bento.n-2 > .post-card.is-featured ~ .post-card.is-featured,
-  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured {
+  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured,
+  .bento.n-4 > .post-card.is-featured ~ .post-card.is-featured {
     grid-template-columns: 128px 1fr; grid-template-rows: auto; align-items: center;
   }
   .bento.n-2 > .post-card.is-featured ~ .post-card.is-featured .post-card-media,
-  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured .post-card-media { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
+  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured,
+  .bento.n-4 > .post-card.is-featured ~ .post-card.is-featured .post-card-media { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
   .bento.n-2 > .post-card.is-featured ~ .post-card.is-featured .post-card-body,
-  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured .post-card-body { padding: 10px 14px; justify-content: center; }
+  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured,
+  .bento.n-4 > .post-card.is-featured ~ .post-card.is-featured .post-card-body { padding: 10px 14px; justify-content: center; }
   .bento.n-2 > .post-card.is-featured ~ .post-card.is-featured .post-card-excerpt,
-  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured .post-card-excerpt { display: none; }
+  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured,
+  .bento.n-4 > .post-card.is-featured ~ .post-card.is-featured .post-card-excerpt { display: none; }
   .bento.n-2 > .post-card.is-featured ~ .post-card.is-featured .meta,
-  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured .meta { font-size: 12.5px; }
+  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured,
+  .bento.n-4 > .post-card.is-featured ~ .post-card.is-featured .meta { font-size: 12.5px; }
   .bento.n-2 > .post-card.is-featured ~ .post-card.is-featured .post-card-title,
-  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured .post-card-title {
+  .bento.n-3 > .post-card.is-featured ~ .post-card.is-featured,
+  .bento.n-4 > .post-card.is-featured ~ .post-card.is-featured .post-card-title {
     font-size: 15px; line-height: 1.4; margin: 4px 0 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .bento.n-3 > .post-card.is-featured:first-child .post-card-title { font-size: clamp(20px, 5vw, 24px); }
-  .bento-side, .bento-side.side-2, .bento-side.side-3 { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 12px; }
-  .bento-side.side-3 > :last-child { grid-column: auto; }
+  .bento.n-3 > .post-card.is-featured:first-child .post-card-title,
+  .bento.n-4 > .post-card.is-featured:first-child .post-card-title { font-size: clamp(20px, 5vw, 24px); }
+  .bento.n-4 > .post-card.is-featured:first-child .post-card-excerpt { display: -webkit-box; }
+  .bento-side, .bento-side.side-4 { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 12px; }
   .bento-side .mini-card { flex-direction: row; align-items: stretch; }
   .bento-side .mini-card img,
-  .bento-side.side-2 .mini-card img,
-  .bento-side.side-3 > :last-child img { width: 112px; flex: none; aspect-ratio: auto; min-height: 84px; }
+  .bento-side.side-4 .mini-card img { width: 128px; flex: none; aspect-ratio: 16 / 9; height: auto; min-height: 0; align-self: center; }
   .bento-side .mini-card-body { padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; }
 }
 
