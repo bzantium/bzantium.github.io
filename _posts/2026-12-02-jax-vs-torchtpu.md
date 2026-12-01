@@ -465,8 +465,8 @@ export GIT_SHA=$(git rev-parse --short HEAD)
 # the main experiments, one process per framework and mode
 bash scripts/run_all.sh my-run
 # the follow-ups: excess precision, fixes, DeferAndFuse probes, splash, attention precision,
-# weight layout and GELU, the checks (graph breaks, launch barrier, SDPA copies), GPT defaults, size
-for s in excess fixes investigate splash attn_precision layout checks gpt_defaults scale; do
+# weight layout and GELU, the checks (graph breaks, launch barrier, SDPA copies), GPT defaults, size, compiled autograd
+for s in excess fixes investigate splash attn_precision layout checks gpt_defaults scale compiled_autograd; do
   bash scripts/run_$s.sh my-run
 done
 # tables and figures (any machine with uv)
