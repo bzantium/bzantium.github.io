@@ -10,9 +10,10 @@ tags: [TPU, JAX, TorchTPU, XLA]
 ---
 PyTorch now runs on TPUs through [TorchTPU](https://pytorch.org/blog/introducing-torchtpu/), a
 native PyTorch backend: tensors live on a `"tpu"` device and every operator is lowered to XLA, the
-same compiler JAX uses. So a PyTorch user looking at TPUs has a choice: rewrite the training loop
-in JAX, or keep the PyTorch code and pick one of TorchTPU's execution modes. Both frameworks hand the same compiler the same matrix multiplications, so it is fair to
-expect the choice not to matter much.
+same compiler JAX uses. So a PyTorch user looking at TPUs has a choice: rewrite the training loop in
+JAX, or keep the PyTorch code and pick one of TorchTPU's execution modes. Both frameworks hand the
+same compiler the same matrix multiplications, so it is fair to expect the choice not to matter
+much.
 
 I ran the same models with the same weights and the same batches through JAX and TorchTPU on one
 TPU v5e chip, and profiled what each one actually launches on the device. The arithmetic matched:
@@ -80,11 +81,12 @@ does each one hold?
 
 ## The setup
 
-Everything ran on a Colab TPU v5e-1 runtime (one chip) with JAX 0.11.2 and TorchTPU 0.2.0 on
-PyTorch 2.14.1 (libtpu 0.0.50). One difference in the environment: JAX sets
+Everything ran on a Colab TPU v5e-1 runtime (one chip) with JAX 0.11.2 and TorchTPU 0.2.0 on PyTorch
+2.14.1 (libtpu 0.0.50). One difference in the environment: JAX sets
 `--xla_tpu_use_enhanced_launch_barrier=true` in `LIBTPU_INIT_ARGS` at import on this image, and
-TorchTPU doesn't. Flipping it on either side moved the GPT step by less than 1%. Each framework and mode ran in its own process, because TorchTPU reads its
-execution mode once at import and only one process can hold the TPU.
+TorchTPU doesn't. Flipping it on either side moved the GPT step by less than 1%. Each framework and
+mode ran in its own process, because TorchTPU reads its execution mode once at import and only one
+process can hold the TPU.
 
 | Mode | What it does | Default or opt-in |
 |---|---|---|
@@ -100,8 +102,9 @@ training step, and a char-level GPT (6 layers, width 384, sequence 256, batch 64
 steps with AdamW in bf16. The GPT starts from the same NumPy weights on both sides and sees the
 same batches in the same order. Benchmark times are medians after warmup, with a device
 synchronize before the clock stops; GPT step times are the mean over 997 steps after 3 warmup steps,
-in a loop that reads the loss on the host every 50 steps, so GPT steps run queued. "Queued" means 20 calls issued back to back and one synchronize at the end, which
-is how a training loop runs; "per call" means a synchronize after every call. Program counts come
+in a loop that reads the loss on the host every 50 steps. "Queued" means calls issued back to back
+with one synchronize at the end (20 calls in the benchmarks; 50 steps in the GPT loop), which is
+how a training loop runs; "per call" means a synchronize after every call. Program counts come
 from profiles (`jax.profiler` and `torch.profiler`) of a few steps with a synchronize after each,
 counting the XLA modules on the TPU's timeline.
 
@@ -161,21 +164,21 @@ The price is compile time per input shape. The MLP over 24 different sequence le
 programs, about 0.5 s each, and then ran all 24 in 5.5 ms on the second pass.
 
 Tracing also decides what Python values mean. In the chain written with Python constants, 64
-repetitions of `x = x * 1.0001 + 0.0001`, JAX turns the constants into bf16 values while tracing. `1.0001` rounds
-to `1.0` in bf16, so XLA drops the multiply and folds the 64 adds into one: the whole chain becomes
-`x + 0.006409`, 0.10 ms on the TPU. TorchTPU's eager modes pass Python scalars to the program as
-runtime arguments (`f64[]` parameters in the HLO, the program text XLA compiles), so nothing folds
-and all 128 operations run.
-`torch.compile` bakes them in like JAX does. A benchmark of elementwise code can measure the
-constant folder rather than the framework if the constants are Python numbers.
+repetitions of `x = x * 1.0001 + 0.0001`, JAX turns the constants into bf16 values while tracing.
+`1.0001` rounds to `1.0` in bf16, so XLA drops the multiply and folds the 64 adds into one: the
+whole chain becomes `x + 0.006409`, 0.10 ms on the TPU. TorchTPU's eager modes pass Python scalars
+to the program as runtime arguments (`f64[]` parameters in the HLO, the program text XLA compiles),
+so nothing folds and all 128 operations run. `torch.compile` bakes them in like JAX does. A
+benchmark of elementwise code can measure the constant folder rather than the framework if the
+constants are Python numbers.
 
 ## Deferring work: DeferAndFuse
 
 DeferAndFuse is TorchTPU's middle ground. Operators don't run when Python calls them; they are
 recorded, and when something needs a result (a `.item()`, a synchronize, a copy to the host), the
 recorded operators are compiled and run. Below, a **result** is a tensor the code goes on to use
-outside the recorded work: one it reads, returns or keeps (a loss, a gradient). On the MLP forward pass this works as intended: one
-program, 0.31 ms on the TPU, against 12 programs in strict eager.
+outside the recorded work: one it reads, returns or keeps (a loss, a gradient). On the MLP forward
+pass this works as intended: one program, 0.31 ms on the TPU, against 12 programs in strict eager.
 
 A training step is a different story. The transformer block's step became 24 programs, and the
 GPT's 154. To find out where DeferAndFuse draws the boundaries, I ran a small MLP through a set of
@@ -215,7 +218,8 @@ doesn't read results every step, most of that is hidden: queued, the step took 3
 ## Capturing graphs: torch.compile
 
 `torch.compile(backend="tpu")` lets Dynamo capture the Python function into graphs of PyTorch
-operators (FX graphs) and compiles each graph into one program. On the MLP forward pass it gives one program (0.28 ms on the TPU).
+operators (FX graphs) and compiles each graph into one program. On the MLP forward pass it gives one
+program (0.28 ms on the TPU).
 
 A training step written the usual PyTorch way doesn't become one graph:
 
@@ -239,20 +243,22 @@ as 5. Turning on PyTorch's compiled autograd
 neither count: Dynamo then reports that `autograd.grad()` inside torch.compile isn't supported
 with compiled autograd, and the GPT step took 41.0 ms against 42.3.
 
-The GPT exposed a second problem. Of torch.compile's 42.3 ms step, the TPU was busy for 41 ms, and 24 ms of that were `copy`,
-`as_strided_inverse` and `as_strided` operations: layout changes around
-`F.scaled_dot_product_attention`. The compiled program names where they come from: the HLO
-metadata ties 12 copies in the forward and 48 in the backward to the attention op, most of them
-to its `as_strided_inverse` (StableHLO, the form TorchTPU hands to XLA, has no strided views, so
-views become copies), and with attention written out none of them appear. The op matters: under
-torch.compile, `F.scaled_dot_product_attention` became `scaled_dot_product_cudnn_attention` and
-its backward, while SingleTraceTrainer's trace of the same call became
-`scaled_dot_product_fused_attention_overrideable`, whose whole train step had 6 such copies. With attention written
-as a plain matmul, softmax and matmul, the copies dropped to 5.8 ms and the step from 42.3 to
-21.4 ms. That is still twice JAX's 10.2 ms with the same attention, and not because of
+The GPT exposed a second problem. Of torch.compile's 42.3 ms step, the TPU was busy for 41 ms, and
+24 ms of that were `copy`, `as_strided_inverse` and `as_strided` operations: layout changes around
+`F.scaled_dot_product_attention`. The compiled program names where they come from: the HLO metadata
+ties 12 copies in the forward and 48 in the backward to the attention op, most of them to its
+`as_strided_inverse` (StableHLO, the form TorchTPU hands to XLA, has no strided views, so views
+become copies), and with attention written out none of the copies tied to the attention op appear
+(other copies, 5.8 ms of them, remain). The op matters: under torch.compile,
+`F.scaled_dot_product_attention` became `scaled_dot_product_cudnn_attention` and its backward, while
+SingleTraceTrainer's trace of the same call became
+`scaled_dot_product_fused_attention_overrideable`, whose whole train step had 6 such copies. With
+attention written as a plain matmul, softmax and matmul, the copies dropped to 5.8 ms and the step
+from 42.3 to 21.4 ms. That is still twice JAX's 10.2 ms with the same attention, and not because of
 launches: its 5 programs kept the TPU busy for 19.8 ms of each step. The extra time is inside the
-programs (5.8 ms of it the remaining copies); I didn't break the rest down. (`torch.optim.AdamW` under torch.compile also needed `capturable=True`, or the compiled
-graph got a CPU tensor for the step counter.)
+programs (5.8 ms of it the remaining copies); I didn't break the rest down. (`torch.optim.AdamW`
+under torch.compile also needed `capturable=True`, or the compiled graph got a CPU tensor for the
+step counter.)
 
 ## One program per step: SingleTraceTrainer
 
@@ -271,27 +277,28 @@ train_step = trainer.make_compiled_train_step(example_inputs=batch)  # model(bat
 loss = train_step(batch)
 ```
 
-The GPT step became one program, like JAX's, and ran in 11.2 ms, against 12.7 ms for `jax.jit`
-(the attention section below explains why the trainer is ahead there). The host spent 1.9 ms per step
+The GPT step became one program, like JAX's, and ran in 11.2 ms, against 12.7 ms for `jax.jit` (the
+attention section below explains why the trainer is ahead there). The host spent 1.9 ms per step
 handing it over. Two things don't work inside it yet: TorchTPU's own fused SGD (`aten._fused_sgd_`
 is not functional, so tracing rejects it) and its splash attention op, a TPU attention kernel
-written by hand in Pallas, JAX's language for TPU kernels; its autograd function lacks the `setup_context` the trace needs.
+written by hand in Pallas, JAX's language for TPU kernels; its autograd function lacks the
+`setup_context` the trace needs.
 
 One setup was slow. With every batch put on the device up front, the trainer's step took 22.7 ms
 instead of 11.2 (2 programs instead of 1), though the TPU's work per step stayed at 11.1 ms; JAX's
 step barely changed. I didn't find the cause; copying each batch from the host, as every other
 run here does, avoids it.
 
-The MLP training step shows the same order at every size from 256 to 65,536 tokens: one-program
-modes first, then torch.compile and DeferAndFuse, then strict eager. Memory follows the same
-order: at 16,384 tokens the trainer peaked at 197 MiB (XLA's plan for JAX's program: 193 MiB),
-DeferAndFuse at 633, torch.compile at 742 and strict eager at 1,186.
+The MLP training step shows the same groups at every size from 256 to 65,536 tokens: one-program
+modes first, then torch.compile and DeferAndFuse (which trade places with size), then strict
+eager. Peak memory at 16,384 tokens: the trainer 197 MiB (XLA's plan for JAX's program: 193 MiB),
+DeferAndFuse 633, torch.compile 742 and strict eager 1,186.
 
 <span class="only-light"><img src="/img/posts/20261202/programs_per_step.png" alt="MLP train step at 16,384 tokens: JAX jit and SingleTraceTrainer run one XLA program per step and are fastest; DeferAndFuse, torch.compile and strict eager run 12, 5 and 29 programs and are 1.3 to 2.1 times slower" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261202/programs_per_step-dark.png" alt="MLP train step at 16,384 tokens: JAX jit and SingleTraceTrainer run one XLA program per step and are fastest; DeferAndFuse, torch.compile and strict eager run 12, 5 and 29 programs and are 1.3 to 2.1 times slower" loading="lazy"></span>
 
-At small sizes the host decides. At 256 tokens a queued `jax.jit` step takes 0.12 ms. `jax.jit` returns
-from a call in 0.07 ms and SingleTraceTrainer in 0.23 ms; torch.compile and DeferAndFuse need
-about 0.8 ms of host time, more than the work itself. At large sizes the compiler decides: at
+At small sizes the host decides. At 256 tokens a queued `jax.jit` step takes 0.12 ms. `jax.jit`
+returns from a call in 0.07 ms and SingleTraceTrainer in 0.23 ms; torch.compile and DeferAndFuse
+need about 0.8 ms of host time, more than the work itself. At large sizes the compiler decides: at
 65,536 tokens, queued, JAX reached 183 TFLOP/s and SingleTraceTrainer 168, against 88 for strict
 eager. The 9% between the two one-program modes is the GELU, which a later section explains: with
 ReLU instead, the trainer was within 1% of JAX.
@@ -309,17 +316,16 @@ and the other doesn't. Three of them changed results here, on the GPT and on the
 benchmarks: attention precision, excess precision and how GELU is computed.
 
 **Attention precision.** On the GPT, SingleTraceTrainer (11.2 ms) beat `jax.jit` (12.7 ms), and the
-reason was not in the compiler. `jax.nn.dot_product_attention` computes the attention scores in
-fp32 even for bf16 inputs (its source asks for fp32 output from the score matmul). The attention
-SingleTraceTrainer uses (TorchTPU's default lowering of `F.scaled_dot_product_attention`) keeps
-them in bf16. Both do the softmax
-arithmetic in fp32 inside a fusion; the difference is the dtype the 64x6x256x256 score tensor is
-stored in between kernels, so JAX moved twice the bytes for those tensors through HBM. In the compiled
-programs, JAX's step had 18 matrix multiplications with fp32 output (three per layer) where the
-trainer's had none; the other 111 were the same. To get bf16 scores in JAX I wrote attention out
-(`einsum`, mask, `softmax`, `einsum`) and left the scores in bf16; for fp32 scores in TorchTPU I
-wrote it out with q and k cast to fp32. Then I matched the other defaults one at a time (bold
-marks the faster framework in each row):
+reason was not in the compiler. `jax.nn.dot_product_attention` computes the attention scores in fp32
+even for bf16 inputs (its source asks for fp32 output from the score matmul). The attention
+SingleTraceTrainer uses (TorchTPU's default lowering of `F.scaled_dot_product_attention`) keeps them
+in bf16. Both do the softmax arithmetic in fp32 inside a fusion; the difference is the dtype the
+64x6x256x256 score tensor is stored in between kernels, so JAX moved twice the bytes for those
+tensors through HBM. In the compiled programs, JAX's step had 18 matrix multiplications with fp32
+output (three per layer) where the trainer's had none; the other 111 were the same. To get bf16
+scores in JAX I wrote attention out (`einsum`, mask, `softmax`, `einsum`) and left the scores in
+bf16; for fp32 scores in TorchTPU I wrote it out with q and k cast to fp32. Then I matched the other
+defaults one at a time (bold marks the faster framework in each row):
 
 | GPT step, what is matched | `jax.jit` | SingleTraceTrainer |
 |---|---:|---:|
@@ -337,10 +343,10 @@ excess-precision default, which favors JAX, and trains a slightly different mode
 lower in both frameworks. The excess-precision rows are one batch order each; the others are two
 or three, which varied by 0.02 ms or less.) Which framework is faster depends on what you match:
 with every default left alone the trainer was 12% faster, and with fp32 scores JAX was 17%
-faster. With the same attention code on both sides JAX took 15% less time; with its own SDPA
-lowering the trainer stayed within 10% of JAX in either direction. The gap with identical code is not a
-default, and I didn't find its cause. The two default
-configurations compute different things, and a benchmark of defaults measures that choice.
+faster. With the same attention code on both sides JAX was 15% faster. Only with scores in bf16
+and its own SDPA lowering did the trainer stay within 10% of JAX, in either direction. The gap
+with identical code is not a default, and I didn't find its cause. The two default configurations
+compute different things, and a benchmark of defaults measures that choice.
 
 That GPT is small (sequence 256, width 384). I also ran one at sequence 1024, width 768, 12
 heads and 6 layers, with batch 16 for the same 16,384 tokens per step (one run per row, 300
@@ -354,7 +360,7 @@ steps). There the attention kernel decided the order:
 
 Splash attention made JAX 25% faster than the trainer's best, and it doesn't run inside
 SingleTraceTrainer. At sequence 256 it had made JAX slower (14.4 against 12.7 ms), so where it
-starts to pay off lies in between. With identical attention code the trainer was again behind,
+starts to pay off lies in between. With identical attention code JAX was again faster,
 here by 17%. I didn't run TorchTPU's splash op in its other modes at this size.
 
 **Excess precision.** XLA may keep the intermediates of a fusion in fp32 instead of rounding to
@@ -372,12 +378,11 @@ the on-disk cache reused programs compiled under the old setting. The comparison
 this post come from processes with an empty cache.
 
 **The GELU.** JAX's `jax.nn.gelu(approximate=True)` is `0.5x(1 + tanh(u))`. TorchTPU lowers
-`F.gelu(approximate="tanh")`, the same function, as `x / (1 + exp(-2u))`, with an exponential and
-a divide, and XLA fuses it into the second matmul of an MLP. On the MLP forward pass (2048
-tokens, `nn.Linear` weights), TorchTPU's one program took 40-55% longer on the TPU than JAX's (torch.compile 0.28 ms,
-DeferAndFuse 0.31, JAX 0.20), most of it in that
-fusion. Writing JAX's GELU in TorchTPU's form, or replacing both with ReLU, with the weights
-stored (in, out) on both sides:
+`F.gelu(approximate="tanh")`, the same function, as `x / (1 + exp(-2u))`, with an exponential and a
+divide, and XLA fuses it into the second matmul of an MLP. On the MLP forward pass (2048 tokens,
+`nn.Linear` weights), TorchTPU's one program took 40-55% longer on the TPU than JAX's (torch.compile
+0.28 ms, DeferAndFuse 0.31, JAX 0.20), most of it in that fusion. Writing JAX's GELU in TorchTPU's
+form, or replacing both with ReLU, with the weights stored (in, out) on both sides:
 
 | MLP forward, TPU time | `jax.jit` | `torch.compile` |
 |---|---:|---:|
@@ -386,15 +391,17 @@ stored (in, out) on both sides:
 | ReLU | 0.192 ms | 0.190 ms |
 
 With the same activation, the two frameworks take the same time. `nn.Linear`'s (out, in) weight
-layout makes the `exp` form dearer still (0.28 ms in both frameworks); the compiled programs
-handle the transposed weight itself the same way on both sides. The GPT uses (in, out) weights on both sides, so there the GELU costs less, but it is still the
-difference that was left: with attention scores in bf16, JAX led by 1.0 ms with GELU and trailed
-by 0.4 ms with ReLU (the table in the attention part).
+layout makes the `exp` form dearer still (0.28 ms in both frameworks); the compiled programs handle
+the transposed weight itself the same way on both sides. The GPT uses (in, out) weights on both
+sides, so there the GELU costs less, but it is still the difference that was left: with attention
+scores in bf16, JAX led by 1.0 ms with GELU and trailed by 0.4 ms with ReLU (the table in the
+attention part).
 
 One default the two share: fp32 matmuls run as a single bf16 pass unless you ask for more (JAX's
 `default` precision, TorchTPU's `medium`), with 2.35e-3 relative error on a 4096x4096 product.
-PyTorch on GPUs defaults to full fp32 (6e-7 relative error here at "highest"), so code ported
-from GPUs gets about 4,000 times the matmul error on TPU unless it sets `torch.set_float32_matmul_precision("highest")`.
+PyTorch on GPUs defaults to full fp32 (6e-7 relative error here at "highest"), so code ported from
+GPUs gets about 4,000 times the matmul error on TPU unless it sets
+`torch.set_float32_matmul_precision("highest")`.
 
 ## Where it ended up
 
@@ -431,8 +438,8 @@ between: on the GPT DeferAndFuse, at 154 programs, ran in 32.8 ms and torch.comp
 
 **Trace the whole step, optimizer included.** In JAX that is `jax.jit` around the training step. In
 TorchTPU it is `SingleTraceTrainer`, which came within 10% of JAX on the small GPT with scores in
-bf16 and its own SDPA lowering (15% behind with identical attention code). At sequence 1024, JAX with splash attention was 25% faster than the
-trainer's best.
+bf16 and its own SDPA lowering (JAX was 15% faster with identical attention code). At sequence 1024,
+JAX with splash attention was 25% faster than the trainer's best.
 
 **Check the defaults you are comparing.** On the GPT step, attention score precision moved JAX
 from 12.7 to 10.2 ms, excess precision moved it from 10.2 to 11.5, and the GELU moved the trainer
@@ -440,13 +447,12 @@ from 11.2 to 9.9; on a fused elementwise chain excess precision alone was 2x. No
 the API you call.
 
 If you keep PyTorch code: start with `SingleTraceTrainer` for training; for a forward pass,
-torch.compile and DeferAndFuse both make one program (0.62 and 0.82 ms per call on the MLP,
-against 1.14 in strict eager); write attention as plain operations if you use
-torch.compile; and store weights you multiply as (in, out) parameters used as `x @ w` rather than
-`nn.Linear`'s (out, in), which made TorchTPU's fused GELU cheaper on the MLP forward pass
-(0.22 against 0.31 ms in DeferAndFuse; I didn't measure a full model with `nn.Linear`). If you write JAX: `jax.jit`
-the whole step, choose the attention precision on purpose, and try splash attention once
-sequences get long.
+torch.compile and DeferAndFuse both make one program (0.62 and 0.82 ms per call on the MLP, against
+1.14 in strict eager); write attention as plain operations if you use torch.compile; and store
+weights you multiply as (in, out) parameters used as `x @ w` rather than `nn.Linear`'s (out, in),
+which made TorchTPU's fused GELU cheaper on the MLP forward pass (0.22 against 0.31 ms in
+DeferAndFuse; I didn't measure a full model with `nn.Linear`). If you write JAX: `jax.jit` the whole
+step, choose the attention precision on purpose, and try splash attention once sequences get long.
 
 **What's left.** Why the (out, in) layout makes the fused `exp` GELU so much dearer is not visible
 in the compiled program; it would take the TPU's per-operation schedule. Why SingleTraceTrainer
