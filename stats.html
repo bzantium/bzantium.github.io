@@ -313,6 +313,13 @@ other data (for local previews).
     return add(el("section", "st-term-block" + (wide ? " wide" : "")), el("h2", null, "## " + title), list(rows, { limit: lim }));
   }
 
+  // Per-path and site totals come from different counters, so clamp to 100%.
+  function shareText(part, whole) {
+    if (!whole) return "–";
+    var pct = Math.min(100, (100 * part) / whole);
+    return part > 0 && pct < 0.5 ? "<1%" : Math.round(pct) + "%";
+  }
+
   /* One post: visitors per day, its share of the range, sources and countries. */
   function postView(m, path) {
     var e = m.byPath[path] || { days: {}, count: 0 };
@@ -346,9 +353,9 @@ other data (for local previews).
     }
     var summary = headline([
       ["Visitors", fmt.format(inRange), m.range === "today" ? "Today" : "In this range"],
-      ["Share", (m.visitors ? Math.round((100 * inRange) / m.visitors) : 0) + "%", "Of all visitors"],
+      ["Share", shareText(inRange, m.visitors), "Of all visitors"],
       ["All time", fmt.format(allTime), first ? "Since " + niceDay(first, true) : null],
-      ["Peak", peak.count ? fmt.format(peak.count) : "–", peak.count ? "On " + peak.long : null]], "small");
+      ["Peak", peak.count ? fmt.format(peak.count) : "–", peak.count ? "On " + peak.long + (m.range === "today" ? " (last 14 days)" : "") : null]], "small");
     var note = m.range === "today" ? el("p", "st-note", "Per-post counts are daily, so this chart shows the last 14 days.") : null;
     return add(wrap, head, titleRow, summary,
       add(el("div", "st-term-chart"), chart(points, { height: 130, label: "Visitors to " + title }), note),
