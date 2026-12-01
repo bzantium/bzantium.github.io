@@ -739,11 +739,10 @@ a.st-name:hover { color: var(--accent-text); }
 .st-prompt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-close { flex: none; font: inherit; color: var(--text-3); background: none; border: 0; cursor: pointer; padding: 2px 0; }
 .st-close:hover { color: var(--text); }
-.st-post-title { display: flex; align-items: baseline; gap: 16px; font-family: var(--font-mono); font-size: 0.85rem; font-weight: 400; line-height: 1.6; margin: 8px 0 12px; color: var(--text); }
-.st-post-title > span { flex: 1; min-width: 0; }
-.st-post-title > span::before { content: "> "; color: var(--accent-text); }
-.st-open { flex: none; font-size: 0.75rem; color: var(--text-3); text-decoration: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; }
-.st-open:hover { color: var(--accent-text); border-color: var(--accent); }
+.st-post-title { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 400; line-height: 1.6; margin: 8px 0 12px; color: var(--text); }
+.st-post-title::before { content: "> "; color: var(--accent-text); }
+.st-open { color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+.st-open:hover { color: var(--accent); }
 .st-post-title a:hover { color: var(--accent-text); }
 
 @media (max-width: 860px) {
