@@ -11,21 +11,16 @@ layout: default
   </div>
 </section>
 
-{%- comment -%} Recent Posts: the newest posts as cards, up to 3; View all lists the rest. At most
-     two cards per row: with three (or one) the newest takes a full-width row of its own and the
-     other two share the next. Every cover keeps its 16:9 on desktop, so none is cropped.
-     {%- endcomment -%}
-{%- assign n_recent = site.posts.size -%}
-{%- if n_recent > 3 -%}{%- assign n_recent = 3 -%}{%- endif -%}
-{%- assign odd = n_recent | modulo: 2 -%}
-{%- if n_recent > 0 -%}
+{%- comment -%} Recent Posts: the newest posts, up to 3, one per row as full-width cards (cover
+     beside the text; stacked on phones); View all lists the rest. {%- endcomment -%}
+{%- if site.posts.size > 0 -%}
 <section class="container section">
   <div class="section-head">
     <h2 class="section-title">Recent Posts</h2>
     <a class="more" href="{{ '/posts/' | relative_url }}">View all {% include icon.html name="arrow-right" %}</a>
   </div>
-  <div class="bento{% if n_recent == 1 %} is-single{% elsif odd == 1 %} is-odd{% endif %}">
-    {%- for post in site.posts limit: n_recent %}
+  <div class="bento">
+    {%- for post in site.posts limit: 3 %}
     {% include post-card.html post=post featured=true %}
     {%- endfor %}
   </div>
