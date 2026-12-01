@@ -334,7 +334,11 @@ other data (for local previews).
     var head = add(el("div", "st-post-head"), el("span", "st-prompt", "$ goatcounter stats --post=" + path + " --range=" + m.range), close);
     var titleRow = el("h3", "st-post-title", title);
     if (safePath(path)) {
-      var open = el("a", "st-open", "↗");
+      // An SVG arrow: the "↗" glyph falls back to another font, smaller and off the baseline.
+      var open = el("a", "st-open");
+      var icon = svg("svg", { viewBox: "0 0 16 16", width: "1em", height: "1em", "aria-hidden": "true" });
+      icon.appendChild(svg("path", { d: "M5 11 11 5M6 5h5v5", fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      open.appendChild(icon);
       open.href = path;
       open.title = "Open the post";
       open.setAttribute("aria-label", "Open the post: " + title);
