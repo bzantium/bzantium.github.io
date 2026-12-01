@@ -12,7 +12,7 @@
 ---
 title: "The Bottleneck Wasn't the Experts"
 subtitle: "Serving Gemma 4 MoE on TPU v6e with vLLM-TorchTPU"
-description: "One sentence with the 2-3 concrete findings, for cards and link previews."
+description: "One sentence with the one or two concrete findings, for cards and link previews."
 date: 2026-11-29 15:00:00 +0900
 image: /img/posts/20261130/cover.png
 image_alt: "What the cover shows"
@@ -21,12 +21,36 @@ tags: [TPU, vLLM, MoE]
 ---
 ```
 
+- **title:** see `references/structure.md`.
+- **description:** about 160 characters or less, so link previews and search results don't cut
+  it. Lead with the concrete finding. The two earlier posts run longer (180 and 240 characters);
+  new posts should not copy that.
+- **tags:** reuse existing tags first (`grep -h '^tags' _posts/*.md`), in the same spelling and
+  case (TPU, JAX, vLLM, MoE, TorchTPU, Keras ...). Three to five per post. Add a new tag only for a
+  topic the post is mainly about.
+- **date:** with `+0900`.
+
 The `date` must not be later than the time the post is built. GitHub Pages skips future-dated
 posts (`future: false`), so the URL returns 404 with no error, and local `jekyll serve` hides it
 too unless you pass `--future`.
 
 Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: true`, `noindex`,
 `redirect_from`.
+
+## Cover image
+
+- 1600x900 PNG (16:9), used for the post header, cards on the home page and link previews.
+- Event recaps use a photo from the event (the I/O Connect post uses its group photo, processed
+  like any other photo below). Posts with experiments or explanations use a drawn cover:
+- An original illustration of the post's one idea (Gemma: four TPU chips with only a few experts
+  active). No third-party logos, no screenshot of a chart.
+- Draw it with code so it can be redrawn: `analysis/cover.py` in the companion repo, or
+  `scripts/posts/<slug>/cover.py` in the blog repo when there is none. Use plotkit colors and fonts. Keep the composition centered with balanced margins.
+- Keep it simple, but not empty. When the user found the Gemma cover too bare after text was
+  removed, the fix was a fuller illustration, not more words.
+- If the cover repeats the title, set `hide_cover: true`: it stays on cards and previews but not
+  above the post.
+- Show the user two or three candidates (`image_alt` describes what is drawn).
 
 ## Photos
 
