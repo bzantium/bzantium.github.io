@@ -19,8 +19,8 @@ Reference files in this skill:
 - `references/style.md`: voice, sentences, punctuation, numbers, tables, figures, what to leave out.
 - `references/site.md`: front matter, tags, cover (layouts and surfaces from plotkit), figure and
   chart markup, photos, preview, PR and merge.
-- `references/repo.md`: the companion code repo (layout, results file, README, cleanup before
-  going public) and how to measure so the numbers hold up.
+- The companion code repo (layout, measurement, results file, README, going public) is the
+  `research-repo` skill.
 - `references/announce.md`: LinkedIn post template and reply style.
 
 ## Workflow
@@ -31,7 +31,7 @@ the guideline.
 
 1. **Collect the material.** Results files, logs, notes, photos, slides, links. Every number in the
    post must come from a file you can point to (for experiments: one results file in the companion
-   repo, `docs/results.md`; see `references/repo.md`). Every first-person experience must come
+   repo, `docs/results.md`; see the `research-repo` skill). Every first-person experience must come
    from the user; never invent one.
 2. **Write a guideline and talk it through with the user before drafting.** Put it in a scratch
    file (not in the code repo) and summarize it in Korean:
