@@ -27,7 +27,7 @@
 - Thousands with commas (5,346). Times in ms or µs. Gains as % or x against a named baseline
   ("1,200 → 3,000 tokens/s at 64 requests (2.5x)").
 - Say what was measured: dataset, concurrency, input/output lengths, which pass (warm).
-- How the numbers were taken (warm passes, repeats, versions) is in `references/repo.md`; the post
+- How the numbers were taken (warm passes, repeats, versions) is in the `research-repo` skill's `references/measure.md`; the post
   states the method once, in the setup section.
 
 ## Tables

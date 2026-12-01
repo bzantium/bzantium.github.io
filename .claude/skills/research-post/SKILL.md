@@ -15,8 +15,8 @@ experiments → fix and rerun → ... This skill runs that loop itself. The user
 Between the gates, don't ask. Decide, record the decision in the journal, and keep going. Talk to
 the user in Korean; the post, the repo, commits and PRs are in English.
 
-This skill drives the others: `blog-post` (structure, style, site, repo layout, measurement),
-`plotkit` (figures and the cover). Read their files when a phase says so; don't restate them.
+This skill drives the others: `research-repo` (the companion repo, measurement, results pipeline,
+README, going public), `blog-post` (structure, style, site) and `plotkit` (figures and the cover). Read their files when a phase says so; don't restate them.
 
 ## State lives in the companion repo
 
@@ -30,7 +30,7 @@ by reading them. Create these in the companion repo's `docs/` at the start (temp
 | `docs/plan.md` | The experiment matrix: id, question it answers, setup, metric, status, compute estimate. |
 | `docs/ledger.md` | Every gap the reviews found: id, round, kind, severity, claim, action, status (open, done, dropped with a reason). |
 | `docs/journal.md` | One entry per round: what ran, compute used so far, review result, decisions taken without asking. |
-| `docs/results.md` | Every measured number (as in `blog-post`'s `references/repo.md`). |
+| `docs/results.md` | Every measured number, built by `research-repo`'s results pipeline. |
 
 The post draft lives in the blog repo on a branch, never in the code repo. Commit state files at
 the end of every round, so a crash loses at most one round.
@@ -42,8 +42,8 @@ To resume: read the five files, find the last journal entry, continue from its "
 From the user's message, collect: the topic, the environment (hardware, accounts, MCP tools such
 as Colab, any repo or code to start from), and constraints they stated. Check the environment
 works (a trivial run on the hardware) before planning around it. Create the companion repo
-locally (`~/project/<working-slug>`) with the layout in `blog-post`'s `references/repo.md`, and
-the state files. It goes to GitHub, as a private repo, only after Gate A approves its name; if the
+locally (`~/project/<working-slug>`) from `research-repo`'s template (its pipeline test must
+pass), and add the state files. It goes to GitHub, as a private repo, only after Gate A approves its name; if the
 name changes, rename the folder and update the paths in the state files before anything else.
 
 ## Phase 1: refine the topic and design the experiments
@@ -56,8 +56,8 @@ name changes, rename the folder and update the paths in the state files before a
    it has everything that guideline has. List the hypotheses the experiments
    test; each must be able to come out false.
 3. **Design the experiments** in `docs/plan.md`: for each hypothesis, the measurement that decides
-   it, the baseline, the controls, the repeats (measurement rules in `blog-post`'s
-   `references/repo.md`). Add
+   it, the baseline, the controls, the repeats (measurement rules in `research-repo`'s
+   `references/measure.md`). Add
    what a skeptical expert would ask for first (the obvious baseline, the other framework's
    recommended mode, a second size or load).
 4. **Estimate compute**: hardware, hours per experiment, total, with a margin for the follow-up
@@ -80,8 +80,9 @@ experiment within the cap and on approved hardware runs without asking. Anything
 Repeat until the exit condition:
 
 1. **Run** the open experiments in `docs/plan.md`. Long runs go in the background; you are notified
-   when they finish. Raw outputs to `results/`, tables into `docs/results.md` by script, versions
-   and flags into `results/env.tsv`. Add the compute used to the journal.
+   when they finish. Use `research-repo`'s pipeline: `RUN_TAG=<hw>-<date> bash scripts/run_all.sh`
+   writes `results/raw/<tag>/`, the TSVs, `results/env.tsv` and the AUTO tables in
+   `docs/results.md`. Add the compute used to the journal.
 2. **Look at the results yourself first.** Did each hypothesis hold? Anything strange (a number
    too good, a curve with a kink) is a gap: investigate it now, before review.
 3. **Review**: run the review workflow at stage `experiments`. Add the confirmed gaps to the ledger.
@@ -110,8 +111,8 @@ listed for Gate B, not fixed by force.
 
 ## Phase 4: finish
 
-1. Companion repo: README per `blog-post`'s `references/repo.md`, cleanup before going public, figures and
-   cover regenerated from scripts, "Try it yourself" commands run as written.
+1. Companion repo: README per `research-repo`'s `references/readme.md`, its publish checklist,
+   figures and cover regenerated from scripts, "Try it yourself" commands run as written.
 2. Preview (blog-post step 7): both themes and phone width. If this machine can't run Jekyll,
    say so at Gate B and give the command to run it where it can.
 3. Blog: branch, PR, `/code-review`, fix every finding (blog-post step 8, without merging).
