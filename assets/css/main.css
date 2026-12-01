@@ -235,8 +235,8 @@ button { font: inherit; color: inherit; }
 .post-card.is-featured .post-card-body { padding: 32px; display: flex; flex-direction: column; justify-content: center; }
 .post-card.is-featured .post-card-title { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.35; margin: 12px 0 12px; }
 .post-card.is-featured .post-card-excerpt { -webkit-line-clamp: 3; }
-/* Featured bento: at most two cards per row; with an odd count the newest spans the row (see
-   _layouts/home.html). Covers keep their 16:9 everywhere, so none is cropped. */
+/* Recent Posts on the home page: at most two cards per row; with an odd count the newest spans
+   the row (see _layouts/home.html). Covers keep their 16:9 everywhere, so none is cropped. */
 .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .bento.is-single { grid-template-columns: 1fr; }
 .bento:not(.is-single) > .post-card.is-featured { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
