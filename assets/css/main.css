@@ -741,7 +741,8 @@ a.st-name:hover { color: var(--accent-text); }
 .st-close:hover { color: var(--text); }
 .st-post-title { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 400; line-height: 1.6; margin: 8px 0 12px; color: var(--text); }
 .st-post-title::before { content: "> "; color: var(--accent-text); }
-.st-open { color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+.st-open { display: inline-flex; vertical-align: -0.15em; color: var(--accent-text); text-decoration: none; }
+.st-open svg { width: 1.1em; height: 1.1em; }
 .st-open:hover { color: var(--accent); }
 .st-post-title a:hover { color: var(--accent-text); }
 
