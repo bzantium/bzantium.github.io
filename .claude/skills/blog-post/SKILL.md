@@ -10,7 +10,7 @@ TPUs. Posts are in **English**; talk to the user in **Korean**.
 
 The shape of a post comes from its material, not from earlier posts: `references/structure.md`
 maps what the material looks like to one of eight narrative styles. Read one or two recent posts
-in `_posts/` for the voice only, and don't copy their sections, figures or cover.
+in `_posts/` for the voice only, and don't copy their sections, headings, figures or cover.
 
 Reference files in this skill:
 
@@ -106,6 +106,10 @@ These came from the user's corrections. Breaking one means a rewrite.
   the headline.
 - Don't let it become only numbers and short explanations. Explain the mechanism (with a
   diagram), and include the dead ends you actually hit.
+- Every post reads like itself. Headings carry this post's content, not a role ("The setup",
+  "Where it ended up"), and no heading repeats an earlier post's, apart from the functional ones
+  readers look for ("Further reading", "Try it yourself"). See "Headings" in
+  `references/structure.md`.
 - First person ("I") for what the author did. Only experiences and opinions the user confirmed.
 - Leave out logistics and meta: VM queues, costs, sprint status, pending items, review bots,
   "the theme of this event is", "illustration only". Label a made-up figure "Example".

@@ -158,6 +158,33 @@ Rough guides, prose only (not code or tables):
 
 The core section is the longest and holds the main figure.
 
+## Headings
+
+The section names in this file (setup, core section, ending, what's left) are roles, not headings.
+Write each heading for this post, from what the section says (examples, not results):
+
+| Role | A role used as a heading | A heading that carries the post |
+|---|---|---|
+| Setup | The setup | A laptop GPU, a 7B model, three prompt lengths |
+| Core section | Surprise two | The cache was never warm |
+| Results | Where it ended up | From 40 to 95 requests a second |
+| Decision guide | When to use which | Shard only past eight chips |
+| What's left | What's left | Three things I didn't get to |
+
+- A heading is a claim, a question or a concrete noun phrase from this post. A reader who only
+  reads the headings should get the story.
+- Before drafting, list the headings of every other post (leave out the one being written or
+  revised): `grep -HE "^#{2,3} " _posts/*.md | grep -v "<this post's file>"`. Don't reuse one,
+  except the functional headings readers scan for: "Further reading", "Try it yourself".
+  Published posts keep the headings they have; the rule applies to the post being written.
+- Parallel headings inside one post are fine (the three barriers of a claim-and-evidence post);
+  the same headings across posts are not.
+
+The same goes for the moves around them: the TL;DR, the "three lessons" ending and the italic
+program line are tools, not a template. Use the ones the post needs, in the form that fits it
+(a TL;DR of decisions for a journey, of the model for an explainer, none for a postmortem that
+has to build up), and vary the order and number when the material asks for it.
+
 ## Opening and ending
 
 Opening, in order (drop what doesn't apply). A claim-and-evidence post opens with its own arc
