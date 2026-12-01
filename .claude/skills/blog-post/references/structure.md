@@ -182,19 +182,23 @@ Then, as they apply:
 - **Try it yourself:** only when it fits (below). A block that was run as written, followed by
   one paragraph saying what that run produced and how it differs from the post's numbers.
 - **Code link:** when there is no Try it yourself, one line instead: "The code and the commands
-  to rerun every number are in [repo](...)." The repo README's Reproduce section holds them.
+  to rerun every number are in [the repo](https://github.com/bzantium/<repo>#reproduce)." The link
+  goes to the README's Reproduce section. If a fresh rerun of it came out different from the
+  post's numbers, say how in the same paragraph.
 - **Further reading:** 3-6 official links.
 
 No section ends on a list of unfinished ideas, except "What's left".
 
 ### When a post gets "Try it yourself"
 
-Only when both hold:
+When both hold:
 
 1. **The reader can run it:** on hardware they have or can rent cheaply (a CPU, Colab, one
    accelerator chip), in minutes to tens of minutes.
 2. **Running it is the reader's next step:** applying a recipe to their own setup, checking a
    number, following along.
+
+Or as the one exception below: a recipe on a large machine.
 
 | Style | Try it yourself |
 |---|---|
@@ -203,8 +207,8 @@ Only when both hold:
 | Comparison | When it runs cheaply |
 | Investigation, explainer, claim and evidence, postmortem | Usually not: the code link line |
 
-A post that needs a large machine can still have one when it is a recipe readers will apply on
-their own hardware; say what it needs in the first line.
+**The exception:** a post that needs a large machine can still have one when it is a recipe
+readers will apply on their own hardware of that size; its first line says what it needs.
 
 ## One post or a series
 
