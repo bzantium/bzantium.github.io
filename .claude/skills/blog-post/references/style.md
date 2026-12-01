@@ -1,0 +1,79 @@
+# Style
+
+## Voice
+
+- First person singular. Past tense for what happened ("I profiled one decode step"), present tense
+  for how things work ("The v6e matrix unit multiplies BF16 and INT8").
+- The reader is technical but new to this specific stack. Define each term at first use (MoE, MXU,
+  EP, MTP, GDE ...) and then keep one name per thing (block, not tile or chunk).
+- Calm and specific. Confidence comes from evidence, not adjectives.
+- Personal sentences are allowed and welcome, but only ones the user said or confirmed.
+
+## Sentences
+
+- One claim per sentence. Short common words.
+- No filler ("it is worth noting", "in this post we will explore", "let's dive in").
+- Hedge only with a reason ("I only measured v6e").
+- **Never use "·" or an em dash (—).** Use a colon, a comma, parentheses or two sentences. An en
+  dash in a numeric range (August 13–14) is fine.
+- No "AI-sounding" phrasing: no "fixed in commit abc123", no lists of "key takeaways" that restate
+  the headings, no exclamation marks.
+
+## Numbers
+
+- Every number traces to a row in the results file.
+- A comparison in one table or sentence comes from one machine and one software version. If not,
+  the text says so.
+- Thousands with commas (5,346). Times in ms or µs. Gains as % or x against a named baseline
+  ("2,025 → 5,346 output tokens/s at 64 requests (2.6x)").
+- Say what was measured: dataset, concurrency, input/output lengths, which pass (warm).
+
+## Tables
+
+- At most five columns. A sentence above the table says what to look at.
+- Bold only the best value in each column.
+- Right-align numeric columns (`---:`).
+
+## Figures
+
+- Each figure makes one point; its title states that point.
+- Light and dark versions (`name.png`, `name-dark.png`), same fonts as the site.
+- Alt text states the finding, not "chart of X" ("Under TP=4 each chip's 176-wide expert slice
+  leaves 31% of a 256-wide MXU tile empty").
+- Charts follow the `dataviz` skill: one y-axis, fixed categorical order, 2px lines, a legend for
+  two or more series, gray for baselines. The Gemma post's `analysis/plot_style.py` in
+  `~/project/gemma4-moe-tpu` is a working example.
+- Diagrams that explain a mechanism (a tile, a block, a bucket) are worth more than another
+  results chart.
+- A schematic with made-up values is labeled "Example", nothing more.
+
+## Code
+
+- Every block runs when pasted: imports, example data, versions that exist today.
+- Run it. For JAX multi-device examples on CPU:
+  `XLA_FLAGS=--xla_force_host_platform_device_count=4`.
+- Comments explain the non-obvious line, not every line.
+- Long shell blocks: comment why an env var is there and when it stops being needed.
+
+## Links
+
+- Link each PR at its first mention and again in the Upstream table.
+- Prefer official docs and the primary source. Put 3-6 in "Further reading".
+
+## Leave out
+
+- Program status, VM and queue logistics, costs, credits math, pending items.
+- Review bots, CI chatter, internal file names the reader can't open.
+- Meta framing ("the theme of this event", "for the purposes of this blog").
+- Anything the reader can neither act on nor verify.
+
+## Pre-publish checklist
+
+- [ ] Numbers match the results file; `<!-- FINAL -->` markers are gone.
+- [ ] Every code block and "Try it yourself" command was run as written.
+- [ ] No "·", no em dash: `grep -n '·\|—' _posts/<file>.md` returns nothing.
+- [ ] Links resolve. PRs are linked at first mention.
+- [ ] Each figure has a light and dark version and finding-style alt text.
+- [ ] Local preview checked in light, dark and phone width.
+- [ ] Title, subtitle, description and cover image read well as a link preview.
+- [ ] The front matter `date` is not later than the merge time (future posts are not built).
