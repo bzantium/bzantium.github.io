@@ -11,13 +11,12 @@ layout: default
   </div>
 </section>
 
-{%- comment -%} Recent Posts: the newest posts as cards. It shows 5 when there are at least 5,
-     3 when there are 3 or 4 (an odd count fills the rows), and 1 or 2 when that is all there is;
-     View all lists the rest. At most two cards per row: with an odd count the newest takes a
-     full-width row of its own and the rest go in pairs. Every cover keeps its 16:9, so none is
-     cropped. {%- endcomment -%}
+{%- comment -%} Recent Posts: the newest posts as cards, up to 3; View all lists the rest. At most
+     two cards per row: with three (or one) the newest takes a full-width row of its own and the
+     other two share the next. Every cover keeps its 16:9 on desktop, so none is cropped.
+     {%- endcomment -%}
 {%- assign n_recent = site.posts.size -%}
-{%- if n_recent >= 5 -%}{%- assign n_recent = 5 -%}{%- elsif n_recent >= 3 -%}{%- assign n_recent = 3 -%}{%- endif -%}
+{%- if n_recent > 3 -%}{%- assign n_recent = 3 -%}{%- endif -%}
 {%- assign odd = n_recent | modulo: 2 -%}
 {%- if n_recent > 0 -%}
 <section class="container section">
