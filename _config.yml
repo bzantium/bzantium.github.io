@@ -46,6 +46,9 @@ giscus:
 # Optional: Google Analytics 4 measurement ID (G-XXXXXXX)
 google_analytics:
 
+# Optional: GoatCounter site code (the "code" in https://code.goatcounter.com)
+goatcounter:
+
 # ─────────────────────────────────────────────
 #  Build
 # ─────────────────────────────────────────────
