@@ -2,9 +2,20 @@
 
 ## What makes a good post here
 
-Taken from well-read technical writing (Horace He's "Making Deep Learning Go Brrrr", Thinking
-Machines' nondeterminism post, vLLM and SGLang performance posts, Character.AI's inference post)
-and from what worked in the two reference posts:
+Taken from well-read technical writing and from what worked in the two reference posts. Read one
+or two of these before planning a post of the same kind; each is good at something specific:
+
+| Post | What to take from it |
+|---|---|
+| [Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html) (Horace He) | A mental model first (compute, memory, overhead), then every later claim refers back to it. The model for Skeleton C. |
+| [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) (Thinking Machines) | Opens on a puzzle, rejects the common explanation with an experiment, then builds the real one. Ships a companion library. |
+| [Accelerating Generative AI with PyTorch II: GPT, Fast](https://pytorch.org/blog/accelerating-generative-ai-2/) (PyTorch) | One baseline number, then one technique per section, each with its gain and its code. The model for a step-by-step speedup story. |
+| [Optimizing AI Inference at Character.AI](https://research.character.ai/optimizing-inference/) | Short, decision-focused: what they changed, why it mattered at their scale, the result. |
+| [ThunderKittens](https://hazyresearch.stanford.edu/blog/2024-05-12-tk) (Hazy Research) | Explains hardware (H100 units, memory) in plain words with a personal voice before showing the kernel. |
+| [How to Scale Your Model](https://jax-ml.github.io/scaling-book/) (JAX team) | TPU hardware explained with numbers and rooflines; the reference to link for TPU parts. |
+| [vLLM v0.6.0 performance update](https://blog.vllm.ai/2024/09/05/perf-update.html), [SGLang Llama 3 benchmarks](https://lmsys.org/blog/2024-07-25-sglang-llama3/) | Benchmark posts: setup stated up front, reproducible commands, results per load. |
+
+What they share:
 
 - **One question carries the post.** "Why is FP8 slower than BF16?", "Why is attention half the
   step for a 256-token request?" The open question is what makes the reader keep going.
@@ -86,6 +97,47 @@ Reference: `_posts/2025-08-20-google-io-connect-china-2025.md`.
 Recap don'ts: session-by-session lists, schedules and venue logistics, promotional adjectives
 without evidence.
 
+## Skeleton C: comparison or explainer (how X and Y work on Z)
+
+For posts that explain a system and compare two ways of using it, e.g. "How differently do JAX and
+TorchTPU work on TPU?". The question is "how does it work and why does it matter", not "what did I
+find", so the surprise is smaller and the mental model carries the post.
+
+| Part | Section | Job | Length |
+|---|---|---|---|
+| 기 | Hook, the question, TL;DR | Why the difference matters to a practitioner; the answer in 3-5 bullets | ~400 words |
+| 기 | The hardware (or system) in one picture | The parts the reader needs and nothing more, as one diagram they keep | ~600 |
+| 승 | One section per part or mechanism | Principle → how X handles it → how Y handles it → the experiment that shows it | ~600 each |
+| 전 | Where they really differ | The one or two differences that change what you write or how fast it runs, with the decisive measurement | ~700 |
+| 결 | When to use which; Try it yourself | A short decision guide, caveats, the benchmark repo and commands, further reading | ~500 |
+
+Rules for this type:
+
+- **Build the mental model first, then spend it.** Introduce each hardware part once (e.g. MXU,
+  VPU, HBM, host link) with the number the reader needs (size, bandwidth), then refer back to it.
+  Each later section names which part it is about.
+- **Same experiment, both sides, same machine.** Every comparison runs the same workload on both
+  frameworks in one environment and one table or figure. Explain any setting that differs.
+- **Fair to both.** Use each framework the way its docs recommend; say when a mode is the
+  default and when it is opt-in. If one side loses because of a missing feature or a bug, say
+  that, and link the issue. No winner in the title unless the data is one-sided.
+- **Show the mechanism, not only the timing.** A trace, a count of compiled programs, an op list,
+  a dumped graph. Timings answer "how much"; the mechanism answers "why", which is the point here.
+- **End with guidance**, not a score: "If your code does X, expect Y; do Z."
+
+## One post or a series
+
+Split when the material holds two stories that each have their own question and their own
+reader, or when one part is still in progress. For the Gemma work, serving results became one post
+and kernel optimization was left for a second one. Signs that a split is due:
+
+- The guideline needs two "promise" sentences.
+- The draft passes about 5,000 prose words, or a section needs its own setup to make sense.
+- One part's numbers are final and the other's are not.
+
+When you split, each post stands alone: its own TL;DR and setup, a one-line link to the other
+part, and no "stay tuned" promises without a plan.
+
 ## Titles, subtitles, descriptions
 
 - **Title** names the insight or the surprise, not the deliverable. "The Bottleneck Wasn't the
@@ -94,7 +146,8 @@ without evidence.
 - **Subtitle** carries the concrete specifics: model, hardware, software. An event recap may put
   the event in the title after a colon instead ("...: Notes from Google I/O Connect China 2025"),
   since the event name is what readers search for; the subtitle then names the topics.
-- **Description** (cards, search, link previews): one sentence with the 2-3 concrete findings.
+- **Description** (cards, search, link previews): one sentence with the one or two concrete
+  findings, about 160 characters or less (see `references/site.md`).
 - Offer 3-4 candidates with a recommendation; the user decides.
 
 ## TL;DR

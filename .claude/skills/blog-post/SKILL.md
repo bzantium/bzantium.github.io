@@ -8,7 +8,8 @@ description: Plan, write, revise and publish a post on bzantium.github.io (Jekyl
 The author is Minho Ryu: research scientist, Google Developer Expert in AI/ML, works with JAX and
 TPUs. Posts are in **English**; talk to the user in **Korean**.
 
-Two posts are the reference. Read the one closest to the new post before drafting:
+Two posts are the reference. Read the one closest to the new post before drafting (a
+comparison or explainer post borrows from both; see Skeleton C in `references/structure.md`):
 
 | Post | Type | File |
 |---|---|---|
@@ -17,9 +18,13 @@ Two posts are the reference. Read the one closest to the new post before draftin
 
 Reference files in this skill:
 
-- `references/structure.md`: the two skeletons, section pattern, titles, TL;DR, endings.
+- `references/structure.md`: three skeletons (deep-dive, comparison/explainer, event recap),
+  section pattern, when to split into a series, titles, TL;DR, endings.
 - `references/style.md`: voice, sentences, punctuation, numbers, tables, figures, what to leave out.
-- `references/site.md`: front matter, figure and chart markup, photos, preview, PR and merge.
+- `references/site.md`: front matter, tags, cover image, figure and chart markup, photos, preview,
+  PR and merge.
+- `references/repo.md`: the companion code repo (layout, results file, README, cleanup before
+  going public) and how to measure so the numbers hold up.
 - `references/announce.md`: LinkedIn post template and reply style.
 
 ## Workflow
@@ -27,8 +32,8 @@ Reference files in this skill:
 Follow these steps in order. Do not skip step 2: the user wants to agree on the shape before prose.
 
 1. **Collect the material.** Results files, logs, notes, photos, slides, links. Every number in the
-   post must come from a file you can point to (for experiments: one results table, e.g.
-   `docs/results.md`). Every first-person experience must come from the user; never invent one.
+   post must come from a file you can point to (for experiments: one results file in the companion
+   repo, `docs/results.md`; see `references/repo.md`). Every first-person experience must come from the user; never invent one.
 2. **Write a guideline and talk it through with the user before drafting.** Put it in a scratch
    file (not in the code repo) and summarize it in Korean:
    - **Reader:** who, and what they already know (e.g. "serves LLMs, knows vLLM and GPUs, has not
@@ -39,12 +44,18 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
    - **Structure table:** part, section, job, rough length (see `references/structure.md`).
    - **Title candidates:** 3-4, with a recommendation and why.
    - **Leave out:** what will not be in the post.
+   - **One post or a series:** if the material holds two stories, propose splitting it.
    Ask only what the material cannot answer (reader, the one sentence, I vs we, emphasis between
    parts). Then wait for the user's direction.
 3. **Draft** against the guideline, following `references/style.md`. Mark numbers that are not
    final with `<!-- FINAL -->` and list them for the user.
 4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
-   Load the `dataviz` skill before making any chart.
+   Make charts with plotkit (load the `plotkit` skill), in the companion repo's
+   `analysis/plots.py`. For anything a plotkit template doesn't cover (a mechanism diagram, a
+   schematic, a drawn cover), also load the `dataviz` skill and use plotkit's colors and fonts.
+   A post without a companion repo keeps its figure scripts in the blog repo under
+   `scripts/posts/<slug>/` (Jekyll skips `scripts/`). Rendered PNGs always go to
+   `img/posts/YYYYMMDD/` (`name.png` and `name-dark.png`), never next to the script.
 5. **Verify.** Run every code block and every command in "Try it yourself" as written (on the real
    hardware for TPU commands, or say in the post what was and wasn't run). Check numbers against
    the results file, and links resolve.
