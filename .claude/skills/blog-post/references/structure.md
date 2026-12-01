@@ -165,16 +165,18 @@ Write each heading for this post, from what the section says (examples, not resu
 
 | Role | A role used as a heading | A heading that carries the post |
 |---|---|---|
-| Setup | The setup | One v6e-4, one model, four loads |
-| Core section | Surprise two | Half the step was masked attention |
-| Results | Where it ended up | 2.6x, and where the time goes now |
-| Decision guide | When to use which | Use jit unless your step changes shape |
+| Setup | The setup | A laptop GPU, a 7B model, three prompt lengths |
+| Core section | Surprise two | The cache was never warm |
+| Results | Where it ended up | From 40 to 95 requests a second |
+| Decision guide | When to use which | Shard only past eight chips |
 | What's left | What's left | Three things I didn't get to |
 
 - A heading is a claim, a question or a concrete noun phrase from this post. A reader who only
   reads the headings should get the story.
-- Before drafting, list the headings already used: `grep -h "^## " _posts/*.md`. Don't reuse
-  one, except the functional headings readers scan for: "Further reading", "Try it yourself".
+- Before drafting, list the headings of every other post (leave out the one being written or
+  revised): `grep -HE "^#{2,3} " _posts/*.md | grep -v "<this post's file>"`. Don't reuse one,
+  except the functional headings readers scan for: "Further reading", "Try it yourself".
+  Published posts keep the headings they have; the rule applies to the post being written.
 - Parallel headings inside one post are fine (the three barriers of a claim-and-evidence post);
   the same headings across posts are not.
 
