@@ -3,9 +3,9 @@ title: "The Bottleneck Wasn't the Experts"
 subtitle: "Serving Gemma 4 MoE on TPU v6e with vLLM-TorchTPU"
 description: "Serving Gemma 4 26B-A4B on a TPU v6e-4: why FP8 is the slow format on v6e, how a broken MTP drafter was fixed, and how a profile found half of each decode step in masked attention."
 date: 2026-11-29 15:00:00 +0900
-image: /img/posts/20261130/cover.png
+image: /img/posts/20261130/cover-masked.png
 hide_cover: true  # the cover repeats the title; keep it for cards and link previews only
-image_alt: "Four TPU chips, each with only a few of its experts active"
+image_alt: "A grid of attention cells running off the frame: only the first few columns, the real tokens, are lit, and the masked rest fades into the dark"
 tags: [TPU, vLLM, MoE, Speculative Decoding, TorchTPU]
 ---
 *This post is my project for the TorchTPU Sprint 2026, a Google program in which Google Developer
