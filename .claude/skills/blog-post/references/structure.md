@@ -35,7 +35,8 @@ Read the material and answer three questions:
 
 1. **What changed in the author's head?** A wrong belief replaced (investigation), a number moved
    (optimization), a system understood (explainer), two options weighed (comparison), a claim
-   formed (essay), a task learned (tutorial), an attempt that failed (postmortem).
+   formed (claim and evidence), a task learned (tutorial), an attempt that failed (postmortem). A
+   grid of numbers that is itself the product is a benchmark report (question 3).
 2. **What does the reader leave with?** A way to diagnose, a recipe, a mental model, a decision
    rule, a point of view, working code, a warning.
 3. **How final are the numbers?** Results that are the product (benchmark report) need a
@@ -159,7 +160,8 @@ The core section is the longest and holds the main figure.
 
 ## Opening and ending
 
-Opening, in order (drop what doesn't apply):
+Opening, in order (drop what doesn't apply). A claim-and-evidence post opens with its own arc
+instead: who I am in this context, the claim, then a photo if there is one.
 
 1. *An italic line* when the work belongs to a program, with one clause saying what the program is.
 2. The hook: what the thing is in plain terms, and the question.
@@ -170,7 +172,9 @@ Opening, in order (drop what doesn't apply):
 6. Optionally a short command block for readers who only want the recipe.
 
 Ending, chosen by style: lessons that transfer (investigation, journey), a decision guide
-(comparison), a model summary (explainer), takeaways (claim and evidence), next steps (tutorial).
+(comparison), a model summary (explainer), how to rerun and what the numbers don't cover
+(benchmark report), takeaways and where to start (claim and evidence), next steps (tutorial),
+what we would do differently and what still might work (postmortem).
 Then, as they apply:
 
 - **What's left:** honest and specific.
