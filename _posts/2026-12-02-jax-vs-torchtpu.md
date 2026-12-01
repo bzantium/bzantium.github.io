@@ -226,9 +226,9 @@ as 5.
 The GPT exposed a second problem. Of torch.compile's 42.3 ms step, the TPU was busy for 41 ms, and 24 ms of that were `copy`,
 `as_strided_inverse` and `as_strided` operations: layout changes around
 `F.scaled_dot_product_attention`. The compiled program names where they come from: the HLO
-metadata ties 12 copies in the forward and 48 in the backward to the attention op's
-`as_strided_inverse`, the step that turns its strided views of q, k and v into real tensors
-(StableHLO, the form TorchTPU hands to XLA, has no strided views). With attention written
+metadata ties 12 copies in the forward and 48 in the backward to the attention op, most of them
+to its `as_strided_inverse` (StableHLO, the form TorchTPU hands to XLA, has no strided views, so
+views become copies), and with attention written out none of them appear. With attention written
 as a plain matmul, softmax and matmul, the copies dropped to 5.8 ms and the step from 42.3 to
 21.4 ms. (`torch.optim.AdamW` under torch.compile also needed `capturable=True`, or the compiled
 graph got a CPU tensor for the step counter.)
