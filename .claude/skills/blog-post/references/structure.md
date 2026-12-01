@@ -2,9 +2,20 @@
 
 ## What makes a good post here
 
-Taken from well-read technical writing (Horace He's "Making Deep Learning Go Brrrr", Thinking
-Machines' nondeterminism post, vLLM and SGLang performance posts, Character.AI's inference post)
-and from what worked in the two reference posts:
+Taken from well-read technical writing and from what worked in the two reference posts. Read one
+or two of these before planning a post of the same kind; each is good at something specific:
+
+| Post | What to take from it |
+|---|---|
+| [Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html) (Horace He) | A mental model first (compute, memory, overhead), then every later claim refers back to it. The model for Skeleton C. |
+| [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) (Thinking Machines) | Opens on a puzzle, rejects the common explanation with an experiment, then builds the real one. Ships a companion library. |
+| [Accelerating Generative AI with PyTorch II: GPT, Fast](https://pytorch.org/blog/accelerating-generative-ai-2/) (PyTorch) | One baseline number, then one technique per section, each with its gain and its code. The model for a step-by-step speedup story. |
+| [Optimizing AI Inference at Character.AI](https://research.character.ai/optimizing-inference/) | Short, decision-focused: what they changed, why it mattered at their scale, the result. |
+| [ThunderKittens](https://hazyresearch.stanford.edu/blog/2024-05-12-tk) (Hazy Research) | Explains hardware (H100 units, memory) in plain words with a personal voice before showing the kernel. |
+| [How to Scale Your Model](https://jax-ml.github.io/scaling-book/) (JAX team) | TPU hardware explained with numbers and rooflines; the reference to link for TPU parts. |
+| [vLLM v0.6.0 performance update](https://blog.vllm.ai/2024/09/05/perf-update.html), [SGLang Llama 3 benchmarks](https://lmsys.org/blog/2024-07-25-sglang-llama3/) | Benchmark posts: setup stated up front, reproducible commands, results per load. |
+
+What they share:
 
 - **One question carries the post.** "Why is FP8 slower than BF16?", "Why is attention half the
   step for a 256-token request?" The open question is what makes the reader keep going.
@@ -63,6 +74,29 @@ Ending (in "Where it ended up"):
   saying what that run produced and how it differs from the post's numbers.
 - "Further reading": 3-6 official links.
 
+## Skeleton B: event recap or experience post
+
+Reference: `_posts/2025-08-20-google-io-connect-china-2025.md`.
+
+1. **Who I am in this context** (one or two sentences: what I do with the technology).
+2. **The event and the one idea I brought home**, stated as a claim. "The rest of this post is the
+   evidence for it."
+3. Photo.
+4. **Context for readers who weren't there:** what kind of event, who it was for, what the main
+   stage covered. One paragraph.
+5. **Two or three sections, each one part of the claim.** Headings are claims or quoted
+   misconceptions ("The first barrier: 'JAX is for researchers'"). Each section: the concept the
+   reader takes away, a runnable code sample, a link to the official guide, and how it connects to
+   the author's own work.
+6. **"What I'm taking home":** three bold one-sentence takeaways, each with a short paragraph.
+   One may be personal (being there in person, the GDE role).
+7. Photo.
+8. **"Here's where I'd start":** three bullets, each a first action plus an official link.
+9. A one-line thanks.
+
+Recap don'ts: session-by-session lists, schedules and venue logistics, promotional adjectives
+without evidence.
+
 ## Skeleton C: comparison or explainer (how X and Y work on Z)
 
 For posts that explain a system and compare two ways of using it, e.g. "How differently do JAX and
@@ -91,29 +125,6 @@ Rules for this type:
   a dumped graph. Timings answer "how much"; the mechanism answers "why", which is the point here.
 - **End with guidance**, not a score: "If your code does X, expect Y; do Z."
 
-## Skeleton B: event recap or experience post
-
-Reference: `_posts/2025-08-20-google-io-connect-china-2025.md`.
-
-1. **Who I am in this context** (one or two sentences: what I do with the technology).
-2. **The event and the one idea I brought home**, stated as a claim. "The rest of this post is the
-   evidence for it."
-3. Photo.
-4. **Context for readers who weren't there:** what kind of event, who it was for, what the main
-   stage covered. One paragraph.
-5. **Two or three sections, each one part of the claim.** Headings are claims or quoted
-   misconceptions ("The first barrier: 'JAX is for researchers'"). Each section: the concept the
-   reader takes away, a runnable code sample, a link to the official guide, and how it connects to
-   the author's own work.
-6. **"What I'm taking home":** three bold one-sentence takeaways, each with a short paragraph.
-   One may be personal (being there in person, the GDE role).
-7. Photo.
-8. **"Here's where I'd start":** three bullets, each a first action plus an official link.
-9. A one-line thanks.
-
-Recap don'ts: session-by-session lists, schedules and venue logistics, promotional adjectives
-without evidence.
-
 ## One post or a series
 
 Split when the material holds two stories that each have their own question and their own
@@ -135,7 +146,8 @@ part, and no "stay tuned" promises without a plan.
 - **Subtitle** carries the concrete specifics: model, hardware, software. An event recap may put
   the event in the title after a colon instead ("...: Notes from Google I/O Connect China 2025"),
   since the event name is what readers search for; the subtitle then names the topics.
-- **Description** (cards, search, link previews): one sentence with the 2-3 concrete findings.
+- **Description** (cards, search, link previews): one sentence with the one or two concrete
+  findings, about 160 characters or less (see `references/site.md`).
 - Offer 3-4 candidates with a recommendation; the user decides.
 
 ## TL;DR

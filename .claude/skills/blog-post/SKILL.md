@@ -51,8 +51,8 @@ Follow these steps in order. Do not skip step 2: the user wants to agree on the 
    final with `<!-- FINAL -->` and list them for the user.
 4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
    Make charts with plotkit (load the `plotkit` skill), in the companion repo's
-   `analysis/plots.py`; a post without a companion repo (an event recap) keeps its figure script
-   in the scratchpad.
+   `analysis/plots.py`; a post without a companion repo (an event recap) keeps its figure and
+   cover scripts in the blog repo under `scripts/posts/<slug>/` (Jekyll skips `scripts/`).
 5. **Verify.** Run every code block and every command in "Try it yourself" as written (on the real
    hardware for TPU commands, or say in the post what was and wasn't run). Check numbers against
    the results file, and links resolve.
