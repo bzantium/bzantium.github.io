@@ -10,14 +10,14 @@
 
 ```yaml
 ---
-title: "The Bottleneck Wasn't the Experts"
-subtitle: "Serving Gemma 4 MoE on TPU v6e with vLLM-TorchTPU"
+title: "The finding, the question or the claim"
+subtitle: "The specifics: model, hardware, software"
 description: "One sentence with the one or two concrete findings, for cards and link previews."
-date: 2026-11-29 15:00:00 +0900
-image: /img/posts/20261130/cover.png
+date: 2026-12-01 15:00:00 +0900
+image: /img/posts/20261201/cover.png
 image_alt: "What the cover shows"
 hide_cover: true      # optional: keep the cover for cards and previews but not above the post
-tags: [TPU, vLLM, MoE]
+tags: [TPU, JAX]
 ---
 ```
 
@@ -40,18 +40,32 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 ## Cover image
 
 - 1600x900 PNG (16:9), used for the post header, cards on the home page and link previews.
-- Event recaps use a photo from the event (the I/O Connect post uses its group photo, processed
-  like any other photo below). Posts with experiments or explanations use a drawn cover:
-- An original illustration of the post's one idea (Gemma: four TPU chips with only a few experts
-  active). No third-party logos, no screenshot of a chart.
+- A post about an event or a place may use a photo from it (processed like any other photo
+  below). Every other post uses a drawn cover.
+- **Draw the post's one idea**, not the post's topic in general and not a chart screenshot. No
+  third-party logos. Ask: what single picture would make a reader who only sees the card get the
+  point?
+- **Use plotkit's covers** (v0.3.0 or later; the `plotkit` skill's Covers section): eight layouts
+  in `examples/covers.py` (`panel`, `hero_number`, `split`, `field`, `blueprint`, `isometric`,
+  `macro`, `type_only`) and seven surfaces (`night`, `ink`, `paper`, `mint`, `blueprint`,
+  `indigo`, `signal`). Pick the layout from the idea: a number the reader will repeat →
+  `hero_number`; two ways of doing one thing → `split`; a part taken apart → `blueprint`; layers
+  or memory → `isometric`; a single big measurement → `macro`; a failure or one word →
+  `type_only`; a change across a whole system → `field`; one mechanism in a few cards → `panel`.
+- **Vary it across posts.** Look at the latest covers on the home page first, and don't reuse
+  the previous post's layout or surface. The look stays one blog through plotkit's fonts and
+  colors, not through one layout.
 - Draw it with code so it can be redrawn: `analysis/cover.py` in the companion repo, or
-  `scripts/posts/<slug>/cover.py` in the blog repo when there is none. Use plotkit colors and
-  fonts. Keep the composition centered with balanced margins.
-- Keep it simple, but not empty. When the user found the Gemma cover too bare after text was
-  removed, the fix was a fuller illustration, not more words.
+  `scripts/posts/<slug>/cover.py` in the blog repo when there is none.
+- One PNG, no dark pair: the front matter `image:` takes a single file.
+- Compose with balanced margins and keep text 8 units (80 px) from the edges, where cards and
+  previews may crop.
+- Keep it simple, but not empty: when a cover looks bare, draw a fuller picture, don't add words.
 - If the cover repeats the title, set `hide_cover: true`: it stays on cards and previews but not
   above the post.
-- Show the user two or three candidates (`image_alt` describes what is drawn).
+- Show the user two or three candidates that differ in layout and surface, on one
+  `pk.contact_sheet` (its thumbnail row shows how each reads as a card). `image_alt` describes
+  what is drawn.
 
 ## Photos
 
