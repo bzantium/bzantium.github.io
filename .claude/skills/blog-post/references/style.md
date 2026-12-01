@@ -4,8 +4,8 @@
 
 - First person singular. Past tense for what happened ("I profiled one decode step"), present tense
   for how things work ("The v6e matrix unit multiplies BF16 and INT8").
-- The reader is technical but new to this specific stack. Define each term at first use (MoE, MXU,
-  EP, MTP, GDE ...) and then keep one name per thing (block, not tile or chunk).
+- The reader is technical but new to this specific stack. Define each term and acronym at first
+  use and then keep one name per thing (block, not tile or chunk).
 - Calm and specific. Confidence comes from evidence, not adjectives.
 - Personal sentences are allowed and welcome, but only ones the user said or confirmed.
 
@@ -25,7 +25,7 @@
 - A comparison in one table or sentence comes from one machine and one software version. If not,
   the text says so.
 - Thousands with commas (5,346). Times in ms or µs. Gains as % or x against a named baseline
-  ("2,025 → 5,346 output tokens/s at 64 requests (2.6x)").
+  ("1,200 → 3,000 tokens/s at 64 requests (2.5x)").
 - Say what was measured: dataset, concurrency, input/output lengths, which pass (warm).
 - How the numbers were taken (warm passes, repeats, versions) is in `references/repo.md`; the post
   states the method once, in the setup section.
@@ -42,8 +42,8 @@
 - Charts are made with plotkit (https://github.com/bzantium/plotkit; the `plotkit` skill says
   which template fits).
 - Light and dark versions (`name.png`, `name-dark.png`), same fonts as the site.
-- Alt text states the finding, not "chart of X" ("Under TP=4 each chip's 176-wide expert slice
-  leaves 31% of a 256-wide MXU tile empty").
+- Alt text states the finding, not "chart of X" ("Batch 64 reaches 3,000 tokens/s, 2.5x the
+  baseline; the gain flattens after batch 32").
 - Charts follow the `dataviz` rules that plotkit already applies: one y-axis, fixed categorical
   order, 2px lines, a legend for two or more series, gray for baselines.
 - Diagrams that explain a mechanism (a tile, a block, a bucket) are worth more than another
@@ -53,14 +53,15 @@
 ## Code
 
 - Every block runs when pasted: imports, example data, versions that exist today.
-- Run it. For JAX multi-device examples on CPU:
-  `XLA_FLAGS=--xla_force_host_platform_device_count=4`.
+- Run it. If the real hardware isn't at hand, run what can run elsewhere (for JAX multi-device
+  examples on CPU: `XLA_FLAGS=--xla_force_host_platform_device_count=4`) and say in the post what
+  was not run.
 - Comments explain the non-obvious line, not every line.
 - Long shell blocks: comment why an env var is there and when it stops being needed.
 
 ## Links
 
-- Link each PR at its first mention and again in the Upstream table.
+- Link each PR at its first mention and again in the Upstream table, if the post has one.
 - Prefer official docs and the primary source. Put 3-6 in "Further reading".
 
 ## Leave out
