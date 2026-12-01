@@ -1,0 +1,367 @@
+---
+title: Stats
+description: Who reads this blog, and how they find it.
+permalink: /stats/
+prose: false
+wide: true
+noindex: true
+sitemap: false
+---
+{%- comment -%}
+Not linked from the navigation. .github/workflows/stats.yml fetches the numbers
+from GoatCounter and publishes stats.json on the stats-data branch. For a local
+preview with other data, open /stats/?src=<url of a stats.json>.
+{%- endcomment -%}
+<div class="st" id="st" data-src="https://raw.githubusercontent.com/bzantium/bzantium.github.io/stats-data/stats.json">
+  <div class="st-toolbar">
+    <div class="st-range" role="radiogroup" aria-label="Date range">
+      <button type="button" role="radio" data-range="7d" aria-checked="false">7 days</button>
+      <button type="button" role="radio" data-range="30d" aria-checked="true">30 days</button>
+      <button type="button" role="radio" data-range="all" aria-checked="false">All time</button>
+    </div>
+    <span class="st-updated" id="st-updated"></span>
+  </div>
+
+  <p class="st-empty" id="st-status">Loading…</p>
+
+  <div class="st-body" id="st-body" hidden>
+    <div class="st-kpis">
+      <div class="st-kpi">
+        <span class="st-kpi-label">Visitors</span>
+        <span class="st-kpi-value" id="kpi-visitors"></span>
+        <span class="st-kpi-delta" id="kpi-delta"></span>
+      </div>
+      <div class="st-kpi">
+        <span class="st-kpi-label">Daily average</span>
+        <span class="st-kpi-value" id="kpi-avg"></span>
+        <span class="st-kpi-sub" id="kpi-peak"></span>
+      </div>
+      <div class="st-kpi">
+        <span class="st-kpi-label">Top post</span>
+        <a class="st-kpi-text" id="kpi-post"></a>
+        <span class="st-kpi-sub" id="kpi-post-n"></span>
+      </div>
+      <div class="st-kpi">
+        <span class="st-kpi-label">Top source</span>
+        <span class="st-kpi-text" id="kpi-source"></span>
+        <span class="st-kpi-sub" id="kpi-source-n"></span>
+      </div>
+    </div>
+
+    <section class="st-card">
+      <header class="st-card-head"><h2>Visitors per day</h2></header>
+      <div class="st-chart" id="st-chart" tabindex="0" role="img"></div>
+      <details class="st-data">
+        <summary>Show data</summary>
+        <table class="st-table"><thead><tr><th>Day</th><th class="num">Visitors</th></tr></thead><tbody id="st-chart-table"></tbody></table>
+      </details>
+    </section>
+
+    <section class="st-card">
+      <header class="st-card-head"><h2>Posts</h2><span>Visitors</span></header>
+      <ol class="st-list" id="st-posts"></ol>
+    </section>
+
+    <div class="st-grid">
+      <section class="st-card">
+        <header class="st-card-head"><h2>Sources</h2><span>Visitors</span></header>
+        <ol class="st-list" id="st-sources"></ol>
+      </section>
+      <section class="st-card">
+        <header class="st-card-head"><h2>Countries</h2><span>Visitors</span></header>
+        <ol class="st-list" id="st-countries"></ol>
+      </section>
+      <section class="st-card">
+        <header class="st-card-head"><h2>Other pages</h2><span>Visitors</span></header>
+        <ol class="st-list" id="st-pages"></ol>
+      </section>
+      <section class="st-card">
+        <header class="st-card-head">
+          <h2>Devices</h2>
+          <div class="st-tabs" role="tablist" aria-label="Device breakdown">
+            <button type="button" role="tab" data-device="browsers" aria-selected="true">Browser</button>
+            <button type="button" role="tab" data-device="systems" aria-selected="false">OS</button>
+            <button type="button" role="tab" data-device="sizes" aria-selected="false">Screen</button>
+          </div>
+        </header>
+        <ol class="st-list" id="st-devices"></ol>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.STATS_POSTS = {
+    {%- for p in site.posts -%}
+    {{ p.url | jsonify }}: {{ p.title | jsonify }}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  };
+</script>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("st");
+  var fmt = new Intl.NumberFormat("en-US");
+  var compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+  var NS = "http://www.w3.org/2000/svg";
+  var DAY = 86400000;
+  var state = { range: "30d", device: "browsers", data: null };
+  try { state.range = localStorage.getItem("stats-range") || state.range; } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function dayStr(t) { return new Date(t).toISOString().slice(0, 10); }
+  function niceDay(s, withYear) {
+    return new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
+  }
+  function flag(code) {
+    if (!/^[A-Z]{2}$/.test(code || "")) return "";
+    return String.fromCodePoint.apply(null, code.split("").map(function (c) { return 127397 + c.charCodeAt(0); })) + " ";
+  }
+  function normPath(p) {
+    p = (p || "").split("?")[0].split("#")[0].replace(/index\.html$/, "");
+    if (p.slice(-1) !== "/" && p.indexOf(".") < 0) p += "/";
+    return p;
+  }
+
+  // Every day from `since` to the last update, with zeros for days without visits.
+  function series(d) {
+    var counts = {};
+    (d.daily || []).forEach(function (x) { counts[x.day] = x.count; });
+    var out = [], end = Date.parse(d.generated.slice(0, 10) + "T00:00:00Z");
+    for (var t = Date.parse(d.since + "T00:00:00Z"); t <= end; t += DAY) {
+      var s = dayStr(t);
+      out.push({ day: s, count: counts[s] || 0 });
+    }
+    return out;
+  }
+  function window_(all, range) {
+    var n = range === "7d" ? 7 : range === "30d" ? 30 : all.length;
+    return { cur: all.slice(-n), prev: all.length >= 2 * n && range !== "all" ? all.slice(-2 * n, -n) : null };
+  }
+  function sum(a) { return a.reduce(function (s, x) { return s + x.count; }, 0); }
+
+  function list(ol, rows, opts) {
+    opts = opts || {};
+    ol.textContent = "";
+    if (!rows.length) { ol.appendChild(el("li", "st-none", "No visitors in this range yet.")); return; }
+    var total = opts.total || rows.reduce(function (s, r) { return s + r.count; }, 0) || 1;
+    var max = rows[0].count || 1;
+    rows.slice(0, opts.limit || 10).forEach(function (r) {
+      var li = el("li");
+      var bar = el("span", "st-bar");
+      bar.style.width = Math.max(1.5, (100 * r.count) / max) + "%";
+      li.appendChild(bar);
+      var name;
+      if (r.href) { name = el("a", "st-name", r.label); name.href = r.href; }
+      else name = el("span", "st-name", r.label);
+      name.title = r.label;
+      li.appendChild(name);
+      li.appendChild(el("span", "st-share", Math.round((100 * r.count) / total) + "%"));
+      li.appendChild(el("span", "st-count", fmt.format(r.count)));
+      ol.appendChild(li);
+    });
+  }
+
+  function chart(days) {
+    var box = $("st-chart");
+    box.textContent = "";
+    var w = Math.max(280, box.clientWidth), h = w < 560 ? 200 : 260;
+    var m = { t: 12, r: 8, b: 26, l: 40 };
+    var iw = w - m.l - m.r, ih = h - m.t - m.b;
+    var max = Math.max.apply(null, days.map(function (d) { return d.count; }));
+    // Clean ticks: 0 plus three steps of 1, 2 or 5 x 10^k.
+    var raw = Math.max(1, max) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 5, 10].map(function (k) { return k * mag; }).find(function (s) { return s >= raw; });
+    step = Math.max(1, step);
+    var top = step * Math.max(1, Math.ceil(max / step));
+    var x = function (i) { return m.l + (days.length === 1 ? iw / 2 : (i * iw) / (days.length - 1)); };
+    var y = function (v) { return m.t + ih - (v / top) * ih; };
+
+    var s = svg("svg", { viewBox: "0 0 " + w + " " + h, width: w, height: h });
+    for (var v = 0; v <= top; v += step) {
+      s.appendChild(svg("line", { class: "st-grid-line", x1: m.l, x2: w - m.r, y1: y(v), y2: y(v) }));
+      var tl = svg("text", { class: "st-axis", x: m.l - 8, y: y(v) + 4, "text-anchor": "end" });
+      tl.textContent = v >= 10000 ? compact.format(v) : fmt.format(v);
+      s.appendChild(tl);
+    }
+    var ticks = Math.min(days.length, w < 560 ? 3 : 6);
+    for (var k = 0; k < ticks; k++) {
+      var i = ticks === 1 ? 0 : Math.round((k * (days.length - 1)) / (ticks - 1));
+      var xl = svg("text", { class: "st-axis", x: x(i), y: h - 6, "text-anchor": k === 0 ? "start" : k === ticks - 1 ? "end" : "middle" });
+      xl.textContent = niceDay(days[i].day);
+      s.appendChild(xl);
+    }
+    var pts = days.map(function (d, i) { return x(i).toFixed(1) + "," + y(d.count).toFixed(1); });
+    if (days.length > 1) {
+      s.appendChild(svg("path", { class: "st-area", d: "M" + x(0) + "," + y(0) + "L" + pts.join("L") + "L" + x(days.length - 1) + "," + y(0) + "Z" }));
+      s.appendChild(svg("path", { class: "st-line", d: "M" + pts.join("L") }));
+    }
+    var last = days.length - 1;
+    s.appendChild(svg("circle", { class: "st-dot", cx: x(last), cy: y(days[last].count), r: 4 }));
+
+    var cross = svg("line", { class: "st-cross", y1: m.t, y2: m.t + ih, visibility: "hidden" });
+    var hover = svg("circle", { class: "st-dot", r: 4, visibility: "hidden" });
+    s.appendChild(cross);
+    s.appendChild(hover);
+    box.appendChild(s);
+
+    var tip = el("div", "st-tip");
+    tip.hidden = true;
+    var tv = el("strong"), td = el("span");
+    tip.appendChild(tv); tip.appendChild(td);
+    box.appendChild(tip);
+
+    var cur = null;
+    function at(i) {
+      i = Math.max(0, Math.min(last, i));
+      cur = i;
+      var d = days[i], cx = x(i), cy = y(d.count);
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
+      hover.setAttribute("cx", cx); hover.setAttribute("cy", cy);
+      cross.setAttribute("visibility", "visible"); hover.setAttribute("visibility", "visible");
+      tv.textContent = fmt.format(d.count) + (d.count === 1 ? " visitor" : " visitors");
+      td.textContent = niceDay(d.day, true);
+      tip.hidden = false;
+      var tw = tip.offsetWidth, left = cx + 12;
+      if (left + tw > w) left = cx - tw - 12;
+      tip.style.left = left + "px";
+      tip.style.top = Math.max(0, cy - 44) + "px";
+    }
+    function off() {
+      cur = null; tip.hidden = true;
+      cross.setAttribute("visibility", "hidden"); hover.setAttribute("visibility", "hidden");
+    }
+    box.onpointermove = function (e) {
+      var r = s.getBoundingClientRect();
+      var px = ((e.clientX - r.left) / r.width) * w;
+      at(Math.round(((px - m.l) / iw) * last));
+    };
+    box.onpointerleave = off;
+    box.onblur = off;
+    box.onkeydown = function (e) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        at((cur == null ? last : cur) + (e.key === "ArrowLeft" ? -1 : 1));
+      } else if (e.key === "Escape") off();
+    };
+    box.setAttribute("aria-label", "Visitors per day from " + niceDay(days[0].day, true) + " to " + niceDay(days[last].day, true) + ", peak " + fmt.format(max) + ". Use the arrow keys to read each day.");
+
+    var tb = $("st-chart-table");
+    tb.textContent = "";
+    days.slice().reverse().forEach(function (d) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, niceDay(d.day, true)));
+      tr.appendChild(el("td", "num", fmt.format(d.count)));
+      tb.appendChild(tr);
+    });
+  }
+
+  function render() {
+    var d = state.data, all = series(d), win = window_(all, state.range);
+    var days = win.cur, from = days[0].day;
+    var visitors = sum(days);
+
+    $("kpi-visitors").textContent = fmt.format(visitors);
+    var delta = $("kpi-delta");
+    delta.className = "st-kpi-delta";
+    if (win.prev && sum(win.prev) > 0) {
+      var p = sum(win.prev), pct = Math.round((100 * (visitors - p)) / p);
+      delta.textContent = (pct > 0 ? "▲ " : pct < 0 ? "▼ " : "") + Math.abs(pct) + "% vs previous " + (state.range === "7d" ? "7" : "30") + " days";
+      delta.classList.add(pct > 0 ? "up" : pct < 0 ? "down" : "flat");
+    } else {
+      delta.textContent = "Since " + niceDay(from, true);
+    }
+    $("kpi-avg").textContent = fmt.format(Math.round((visitors / days.length) * 10) / 10);
+    var peak = days.reduce(function (a, b) { return b.count > a.count ? b : a; }, days[0]);
+    $("kpi-peak").textContent = peak.count ? "Peak " + fmt.format(peak.count) + " on " + niceDay(peak.day) : "No peak yet";
+
+    // Pages: sum each path's daily counts inside the range, then split posts from other pages.
+    var titles = window.STATS_POSTS || {}, merged = {};
+    (d.pages || []).forEach(function (pg) {
+      var path = normPath(pg.path), n = 0;
+      for (var k in pg.days) if (k >= from) n += pg.days[k];
+      if (!n) return;
+      merged[path] = (merged[path] || 0) + n;
+    });
+    var posts = [], other = [];
+    Object.keys(merged).sort(function (a, b) { return merged[b] - merged[a]; }).forEach(function (path) {
+      var row = { label: titles[path] || (path === "/" ? "Home" : path), href: path, count: merged[path] };
+      (titles[path] ? posts : other).push(row);
+    });
+    list($("st-posts"), posts, { total: visitors });
+    list($("st-pages"), other, { total: visitors });
+    var kp = $("kpi-post");
+    if (posts.length) { kp.textContent = posts[0].label; kp.href = posts[0].href; $("kpi-post-n").textContent = fmt.format(posts[0].count) + " visitors"; }
+    else { kp.textContent = "None yet"; kp.removeAttribute("href"); $("kpi-post-n").textContent = ""; }
+
+    var r = (d.ranges || {})[state.range] || {};
+    var sources = (r.toprefs || []).map(function (x) { return { label: x.name || "Direct or unknown", count: x.count }; });
+    list($("st-sources"), sources, { total: visitors });
+    $("kpi-source").textContent = sources.length ? sources[0].label : "None yet";
+    $("kpi-source-n").textContent = sources.length ? fmt.format(sources[0].count) + " visitors" : "";
+    list($("st-countries"), (r.locations || []).map(function (x) { return { label: flag(x.id) + (x.name || "Unknown"), count: x.count }; }), { total: visitors });
+    renderDevices();
+
+    chart(days);
+  }
+
+  function renderDevices() {
+    var r = (state.data.ranges || {})[state.range] || {};
+    list($("st-devices"), (r[state.device] || []).map(function (x) { return { label: x.name || "Unknown", count: x.count }; }));
+  }
+
+  function select(group, attr, value) {
+    root.querySelectorAll(group + " button").forEach(function (b) {
+      var on = b.getAttribute(attr) === value;
+      b.setAttribute(b.getAttribute("role") === "tab" ? "aria-selected" : "aria-checked", on ? "true" : "false");
+    });
+  }
+
+  root.querySelectorAll(".st-range button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.range = b.getAttribute("data-range");
+      try { localStorage.setItem("stats-range", state.range); } catch (e) {}
+      select(".st-range", "data-range", state.range);
+      if (state.data) render();
+    });
+  });
+  root.querySelectorAll(".st-tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.device = b.getAttribute("data-device");
+      select(".st-tabs", "data-device", state.device);
+      if (state.data) renderDevices();
+    });
+  });
+  select(".st-range", "data-range", state.range);
+
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (state.data) chart(window_(series(state.data), state.range).cur); }, 120);
+  });
+
+  var src = new URLSearchParams(location.search).get("src") || root.getAttribute("data-src");
+  fetch(src + (src.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (data) {
+      state.data = data;
+      var mins = Math.max(0, Math.round((Date.now() - Date.parse(data.generated)) / 60000));
+      $("st-updated").textContent = "Updated " + (mins < 1 ? "just now" : mins < 60 ? mins + " min ago" : mins < 2880 ? Math.round(mins / 60) + " h ago" : Math.round(mins / 1440) + " days ago");
+      $("st-status").hidden = true;
+      $("st-body").hidden = false;
+      render();
+    })
+    .catch(function () { $("st-status").textContent = "No statistics yet. They appear after the first update."; });
+})();
+</script>

@@ -98,5 +98,6 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+  - scripts
   - node_modules
   - .jekyll-cache

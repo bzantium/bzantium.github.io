@@ -1,0 +1,41 @@
+name: Stats
+
+# Fetch GoatCounter statistics every six hours and publish them as stats.json on the
+# `stats-data` branch, which /stats/ reads. Keeping the data off `main` avoids a
+# daily commit and site rebuild.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/goatcounter_stats.py
+      - .github/workflows/stats.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch statistics
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: python3 scripts/goatcounter_stats.py "$RUNNER_TEMP/stats.json"
+      - name: Publish to the stats-data branch
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf out && mkdir out && cd out
+          git init -q -b stats-data
+          cp ../stats.json .
+          git add stats.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Update stats"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stats-data

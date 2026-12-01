@@ -651,3 +651,84 @@ html.has-lightbox { overflow: hidden; }
 .cta-title { margin: 0 0 4px !important; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 .cta-text { margin: 0 !important; color: var(--text-2); font-size: 15px; line-height: 1.65; max-width: 520px; }
 .cta .button { gap: 8px; align-items: center; flex-shrink: 0; }
+
+
+/* ── Stats (/stats/) ─────────────────────────── */
+.st { --st-gap: 16px; }
+.st-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 20px; }
+.st-range, .st-tabs { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-soft); }
+.st-range button, .st-tabs button {
+  font: inherit; font-size: 0.85rem; font-weight: 550; color: var(--text-2); background: transparent;
+  border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: background .15s, color .15s;
+}
+.st-tabs button { font-size: 0.78rem; padding: 4px 10px; }
+.st-range button:hover, .st-tabs button:hover { color: var(--text); }
+.st-range button[aria-checked="true"], .st-tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.st-range button:focus-visible, .st-tabs button:focus-visible, .st-chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-updated, .st-empty { color: var(--text-3); font-size: 0.85rem; }
+.st-empty { padding: 48px 0; text-align: center; }
+
+.st-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--st-gap); margin: 0 0 var(--st-gap); }
+.st-kpi { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.st-kpi-label { color: var(--text-3); font-size: 0.8rem; font-weight: 500; }
+.st-kpi-value { font-size: 2rem; line-height: 1.1; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.st-kpi-text { font-size: 1rem; line-height: 1.35; font-weight: 600; color: var(--text); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+a.st-kpi-text[href]:hover { color: var(--accent-text); }
+.st-kpi-sub, .st-kpi-delta { color: var(--text-3); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.st-kpi-delta.up { color: #15803d; }
+.st-kpi-delta.down { color: #b91c1c; }
+
+.st-card { padding: 20px; margin: 0 0 var(--st-gap); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-width: 0; }
+.st-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.st-card-head h2 { font-size: 0.95rem; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+.st-card-head > span { color: var(--text-3); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--st-gap); }
+
+.st-chart { position: relative; margin: 0 -4px; border-radius: var(--radius-sm); touch-action: pan-y; }
+.st-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.st-grid-line { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }
+.st-axis { fill: var(--text-3); font: 11px var(--font-mono); }
+.st-area { fill: var(--accent); fill-opacity: 0.1; }
+.st-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.st-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.st-cross { stroke: var(--text-3); stroke-width: 1; shape-rendering: crispEdges; }
+.st-tip {
+  position: absolute; pointer-events: none; display: flex; flex-direction: column; gap: 2px; white-space: nowrap;
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-lg);
+}
+.st-tip[hidden] { display: none; }
+.st-tip strong { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.st-tip span { color: var(--text-3); font-size: 0.75rem; }
+.st-data { margin-top: 12px; font-size: 0.85rem; }
+.st-data summary { color: var(--text-3); cursor: pointer; width: fit-content; }
+.st-data summary:hover { color: var(--text); }
+.st-data[open] .st-table { margin-top: 8px; }
+.st-table { width: 100%; max-width: 360px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.st-table th { text-align: left; color: var(--text-3); font-weight: 500; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.st-table td { padding: 4px 0; border-bottom: 1px solid var(--border); }
+.st-table .num { text-align: right; }
+
+.st-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.st-list li { position: relative; display: flex; align-items: center; gap: 12px; padding: 7px 10px; font-size: 0.9rem; border-radius: var(--radius-sm); }
+.st-list li:hover .st-bar { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.st-bar { position: absolute; inset: 0 auto 0 0; background: var(--accent-soft); border-radius: var(--radius-sm); transition: width .4s ease, background .15s; }
+.st-name, .st-share, .st-count { position: relative; }
+.st-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); text-decoration: none; }
+a.st-name:hover { color: var(--accent-text); }
+.st-share { color: var(--text-3); font-size: 0.8rem; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+.st-count { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+.st-none { color: var(--text-3); font-size: 0.85rem; padding: 8px 10px; }
+
+:root[data-theme="dark"] .st-kpi-delta.up { color: #4ade80; }
+:root[data-theme="dark"] .st-kpi-delta.down { color: #f87171; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .st-kpi-delta.up { color: #4ade80; }
+  :root:not([data-theme="light"]) .st-kpi-delta.down { color: #f87171; }
+}
+@media (max-width: 860px) { .st-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .st-grid { grid-template-columns: 1fr; }
+  .st-card { padding: 16px; }
+  .st-kpi { padding: 14px 16px; }
+  .st-kpi-value { font-size: 1.6rem; }
+}
