@@ -12,42 +12,23 @@ layout: default
 </section>
 
 {%- comment -%} Featured: posts with `featured: true` in front matter, newest first, up to 5.
-     With none flagged, the 5 newest. The layout follows the count, so no cell is left empty:
-     1 = one wide card; 2, 3 or 4 = equal cards in a row; 5 = a large card and a 2x2 block.
-     Every cover keeps its 16:9, so none is cropped. {%- endcomment -%}
+     With none flagged, the 5 newest. At most two cards per row: with an odd count the newest
+     takes a full-width row of its own and the rest go in pairs; with an even count all go in
+     pairs. Every cover keeps its 16:9, so none is cropped. {%- endcomment -%}
 {%- assign featured = site.posts | where: "featured", true -%}
 {%- if featured.size == 0 -%}{%- assign featured = site.posts -%}{%- endif -%}
 {%- assign featured_urls = "" -%}
 {%- assign n_featured = featured.size -%}{%- if n_featured > 5 -%}{%- assign n_featured = 5 -%}{%- endif -%}
+{%- assign odd = n_featured | modulo: 2 -%}
 {%- if featured.size > 0 -%}
 <section class="container section">
   <div class="section-head">
     <h2 class="section-title">Featured</h2>
   </div>
-  <div class="bento n-{{ n_featured }}{% if n_featured == 1 %} is-single{% endif %}">
+  <div class="bento{% if n_featured == 1 %} is-single{% elsif odd == 1 %} is-odd{% endif %}">
     {%- for post in featured limit: 5 -%}
-      {%- assign featured_urls = featured_urls | append: post.url | append: "|" -%}
-      {%- if n_featured >= 2 and n_featured <= 4 %}
+      {%- assign featured_urls = featured_urls | append: post.url | append: "|" %}
     {% include post-card.html post=post featured=true %}
-      {%- elsif forloop.first -%}
-    {% include post-card.html post=post featured=true %}
-        {%- if forloop.length > 4 %}
-    <div class="bento-side side-{{ forloop.length | minus: 1 }}">
-        {%- endif -%}
-      {%- else %}
-      <article class="mini-card">
-        {%- if post.image %}
-        <img src="{{ post.image | relative_url }}" alt="" loading="lazy" decoding="async">
-        {%- endif %}
-        <div class="mini-card-body">
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-          <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-        </div>
-      </article>
-      {%- endif -%}
-      {%- if forloop.last and forloop.length > 4 %}
-    </div>
-      {%- endif -%}
     {%- endfor %}
   </div>
 </section>
