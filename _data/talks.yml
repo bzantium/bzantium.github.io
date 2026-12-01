@@ -7,7 +7,6 @@
   kind: Talk
   url: "https://github.com/bzantium/gemmajev#talk"
   link_label: Code
-  project: gemmajev
   summary: "How a small model can give an agent fast judgment: Gemma 3 270M scores the actions a game offers, trained with Tunix and run on a Mac with MLX."
 
 - title: "You Only Train Once: Building Kanana SLMs More Efficiently"
