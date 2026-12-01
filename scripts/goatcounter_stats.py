@@ -38,7 +38,8 @@ def get(path, **params):
             if e.code == 429 and attempt < 4:
                 time.sleep(2 ** attempt)
                 continue
-            raise
+            body = e.read().decode("utf-8", "replace")[:500]
+            raise SystemExit(f"GET {path} failed: HTTP {e.code}: {body}") from None
 
 
 def iso(t):
