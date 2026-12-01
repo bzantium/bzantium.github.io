@@ -26,6 +26,8 @@ Reference files in this skill:
 ## Workflow
 
 Follow these steps in order. Do not skip step 2: the user wants to agree on the shape before prose.
+When the `research-post` skill runs the whole loop, its Gate A is step 2: the approved brief is
+the guideline.
 
 1. **Collect the material.** Results files, logs, notes, photos, slides, links. Every number in the
    post must come from a file you can point to (for experiments: one results file in the companion
