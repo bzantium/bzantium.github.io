@@ -3,7 +3,7 @@ export const meta = {
   description: 'Independent reviewers find gaps in a research post plan, its experiments or its draft; skeptics verify each gap',
   whenToUse: 'Called by the research-post skill once per round, with stage plan, experiments or draft',
   phases: [
-    { title: 'Find', detail: 'one reviewer per lens, each reading the files fresh' },
+    { title: 'Find', detail: 'one reviewer per lens (including scope, which argues for less), each reading the files fresh' },
     { title: 'Merge', detail: 'merge duplicates across lenses and against known gaps' },
     { title: 'Verify', detail: 'a skeptic tries to refute each high or medium gap' },
   ],
@@ -26,9 +26,17 @@ if (STAGE === 'draft' && !SKILL) throw new Error('stage draft needs skill (absol
 const SEVERITY = `Severity scale:
 - high: the promise or a headline claim isn't supported, a comparison is unfair or confounded, a number is wrong, a command doesn't run.
 - medium: an obvious question a knowledgeable reader would ask is unanswered (a missing baseline, size, load or repeat), a claim says more than the data, a mechanism is asserted without evidence.
-- low: wording, a nicer figure, an extra that the post doesn't need.`
+- low: wording, a nicer figure, an extra that the post doesn't need.
+For scope gaps (work that drifted from the promise):
+- high: a thread spends a large share of the compute cap, or a section a large share of the post, on a minor point; or experiments no post sentence uses are still being run.
+- medium: a follow-up more than two levels deep on one question, or a side question that should be parked.
+- low: a small trim.`
 
-const KINDS = `kind is one of: experiment (needs a new or repeated measurement), text (the post's wording or structure), figure (a chart, diagram or cover), code (the companion repo's code, scripts, README or commands).`
+const KINDS = `kind is one of: experiment (needs a new or repeated measurement), text (the post's wording or structure), figure (a chart, diagram or cover), code (the companion repo's code, scripts, README or commands), scope (work to close, cut or park because it has drifted from the promise).`
+
+const SCOPE_PLAN = `You pull the other way from the other reviewers: they look for what is missing, you look for what is more than the promise needs. Read ${REPO}/docs/brief.md (the promise and structure) and ${REPO}/docs/plan.md (the serves and thread columns). Nothing has run yet, so judge the plan only. Report as kind "scope": experiments with no serves entry, experiments whose result would not change any sentence of the post whichever way it comes out, threads planned deeper than two levels, side questions that belong in "Parked threads". For each, say what to cut or park and what the post loses (ideally nothing). Do not report missing work.`
+
+const SCOPE = `You pull the other way from the other reviewers: they look for what is missing, you look for what has drifted from the promise in brief.md. Read ${REPO}/docs/brief.md (the promise and structure), ${REPO}/docs/plan.md (the serves and thread columns) and ${REPO}/docs/journal.md (compute by thread). Report as kind "scope": experiments or threads whose result would not change any sentence of the post, follow-ups more than two levels deep on one question, a thread taking a large share of compute for a small part of the story, interesting side questions that belong in "Parked threads" instead. For each, say what to close, cut or park and what the post loses (ideally nothing). Do not report missing work.`
 
 const FILES = `Companion repo: ${REPO}. Read ${REPO}/docs/brief.md first (reader, promise, hypotheses, narrative style), then what your lens needs among ${REPO}/docs/plan.md, ${REPO}/docs/results.md, ${REPO}/results/, ${REPO}/results/env.tsv, the benchmark and analysis code.${POST ? ` The post draft: ${POST}.` : ''}`
 
@@ -42,18 +50,21 @@ const LENSES = {
     { key: 'coverage', ask: 'You are an expert reader of this topic. What would you ask for first that the plan does not measure: the obvious baseline, a second size or load, the other side\'s recommended mode, the case practitioners actually run? Only gaps that matter for the promise.' },
     { key: 'feasibility', ask: 'You check feasibility. Can each experiment run on the stated environment within its estimate? Look for memory limits, missing features, steps that need hardware or access not listed, estimates that look optimistic. Check versions and docs where you can.' },
     { key: 'promise', ask: 'You check the story. If every experiment succeeds, does the post keep its promise and answer its main question in the chosen narrative style? What result would the post need that no experiment produces?' },
+    { key: 'scope', ask: SCOPE_PLAN },
   ],
   experiments: [
     { key: 'method', ask: 'You are a skeptical methodologist. Read the results and the code that produced them. Look for confounds (warm vs cold, different versions or flags across a comparison, unsynchronized timing), unfair comparisons, too few repeats for the spread, and conclusions the numbers do not support.' },
     { key: 'coverage', ask: 'You are an expert reader of this topic. Given the promise and what has been measured so far, what would you still demand before believing the main claim? Only gaps that matter for the promise.' },
     { key: 'repro', ask: 'You check reproducibility and traceability. Does every number in docs/results.md trace to a raw file in results/ and a run tag in env.tsv? Do generated tables match the raw data (recompute a few)? Can the scripts be rerun from the README as written? Run cheap checks yourself (recompute a mean, run a script with --help or on CPU); do not start hardware runs.' },
-    { key: 'anomaly', ask: 'You hunt anomalies. Look for numbers that are too good, kinks or jumps in a sweep, variance larger than the effect, results that disagree with the docs or with each other. Each anomaly is a gap until explained.' },
+    { key: 'anomaly', ask: 'You hunt anomalies. Look for numbers that are too good, kinks or jumps in a sweep, variance larger than the effect, results that disagree with the docs or with each other. Each anomaly is a gap until explained, but say which post sentence it threatens; an anomaly that touches none is low.' },
+    { key: 'scope', ask: SCOPE },
   ],
   draft: [
     { key: 'facts', ask: 'You fact-check. For every claim in the post, captions and alt text included (numbers, causes, comparisons, conditions, the order things were tried), find its support in docs/results.md, results/, or the notes. The brief is the plan, not evidence. Report claims with no support or that say more than the data.' },
     { key: 'reader', blind: true, ask: `You are the post's reader, as described in the brief's Reader line, and you know nothing else. Read ONLY ${POST} and the line starting "- **Reader:**" in ${REPO}/docs/brief.md; do not open anything else in the brief, the results or the code. Report where you got lost: undefined terms, skipped steps, a figure you could not read, a title or TL;DR that does not match the body, a weak ending, a question you were left with.` },
     { key: 'expert', ask: 'You are a skeptical expert on this topic reading the published post. What would you reply in a comment: an experiment the post should have run, a fairer setting, an alternative explanation not ruled out, a claim that holds only on this hardware? Check the repo before claiming something is missing.' },
     { key: 'craft', ask: `You check the post against the blog-post skill: ${SKILL}/SKILL.md (rules), ${SKILL}/references/structure.md (the chosen narrative style's arc and pitfalls), ${SKILL}/references/style.md (voice, numbers, tables, figures, the pre-publish checklist) and ${SKILL}/references/site.md (front matter, cover, markup). Any "·" or em dash is high. Also check that the Try it yourself commands match the repo README and scripts.` },
+    { key: 'scope', ask: `${SCOPE} In the draft, also look for sections, tables or figures that do not serve the promise (a corner studied in more depth than the story needs), which should be cut or moved to the repo's docs.` },
   ],
 }
 
@@ -65,7 +76,7 @@ const GAPS = {
       items: {
         type: 'object',
         properties: {
-          kind: { type: 'string', enum: ['experiment', 'text', 'figure', 'code'] },
+          kind: { type: 'string', enum: ['experiment', 'text', 'figure', 'code', 'scope'] },
           severity: { type: 'string', enum: ['high', 'medium', 'low'] },
           claim: { type: 'string', description: 'What is wrong or missing, in one or two sentences' },
           evidence: { type: 'string', description: 'File and line, the number, or the command that shows it' },
@@ -111,7 +122,7 @@ if (!all.length) return { gaps: [], dropped: 0 }
 
 // Barrier on purpose: merging needs every lens's findings at once.
 phase('Merge')
-const merged = await agent(`Merge these review findings from several reviewers. Combine findings that describe the same problem (keep the clearest wording, the highest severity, and all evidence). Remove any that repeat a gap already in the ledger. Keep everything else unchanged.
+const merged = await agent(`Merge these review findings from several reviewers. Combine findings that describe the same problem and have the same kind (keep the clearest wording, the highest severity, and all evidence). Never merge findings of different kinds: a "scope" finding that argues for less work on the same experiment as an "experiment" finding that argues for more must stay as two findings, so the session can weigh both. Remove any that repeat a gap already in the ledger. Keep everything else unchanged.
 
 ${KNOWN_TEXT}
 
