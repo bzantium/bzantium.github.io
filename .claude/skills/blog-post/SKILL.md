@@ -1,0 +1,74 @@
+---
+name: blog-post
+description: Plan, write, revise and publish a post on bzantium.github.io (Jekyll, English body). Use when the user wants a new blog post, a draft from experiment results or an event, a rewrite or restructure of an existing post, a title/TL;DR/ending, figures for a post, or the LinkedIn post that announces one. Encodes the skeletons, style rules, markup and publish flow used for the Gemma 4 MoE and Google I/O Connect China posts.
+---
+
+# Writing a post for bzantium.github.io
+
+The author is Minho Ryu: research scientist, Google Developer Expert in AI/ML, works with JAX and
+TPUs. Posts are in **English**; talk to the user in **Korean**.
+
+Two posts are the reference. Read the one closest to the new post before drafting:
+
+| Post | Type | File |
+|---|---|---|
+| The Bottleneck Wasn't the Experts | Technical deep-dive from experiments | `_posts/2026-11-30-gemma4-moe-tpu.md` |
+| The Research Stack Is Becoming Everyone's Stack | Event recap with code | `_posts/2025-08-20-google-io-connect-china-2025.md` |
+
+Reference files in this skill:
+
+- `references/structure.md`: the two skeletons, section pattern, titles, TL;DR, endings.
+- `references/style.md`: voice, sentences, punctuation, numbers, tables, figures, what to leave out.
+- `references/site.md`: front matter, figure and chart markup, photos, preview, PR and merge.
+- `references/announce.md`: LinkedIn post template and reply style.
+
+## Workflow
+
+Follow these steps in order. Do not skip step 2: the user wants to agree on the shape before prose.
+
+1. **Collect the material.** Results files, logs, notes, photos, slides, links. Every number in the
+   post must come from a file you can point to (for experiments: one results table, e.g.
+   `docs/results.md`). Every first-person experience must come from the user; never invent one.
+2. **Write a guideline and talk it through with the user before drafting.** Put it in a scratch
+   file (not in the code repo) and summarize it in Korean:
+   - **Reader:** who, and what they already know (e.g. "serves LLMs, knows vLLM and GPUs, has not
+     looked inside a TPU").
+   - **Promise:** the one sentence the reader should remember, and the reusable lessons they leave
+     with (not a list of flags).
+   - **Main thread:** the question or surprise that pulls the reader through.
+   - **Structure table:** part, section, job, rough length (see `references/structure.md`).
+   - **Title candidates:** 3-4, with a recommendation and why.
+   - **Leave out:** what will not be in the post.
+   Ask only what the material cannot answer (reader, the one sentence, I vs we, emphasis between
+   parts). Then wait for the user's direction.
+3. **Draft** against the guideline, following `references/style.md`. Mark numbers that are not
+   final with `<!-- FINAL -->` and list them for the user.
+4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
+   Load the `dataviz` skill before making any chart.
+5. **Verify.** Run every code block and every command in "Try it yourself" as written (on the real
+   hardware for TPU commands, or say in the post what was and wasn't run). Check numbers against
+   the results file, and links resolve.
+6. **Preview** on localhost:4000 (`references/site.md`) and give the user the URL. Look at both
+   themes and phone width.
+7. **Review and publish.** Branch, commit, PR, `/code-review`, fix every finding. **Merge only when
+   the user says so** ("리뷰 후 머지" means review, fix, then merge).
+8. **Announce.** Draft the LinkedIn post (`references/announce.md`) as a plain code block the user
+   can copy. The user posts it; never post for them.
+
+## Rules that matter most
+
+These came from the user's corrections. Breaking one means a rewrite.
+
+- No "·" (middle dot) and no em dash (—) anywhere, in posts, captions, PRs or READMEs.
+- A post is a story about finding something out, not a changelog. "Fix 1 → number → fix 2 →
+  number" reads like a PR list. Lead with the question and the surprise; contributions are the
+  ending, not the headline.
+- Don't let it become only numbers and short explanations. Explain the mechanism (with a
+  diagram), and include the dead ends you actually hit.
+- First person ("I") for what the author did. Only experiences and opinions the user confirmed.
+- Leave out logistics and meta: VM queues, costs, sprint status, pending items, review bots,
+  "the theme of this event is", "illustration only". Label a made-up figure "Example".
+- Changing a title after sharing is fine (the URL comes from the file name). Never rename a
+  shared post's file; if unavoidable, add `redirect_from`.
+- Editing a published post: add `*Updated <Month Year>: ...*` at the top and mark later changes
+  with "Update:".
