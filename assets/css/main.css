@@ -739,8 +739,8 @@ a.st-name:hover { color: var(--accent-text); }
 .st-prompt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-close { flex: none; font: inherit; color: var(--text-3); background: none; border: 0; cursor: pointer; padding: 2px 0; }
 .st-close:hover { color: var(--text); }
-.st-post-title { font-family: var(--font-sans); font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; margin: 10px 0 8px; }
-.st-post-title a { color: var(--text); text-decoration: none; }
+.st-post-title { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 450; line-height: 1.5; margin: 8px 0 12px; }
+.st-post-title a { color: var(--text-2); text-decoration: none; }
 .st-post-title a:hover { color: var(--accent-text); }
 
 @media (max-width: 860px) {
