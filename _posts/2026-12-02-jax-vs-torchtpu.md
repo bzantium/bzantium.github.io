@@ -237,7 +237,7 @@ graph of tensors the function returns. The transformer block's step ran as 4 pro
 as 5. Turning on PyTorch's compiled autograd
 (`torch._dynamo.config.compiled_autograd = True`), its usual fix for the backward break, changed
 neither count: Dynamo then reports that `autograd.grad()` inside torch.compile isn't supported
-with compiled autograd, and the GPT step stayed at 41.0 ms.
+with compiled autograd, and the GPT step took 41.0 ms against 42.3.
 
 The GPT exposed a second problem. Of torch.compile's 42.3 ms step, the TPU was busy for 41 ms, and 24 ms of that were `copy`,
 `as_strided_inverse` and `as_strided` operations: layout changes around
@@ -275,7 +275,7 @@ The GPT step became one program, like JAX's, and ran in 11.2 ms, against 12.7 ms
 (the attention section below explains why the trainer is ahead there). The host spent 1.9 ms per step
 handing it over. Two things don't work inside it yet: TorchTPU's own fused SGD (`aten._fused_sgd_`
 is not functional, so tracing rejects it) and its splash attention op, a TPU attention kernel
-written by hand in Pallas, JAX's language for TPU kernels, (its autograd function lacks the `setup_context` the trace needs).
+written by hand in Pallas, JAX's language for TPU kernels; its autograd function lacks the `setup_context` the trace needs.
 
 One setup was slow. With every batch put on the device up front, the trainer's step took 22.7 ms
 instead of 11.2 (2 programs instead of 1), though the TPU's work per step stayed at 11.1 ms; JAX's
@@ -337,7 +337,7 @@ excess-precision default, which favors JAX, and trains a slightly different mode
 lower in both frameworks. The excess-precision rows are one batch order each; the others are two
 or three, which varied by 0.02 ms or less.) Which framework is faster depends on what you match:
 with every default left alone the trainer was 12% faster, and with fp32 scores JAX was 17%
-faster. With the same attention code on both sides the trainer was 18% slower; with its own SDPA
+faster. With the same attention code on both sides JAX took 15% less time; with its own SDPA
 lowering it stayed within 10% of JAX in either direction. The gap with identical code is not a
 default, and I didn't find its cause. The two default
 configurations compute different things, and a benchmark of defaults measures that choice.
@@ -355,7 +355,7 @@ steps). There the attention kernel decided the order:
 Splash attention made JAX 25% faster than the trainer's best, and it doesn't run inside
 SingleTraceTrainer. At sequence 256 it had made JAX slower (14.4 against 12.7 ms), so where it
 starts to pay off lies in between. With identical attention code the trainer was again behind,
-here by 20%. I didn't run TorchTPU's splash op in its other modes at this size.
+here by 17%. I didn't run TorchTPU's splash op in its other modes at this size.
 
 **Excess precision.** XLA may keep the intermediates of a fusion in fp32 instead of rounding to
 bf16 after every operation (`allow_excess_precision`). It is on in JAX and off in TorchTPU. Off,
@@ -374,7 +374,8 @@ this post come from processes with an empty cache.
 **The GELU.** JAX's `jax.nn.gelu(approximate=True)` is `0.5x(1 + tanh(u))`. TorchTPU lowers
 `F.gelu(approximate="tanh")`, the same function, as `x / (1 + exp(-2u))`, with an exponential and
 a divide, and XLA fuses it into the second matmul of an MLP. On the MLP forward pass (2048
-tokens, `nn.Linear` weights), TorchTPU's one program was 40-50% slower on the TPU than JAX's, most of it in that
+tokens, `nn.Linear` weights), TorchTPU's one program took 40-55% longer on the TPU than JAX's (torch.compile 0.28 ms,
+DeferAndFuse 0.31, JAX 0.20), most of it in that
 fusion. Writing JAX's GELU in TorchTPU's form, or replacing both with ReLU, with the weights
 stored (in, out) on both sides:
 
@@ -430,7 +431,7 @@ between: on the GPT DeferAndFuse, at 154 programs, ran in 32.8 ms and torch.comp
 
 **Trace the whole step, optimizer included.** In JAX that is `jax.jit` around the training step. In
 TorchTPU it is `SingleTraceTrainer`, which came within 10% of JAX on the small GPT with scores in
-bf16 and its own SDPA lowering (18% behind with identical attention code). At sequence 1024, JAX with splash attention was 25% faster than the
+bf16 and its own SDPA lowering (15% behind with identical attention code). At sequence 1024, JAX with splash attention was 25% faster than the
 trainer's best.
 
 **Check the defaults you are comparing.** On the GPT step, attention score precision moved JAX
