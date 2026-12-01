@@ -9,85 +9,31 @@ sitemap: false
 ---
 {%- comment -%}
 Not linked from the navigation. .github/workflows/stats.yml fetches the numbers
-from GoatCounter and publishes stats.json on the stats-data branch. For a local
-preview with other data, open /stats/?src=<url of a stats.json>.
+from GoatCounter and publishes stats.json on the stats-data branch.
+Query parameters: ?design=cards|minimal|editorial|calendar|terminal picks a
+layout, and ?src=<url of a stats.json> loads other data (for local previews).
 {%- endcomment -%}
-<div class="st" id="st" data-src="https://raw.githubusercontent.com/bzantium/bzantium.github.io/stats-data/stats.json">
+<div class="st" id="st" data-design="cards" data-src="https://raw.githubusercontent.com/bzantium/bzantium.github.io/stats-data/stats.json">
   <div class="st-toolbar">
-    <div class="st-range" role="radiogroup" aria-label="Date range">
-      <button type="button" role="radio" data-range="7d" aria-checked="false">7 days</button>
-      <button type="button" role="radio" data-range="30d" aria-checked="true">30 days</button>
-      <button type="button" role="radio" data-range="all" aria-checked="false">All time</button>
+    <div class="st-seg st-range" role="radiogroup" aria-label="Date range">
+      <button type="button" role="radio" data-range="today">Today</button>
+      <button type="button" role="radio" data-range="7d">7 days</button>
+      <button type="button" role="radio" data-range="30d">30 days</button>
+      <button type="button" role="radio" data-range="all">All time</button>
     </div>
     <span class="st-updated" id="st-updated"></span>
   </div>
+  <div class="st-designs" role="radiogroup" aria-label="Design">
+    <span class="st-designs-label">Design</span>
+    <button type="button" role="radio" data-design="cards">Cards</button>
+    <button type="button" role="radio" data-design="minimal">Minimal</button>
+    <button type="button" role="radio" data-design="editorial">Editorial</button>
+    <button type="button" role="radio" data-design="calendar">Calendar</button>
+    <button type="button" role="radio" data-design="terminal">Terminal</button>
+  </div>
 
   <p class="st-empty" id="st-status">Loading…</p>
-
-  <div class="st-body" id="st-body" hidden>
-    <div class="st-kpis">
-      <div class="st-kpi">
-        <span class="st-kpi-label">Visitors</span>
-        <span class="st-kpi-value" id="kpi-visitors"></span>
-        <span class="st-kpi-delta" id="kpi-delta"></span>
-      </div>
-      <div class="st-kpi">
-        <span class="st-kpi-label">Daily average</span>
-        <span class="st-kpi-value" id="kpi-avg"></span>
-        <span class="st-kpi-sub" id="kpi-peak"></span>
-      </div>
-      <div class="st-kpi">
-        <span class="st-kpi-label">Top post</span>
-        <a class="st-kpi-text" id="kpi-post"></a>
-        <span class="st-kpi-sub" id="kpi-post-n"></span>
-      </div>
-      <div class="st-kpi">
-        <span class="st-kpi-label">Top source</span>
-        <span class="st-kpi-text" id="kpi-source"></span>
-        <span class="st-kpi-sub" id="kpi-source-n"></span>
-      </div>
-    </div>
-
-    <section class="st-card">
-      <header class="st-card-head"><h2>Visitors per day</h2></header>
-      <div class="st-chart" id="st-chart" tabindex="0" role="img"></div>
-      <details class="st-data">
-        <summary>Show data</summary>
-        <table class="st-table"><thead><tr><th>Day</th><th class="num">Visitors</th></tr></thead><tbody id="st-chart-table"></tbody></table>
-      </details>
-    </section>
-
-    <section class="st-card">
-      <header class="st-card-head"><h2>Posts</h2><span>Visitors</span></header>
-      <ol class="st-list" id="st-posts"></ol>
-    </section>
-
-    <div class="st-grid">
-      <section class="st-card">
-        <header class="st-card-head"><h2>Sources</h2><span>Visitors</span></header>
-        <ol class="st-list" id="st-sources"></ol>
-      </section>
-      <section class="st-card">
-        <header class="st-card-head"><h2>Countries</h2><span>Visitors</span></header>
-        <ol class="st-list" id="st-countries"></ol>
-      </section>
-      <section class="st-card">
-        <header class="st-card-head"><h2>Other pages</h2><span>Visitors</span></header>
-        <ol class="st-list" id="st-pages"></ol>
-      </section>
-      <section class="st-card">
-        <header class="st-card-head">
-          <h2>Devices</h2>
-          <div class="st-tabs" role="tablist" aria-label="Device breakdown">
-            <button type="button" role="tab" data-device="browsers" aria-selected="true">Browser</button>
-            <button type="button" role="tab" data-device="systems" aria-selected="false">OS</button>
-            <button type="button" role="tab" data-device="sizes" aria-selected="false">Screen</button>
-          </div>
-        </header>
-        <ol class="st-list" id="st-devices"></ol>
-      </section>
-    </div>
-  </div>
+  <div class="st-view" id="st-view"></div>
 </div>
 
 <script>
@@ -101,20 +47,30 @@ preview with other data, open /stats/?src=<url of a stats.json>.
 (function () {
   "use strict";
   var root = document.getElementById("st");
+  var view = document.getElementById("st-view");
   var fmt = new Intl.NumberFormat("en-US");
   var compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
   var NS = "http://www.w3.org/2000/svg";
   var DAY = 86400000;
-  var state = { range: "30d", device: "browsers", data: null };
-  try { state.range = localStorage.getItem("stats-range") || state.range; } catch (e) {}
+  var RANGE_NAMES = { today: "today", "7d": "the last 7 days", "30d": "the last 30 days", all: "all time" };
+  var DESIGNS = ["cards", "minimal", "editorial", "calendar", "terminal"];
+  var params = new URLSearchParams(location.search);
+  var state = { range: "30d", design: "cards", device: "browsers", data: null };
+  try {
+    state.range = localStorage.getItem("stats-range") || state.range;
+    state.design = localStorage.getItem("stats-design") || state.design;
+  } catch (e) {}
+  if (DESIGNS.indexOf(params.get("design")) >= 0) state.design = params.get("design");
+  if (DESIGNS.indexOf(state.design) < 0) state.design = "cards";
 
-  function $(id) { return document.getElementById(id); }
+  /* ── helpers ─────────────────────────────────────────── */
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
   }
+  function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
   function svg(tag, attrs) {
     var e = document.createElementNS(NS, tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -124,6 +80,8 @@ preview with other data, open /stats/?src=<url of a stats.json>.
   function niceDay(s, withYear) {
     return new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
   }
+  function hourLabel(h) { return (h < 10 ? "0" : "") + h + ":00"; }
+  function plural(n, word) { return fmt.format(n) + " " + word + (n === 1 ? "" : "s"); }
   function flag(code) {
     if (!/^[A-Z]{2}$/.test(code || "")) return "";
     return String.fromCodePoint.apply(null, code.split("").map(function (c) { return 127397 + c.charCodeAt(0); })) + " ";
@@ -133,235 +91,480 @@ preview with other data, open /stats/?src=<url of a stats.json>.
     if (p.slice(-1) !== "/" && p.indexOf(".") < 0) p += "/";
     return p;
   }
+  function sum(a) { return a.reduce(function (s, x) { return s + x.count; }, 0); }
+  function round1(v) { return Math.round(v * 10) / 10; }
 
-  // Every day from `since` to the last update, with zeros for days without visits.
-  function series(d) {
-    var counts = {};
-    (d.daily || []).forEach(function (x) { counts[x.day] = x.count; });
+  /* ── model: everything a design needs, for the selected range ── */
+  function allDays(d) {
+    var by = {};
+    (d.daily || []).forEach(function (x) { by[x.day] = x; });
     var out = [], end = Date.parse(d.generated.slice(0, 10) + "T00:00:00Z");
     for (var t = Date.parse(d.since + "T00:00:00Z"); t <= end; t += DAY) {
-      var s = dayStr(t);
-      out.push({ day: s, count: counts[s] || 0 });
+      var s = dayStr(t), x = by[s] || {};
+      out.push({ day: s, count: x.count || 0, hourly: x.hourly && x.hourly.length ? x.hourly : null });
     }
     return out;
   }
-  function window_(all, range) {
-    var n = range === "7d" ? 7 : range === "30d" ? 30 : all.length;
-    return { cur: all.slice(-n), prev: all.length >= 2 * n && range !== "all" ? all.slice(-2 * n, -n) : null };
-  }
-  function sum(a) { return a.reduce(function (s, x) { return s + x.count; }, 0); }
 
-  function list(ol, rows, opts) {
+  function model() {
+    var d = state.data, days = allDays(d), r = state.range;
+    var nowHour = new Date(d.generated).getUTCHours();
+    var m = { range: r, rangeName: RANGE_NAMES[r], days: days, since: d.since };
+    var prev = null, prevLabel = "";
+    if (r === "today") {
+      var today = days[days.length - 1], yday = days[days.length - 2];
+      var hours = today.hourly || new Array(24).fill(0);
+      m.points = hours.slice(0, nowHour + 1).map(function (c, h) {
+        return { label: hourLabel(h), long: hourLabel(h) + "–" + hourLabel((h + 1) % 24) + " today", count: c };
+      });
+      m.visitors = today.count;
+      if (yday && yday.hourly) {
+        prev = yday.hourly.slice(0, nowHour + 1).reduce(function (a, b) { return a + b; }, 0);
+        prevLabel = "vs yesterday by this hour";
+      }
+      m.unit = "hour";
+      m.from = m.to = today.day;
+    } else {
+      // Like Plausible, "last N days" are full days ending yesterday; all time includes today.
+      var full = r === "all" ? days : days.slice(0, -1);
+      var n = r === "7d" ? 7 : r === "30d" ? 30 : full.length;
+      var cur = full.slice(-n);
+      if (!cur.length) cur = days.slice(-1);
+      if (r !== "all" && full.length >= 2 * n) { prev = sum(full.slice(-2 * n, -n)); prevLabel = "vs previous " + n + " days"; }
+      m.points = cur.map(function (x) { return { label: niceDay(x.day), long: niceDay(x.day, true), count: x.count }; });
+      m.visitors = sum(cur);
+      m.unit = "day";
+      m.from = cur[0].day;
+      m.to = cur[cur.length - 1].day;
+    }
+    m.delta = prev ? { pct: Math.round((100 * (m.visitors - prev)) / prev), label: prevLabel } : null;
+    m.avg = m.points.length ? m.visitors / m.points.length : 0;
+    m.peak = m.points.reduce(function (a, b) { return b.count > a.count ? b : a; }, m.points[0] || { count: 0 });
+
+    var titles = window.STATS_POSTS || {}, merged = {};
+    (d.pages || []).forEach(function (pg) {
+      var path = normPath(pg.path), c = 0;
+      for (var k in pg.days) if (k >= m.from && k <= m.to) c += pg.days[k];
+      if (c) merged[path] = (merged[path] || 0) + c;
+    });
+    m.posts = []; m.other = [];
+    Object.keys(merged).sort(function (a, b) { return merged[b] - merged[a]; }).forEach(function (path) {
+      var row = { label: titles[path] || (path === "/" ? "Home" : path), href: path, count: merged[path] };
+      (titles[path] ? m.posts : m.other).push(row);
+    });
+    m.pages = m.posts.concat(m.other).sort(function (a, b) { return b.count - a.count; });
+    var lists = (d.ranges || {})[r] || {};
+    m.sources = (lists.toprefs || []).map(function (x) { return { label: x.name || "Direct or unknown", count: x.count }; });
+    m.countries = (lists.locations || []).map(function (x) { return { label: flag(x.id) + (x.name || "Unknown"), plain: x.name || "Unknown", count: x.count }; });
+    m.devices = {};
+    ["browsers", "systems", "sizes"].forEach(function (k) {
+      m.devices[k] = (lists[k] || []).map(function (x) { return { label: x.name || "Unknown", count: x.count }; });
+    });
+    return m;
+  }
+
+  /* ── shared pieces ───────────────────────────────────── */
+  function deltaText(m) {
+    if (!m.delta) return m.range === "today" ? "So far today" : "Since " + niceDay(m.from, true);
+    var p = m.delta.pct;
+    return (p > 0 ? "▲ " : p < 0 ? "▼ " : "") + Math.abs(p) + "% " + m.delta.label;
+  }
+  function deltaClass(m) { return !m.delta ? "" : m.delta.pct > 0 ? "up" : m.delta.pct < 0 ? "down" : ""; }
+  function avgLabel(m) { return m.unit === "hour" ? "Hourly average" : "Daily average"; }
+  function peakText(m) { return m.peak && m.peak.count ? "Peak " + fmt.format(m.peak.count) + " at " + m.peak.label : "No peak yet"; }
+
+  function kpis(m, cls) {
+    var wrap = el("div", cls || "st-kpis");
+    function tile(label, value, sub, subCls, href) {
+      var t = el("div", "st-kpi"), isNum = typeof value === "number";
+      var v = el(href ? "a" : "span", isNum ? "st-kpi-value" : "st-kpi-text", isNum ? fmt.format(round1(value)) : value);
+      if (href) v.href = href;
+      return add(t, el("span", "st-kpi-label", label), v, el("span", "st-kpi-sub " + (subCls || ""), sub));
+    }
+    return add(wrap,
+      tile("Visitors", m.visitors, deltaText(m), deltaClass(m)),
+      tile(avgLabel(m), m.avg, peakText(m)),
+      tile("Top post", m.posts.length ? m.posts[0].label : "None yet", m.posts.length ? plural(m.posts[0].count, "visitor") : "", "", m.posts.length ? m.posts[0].href : null),
+      tile("Top source", m.sources.length ? m.sources[0].label : "None yet", m.sources.length ? plural(m.sources[0].count, "visitor") : ""));
+  }
+
+  function list(rows, opts) {
     opts = opts || {};
-    ol.textContent = "";
-    if (!rows.length) { ol.appendChild(el("li", "st-none", "No visitors in this range yet.")); return; }
+    var ol = el("ol", "st-list" + (opts.numbered ? " numbered" : "") + (opts.text ? " text" : ""));
+    if (!rows.length) { add(ol, el("li", "st-none", "No visitors in this range yet.")); return ol; }
     var total = opts.total || rows.reduce(function (s, r) { return s + r.count; }, 0) || 1;
     var max = rows[0].count || 1;
-    rows.slice(0, opts.limit || 10).forEach(function (r) {
+    rows.slice(0, opts.limit || 10).forEach(function (r, i) {
       var li = el("li");
-      var bar = el("span", "st-bar");
-      bar.style.width = Math.max(1.5, (100 * r.count) / max) + "%";
-      li.appendChild(bar);
-      var name;
-      if (r.href) { name = el("a", "st-name", r.label); name.href = r.href; }
-      else name = el("span", "st-name", r.label);
+      if (opts.text) {
+        var width = 12, filled = Math.max(1, Math.round((width * r.count) / max));
+        add(li, el("span", "st-tbar", "█".repeat(filled) + "░".repeat(width - filled)));
+      } else {
+        var bar = el("span", "st-bar");
+        bar.style.width = Math.max(1.5, (100 * r.count) / max) + "%";
+        add(li, bar);
+      }
+      if (opts.numbered) add(li, el("span", "st-rank", String(i + 1)));
+      var name = el(r.href ? "a" : "span", "st-name", r.label);
+      if (r.href) name.href = r.href;
       name.title = r.label;
-      li.appendChild(name);
-      li.appendChild(el("span", "st-share", Math.round((100 * r.count) / total) + "%"));
-      li.appendChild(el("span", "st-count", fmt.format(r.count)));
+      add(li, name, opts.noShare ? null : el("span", "st-share", Math.round((100 * r.count) / total) + "%"), el("span", "st-count", fmt.format(r.count)));
       ol.appendChild(li);
     });
+    return ol;
   }
 
-  function chart(days) {
-    var box = $("st-chart");
-    box.textContent = "";
-    var w = Math.max(280, box.clientWidth), h = w < 560 ? 200 : 260;
-    var m = { t: 12, r: 8, b: 26, l: 40 };
-    var iw = w - m.l - m.r, ih = h - m.t - m.b;
-    var max = Math.max.apply(null, days.map(function (d) { return d.count; }));
-    // Clean ticks: 0 plus three steps of 1, 2 or 5 x 10^k.
-    var raw = Math.max(1, max) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    var step = [1, 2, 5, 10].map(function (k) { return k * mag; }).find(function (s) { return s >= raw; });
-    step = Math.max(1, step);
-    var top = step * Math.max(1, Math.ceil(max / step));
-    var x = function (i) { return m.l + (days.length === 1 ? iw / 2 : (i * iw) / (days.length - 1)); };
-    var y = function (v) { return m.t + ih - (v / top) * ih; };
+  function card(title, body, opts) {
+    opts = opts || {};
+    var c = el("section", "st-card" + (opts.cls ? " " + opts.cls : ""));
+    var head = add(el("header", "st-card-head"), el("h2", null, title), opts.right || (opts.noUnit ? null : el("span", "st-unit", "Visitors")));
+    return add(c, head, body);
+  }
 
+  function deviceTabs(m, opts) {
+    var holder = el("div"), tabs = el("div", "st-seg st-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Device breakdown");
+    [["browsers", "Browser"], ["systems", "OS"], ["sizes", "Screen"]].forEach(function (t) {
+      var b = el("button", null, t[1]);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(state.device === t[0]));
+      b.onclick = function () {
+        state.device = t[0];
+        tabs.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+        holder.replaceChild(list(m.devices[state.device], opts), holder.firstChild);
+      };
+      tabs.appendChild(b);
+    });
+    holder.appendChild(list(m.devices[state.device], opts));
+    return { tabs: tabs, body: holder };
+  }
+
+  /* Time series: "area" (2px line + 10% wash, crosshair) or "bars" (rounded columns). */
+  function chart(points, opts) {
+    opts = opts || {};
+    var box = el("div", "st-chart");
+    box.tabIndex = 0;
+    box.setAttribute("role", "img");
+    box._redraw = function () { drawChart(box, points, opts); };
+    requestAnimationFrame(box._redraw);
+    return box;
+  }
+  function drawChart(box, points, opts) {
+    box.textContent = "";
+    if (!points.length) return;
+    var w = Math.max(260, box.clientWidth), h = opts.height || (w < 560 ? 200 : 260);
+    var mg = { t: 12, r: 8, b: 26, l: 40 };
+    var iw = w - mg.l - mg.r, ih = h - mg.t - mg.b, n = points.length, last = n - 1;
+    var max = Math.max.apply(null, points.map(function (p) { return p.count; }));
+    var raw = Math.max(1, max) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = Math.max(1, [1, 2, 5, 10].map(function (k) { return k * mag; }).find(function (s) { return s >= raw; }));
+    var top = step * Math.max(1, Math.ceil(max / step));
+    var bars = opts.type === "bars";
+    var band = iw / n, bw = Math.min(24, Math.max(2, band - 2));
+    var x = function (i) { return bars ? mg.l + band * i + band / 2 : mg.l + (n === 1 ? iw / 2 : (i * iw) / last); };
+    var y = function (v) { return mg.t + ih - (v / top) * ih; };
     var s = svg("svg", { viewBox: "0 0 " + w + " " + h, width: w, height: h });
+
     for (var v = 0; v <= top; v += step) {
-      s.appendChild(svg("line", { class: "st-grid-line", x1: m.l, x2: w - m.r, y1: y(v), y2: y(v) }));
-      var tl = svg("text", { class: "st-axis", x: m.l - 8, y: y(v) + 4, "text-anchor": "end" });
+      s.appendChild(svg("line", { class: "st-grid-line", x1: mg.l, x2: w - mg.r, y1: y(v), y2: y(v) }));
+      var tl = svg("text", { class: "st-axis", x: mg.l - 8, y: y(v) + 4, "text-anchor": "end" });
       tl.textContent = v >= 10000 ? compact.format(v) : fmt.format(v);
       s.appendChild(tl);
     }
-    var ticks = Math.min(days.length, w < 560 ? 3 : 6);
+    var ticks = Math.min(n, w < 560 ? 3 : 6);
     for (var k = 0; k < ticks; k++) {
-      var i = ticks === 1 ? 0 : Math.round((k * (days.length - 1)) / (ticks - 1));
-      var xl = svg("text", { class: "st-axis", x: x(i), y: h - 6, "text-anchor": k === 0 ? "start" : k === ticks - 1 ? "end" : "middle" });
-      xl.textContent = niceDay(days[i].day);
+      var i = ticks === 1 ? 0 : Math.round((k * last) / (ticks - 1));
+      var anchor = k === 0 ? "start" : k === ticks - 1 ? "end" : "middle";
+      var xl = svg("text", { class: "st-axis", x: bars && anchor !== "middle" ? x(i) + (anchor === "start" ? -bw / 2 : bw / 2) : x(i), y: h - 6, "text-anchor": anchor });
+      xl.textContent = points[i].label;
       s.appendChild(xl);
     }
-    var pts = days.map(function (d, i) { return x(i).toFixed(1) + "," + y(d.count).toFixed(1); });
-    if (days.length > 1) {
-      s.appendChild(svg("path", { class: "st-area", d: "M" + x(0) + "," + y(0) + "L" + pts.join("L") + "L" + x(days.length - 1) + "," + y(0) + "Z" }));
-      s.appendChild(svg("path", { class: "st-line", d: "M" + pts.join("L") }));
-    }
-    var last = days.length - 1;
-    s.appendChild(svg("circle", { class: "st-dot", cx: x(last), cy: y(days[last].count), r: 4 }));
-
-    var cross = svg("line", { class: "st-cross", y1: m.t, y2: m.t + ih, visibility: "hidden" });
+    var marks = [];
+    var cross = svg("line", { class: "st-cross", y1: mg.t, y2: mg.t + ih, visibility: "hidden" });
     var hover = svg("circle", { class: "st-dot", r: 4, visibility: "hidden" });
-    s.appendChild(cross);
-    s.appendChild(hover);
+    if (bars) {
+      points.forEach(function (p, i) {
+        var bh = p.count ? Math.max(2, (p.count / top) * ih) : 0, r = Math.min(4, bw / 2, bh);
+        var x0 = x(i) - bw / 2, y0 = mg.t + ih - bh, base = mg.t + ih;
+        var d = bh ? "M" + x0 + "," + base + "V" + (y0 + r) + "Q" + x0 + "," + y0 + " " + (x0 + r) + "," + y0 + "H" + (x0 + bw - r) + "Q" + (x0 + bw) + "," + y0 + " " + (x0 + bw) + "," + (y0 + r) + "V" + base + "Z" : "";
+        var path = svg("path", { class: "st-col", d: d });
+        s.appendChild(path);
+        marks.push(path);
+      });
+    } else {
+      var pts = points.map(function (p, i) { return x(i).toFixed(1) + "," + y(p.count).toFixed(1); });
+      if (n > 1) {
+        s.appendChild(svg("path", { class: "st-area", d: "M" + x(0) + "," + y(0) + "L" + pts.join("L") + "L" + x(last) + "," + y(0) + "Z" }));
+        s.appendChild(svg("path", { class: "st-line", d: "M" + pts.join("L") }));
+      }
+      s.appendChild(svg("circle", { class: "st-dot", cx: x(last), cy: y(points[last].count), r: 4 }));
+      s.appendChild(cross);
+      s.appendChild(hover);
+    }
     box.appendChild(s);
 
-    var tip = el("div", "st-tip");
+    var tip = el("div", "st-tip"), tv = el("strong"), td = el("span");
     tip.hidden = true;
-    var tv = el("strong"), td = el("span");
-    tip.appendChild(tv); tip.appendChild(td);
+    add(tip, tv, td);
     box.appendChild(tip);
-
     var cur = null;
     function at(i) {
       i = Math.max(0, Math.min(last, i));
       cur = i;
-      var d = days[i], cx = x(i), cy = y(d.count);
-      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
-      hover.setAttribute("cx", cx); hover.setAttribute("cy", cy);
-      cross.setAttribute("visibility", "visible"); hover.setAttribute("visibility", "visible");
-      tv.textContent = fmt.format(d.count) + (d.count === 1 ? " visitor" : " visitors");
-      td.textContent = niceDay(d.day, true);
+      var p = points[i], cx = x(i), cy = y(p.count);
+      if (bars) marks.forEach(function (mk, j) { mk.classList.toggle("on", j === i); });
+      else {
+        cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
+        hover.setAttribute("cx", cx); hover.setAttribute("cy", cy);
+        cross.setAttribute("visibility", "visible"); hover.setAttribute("visibility", "visible");
+      }
+      tv.textContent = plural(p.count, "visitor");
+      td.textContent = p.long;
       tip.hidden = false;
       var tw = tip.offsetWidth, left = cx + 12;
       if (left + tw > w) left = cx - tw - 12;
-      tip.style.left = left + "px";
-      tip.style.top = Math.max(0, cy - 44) + "px";
+      tip.style.left = Math.max(0, left) + "px";
+      tip.style.top = Math.max(0, cy - 52) + "px";
     }
     function off() {
       cur = null; tip.hidden = true;
+      marks.forEach(function (mk) { mk.classList.remove("on"); });
       cross.setAttribute("visibility", "hidden"); hover.setAttribute("visibility", "hidden");
     }
     box.onpointermove = function (e) {
-      var r = s.getBoundingClientRect();
-      var px = ((e.clientX - r.left) / r.width) * w;
-      at(Math.round(((px - m.l) / iw) * last));
+      var r = s.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * w;
+      at(bars ? Math.floor((px - mg.l) / band) : Math.round(((px - mg.l) / iw) * last));
     };
     box.onpointerleave = off;
     box.onblur = off;
     box.onkeydown = function (e) {
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        at((cur == null ? last : cur) + (e.key === "ArrowLeft" ? -1 : 1));
-      } else if (e.key === "Escape") off();
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); at((cur == null ? last : cur) + (e.key === "ArrowLeft" ? -1 : 1)); }
+      else if (e.key === "Escape") off();
     };
-    box.setAttribute("aria-label", "Visitors per day from " + niceDay(days[0].day, true) + " to " + niceDay(days[last].day, true) + ", peak " + fmt.format(max) + ". Use the arrow keys to read each day.");
-
-    var tb = $("st-chart-table");
-    tb.textContent = "";
-    days.slice().reverse().forEach(function (d) {
-      var tr = el("tr");
-      tr.appendChild(el("td", null, niceDay(d.day, true)));
-      tr.appendChild(el("td", "num", fmt.format(d.count)));
-      tb.appendChild(tr);
-    });
+    box.setAttribute("aria-label", "Visitors, " + points[0].long + " to " + points[last].long + ", peak " + fmt.format(max) + ". Use the arrow keys to read each point.");
   }
 
-  function render() {
-    var d = state.data, all = series(d), win = window_(all, state.range);
-    var days = win.cur, from = days[0].day;
-    var visitors = sum(days);
+  function dataTable(m) {
+    var det = add(el("details", "st-data"), el("summary", null, "Show data"));
+    var t = el("table", "st-table"), tb = el("tbody");
+    add(t, add(el("thead"), add(el("tr"), el("th", null, m.unit === "hour" ? "Hour" : "Day"), el("th", "num", "Visitors"))), tb);
+    m.points.slice().reverse().forEach(function (p) { tb.appendChild(add(el("tr"), el("td", null, p.long), el("td", "num", fmt.format(p.count)))); });
+    return add(det, t);
+  }
+  function chartTitle(m) { return m.unit === "hour" ? "Visitors per hour" : "Visitors per day"; }
 
-    $("kpi-visitors").textContent = fmt.format(visitors);
-    var delta = $("kpi-delta");
-    delta.className = "st-kpi-delta";
-    if (win.prev && sum(win.prev) > 0) {
-      var p = sum(win.prev), pct = Math.round((100 * (visitors - p)) / p);
-      delta.textContent = (pct > 0 ? "▲ " : pct < 0 ? "▼ " : "") + Math.abs(pct) + "% vs previous " + (state.range === "7d" ? "7" : "30") + " days";
-      delta.classList.add(pct > 0 ? "up" : pct < 0 ? "down" : "flat");
-    } else {
-      delta.textContent = "Since " + niceDay(from, true);
+  /* Sequential ramp: one hue (the accent), light to dark; zero is the soft background. */
+  function level(v, max) { return !v ? 0 : Math.min(4, 1 + Math.floor((3.999 * v) / Math.max(1, max))); }
+
+  function calendar(days) {
+    var wrap = el("div", "st-cal-wrap");
+    var end = Date.parse(days[days.length - 1].day + "T00:00:00Z");
+    var weeks = 53; // a year, like GitHub's contribution graph
+    var start = end - (weeks * 7 - 1) * DAY;
+    start -= new Date(start).getUTCDay() * DAY;
+    var by = {};
+    days.forEach(function (d) { by[d.day] = d.count; });
+    var max = Math.max.apply(null, days.map(function (d) { return d.count; }));
+    var grid = el("div", "st-cal"), months = el("div", "st-cal-months");
+    var cols = Math.ceil((end - start + DAY) / (7 * DAY));
+    grid.style.gridTemplateColumns = months.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+    var lastMonth = -1;
+    for (var c = 0; c < cols; c++) {
+      var t0 = start + c * 7 * DAY, mo = new Date(t0).getUTCMonth();
+      if (mo !== lastMonth) {
+        var lab = el("span", null, new Date(t0).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }));
+        lab.style.gridColumn = String(c + 1);
+        months.appendChild(lab);
+        lastMonth = mo;
+      }
+      for (var r = 0; r < 7; r++) {
+        var tt = t0 + r * DAY, ds = dayStr(tt), cell = el("span", "st-cell");
+        cell.style.gridColumn = c + 1;
+        cell.style.gridRow = r + 1;
+        if (tt > end) cell.classList.add("out");
+        else if (ds < days[0].day) { cell.classList.add("l0", "pre"); cell.title = niceDay(ds, true) + ": before tracking started"; }
+        else {
+          var v = by[ds] || 0;
+          cell.classList.add("l" + level(v, max));
+          cell.title = niceDay(ds, true) + ": " + plural(v, "visitor");
+        }
+        grid.appendChild(cell);
+      }
     }
-    $("kpi-avg").textContent = fmt.format(Math.round((visitors / days.length) * 10) / 10);
-    var peak = days.reduce(function (a, b) { return b.count > a.count ? b : a; }, days[0]);
-    $("kpi-peak").textContent = peak.count ? "Peak " + fmt.format(peak.count) + " on " + niceDay(peak.day) : "No peak yet";
-
-    // Pages: sum each path's daily counts inside the range, then split posts from other pages.
-    var titles = window.STATS_POSTS || {}, merged = {};
-    (d.pages || []).forEach(function (pg) {
-      var path = normPath(pg.path), n = 0;
-      for (var k in pg.days) if (k >= from) n += pg.days[k];
-      if (!n) return;
-      merged[path] = (merged[path] || 0) + n;
-    });
-    var posts = [], other = [];
-    Object.keys(merged).sort(function (a, b) { return merged[b] - merged[a]; }).forEach(function (path) {
-      var row = { label: titles[path] || (path === "/" ? "Home" : path), href: path, count: merged[path] };
-      (titles[path] ? posts : other).push(row);
-    });
-    list($("st-posts"), posts, { total: visitors });
-    list($("st-pages"), other, { total: visitors });
-    var kp = $("kpi-post");
-    if (posts.length) { kp.textContent = posts[0].label; kp.href = posts[0].href; $("kpi-post-n").textContent = fmt.format(posts[0].count) + " visitors"; }
-    else { kp.textContent = "None yet"; kp.removeAttribute("href"); $("kpi-post-n").textContent = ""; }
-
-    var r = (d.ranges || {})[state.range] || {};
-    var sources = (r.toprefs || []).map(function (x) { return { label: x.name || "Direct or unknown", count: x.count }; });
-    list($("st-sources"), sources, { total: visitors });
-    $("kpi-source").textContent = sources.length ? sources[0].label : "None yet";
-    $("kpi-source-n").textContent = sources.length ? fmt.format(sources[0].count) + " visitors" : "";
-    list($("st-countries"), (r.locations || []).map(function (x) { return { label: flag(x.id) + (x.name || "Unknown"), count: x.count }; }), { total: visitors });
-    renderDevices();
-
-    chart(days);
+    var legend = add(el("div", "st-cal-legend"), el("span", null, "Less"));
+    for (var l = 0; l <= 4; l++) add(legend, el("span", "st-cell l" + l));
+    add(legend, el("span", null, "More"));
+    return add(wrap, months, grid, legend);
   }
 
-  function renderDevices() {
-    var r = (state.data.ranges || {})[state.range] || {};
-    list($("st-devices"), (r[state.device] || []).map(function (x) { return { label: x.name || "Unknown", count: x.count }; }));
+  function punchcard(days) {
+    var counts = [];
+    for (var d = 0; d < 7; d++) counts.push(new Array(24).fill(0));
+    days.forEach(function (x) {
+      if (!x.hourly) return;
+      var wd = new Date(x.day + "T00:00:00Z").getUTCDay();
+      x.hourly.forEach(function (c, h) { counts[wd][h] += c; });
+    });
+    var max = Math.max.apply(null, counts.map(function (r) { return Math.max.apply(null, r); }));
+    var wrap = el("div", "st-punch"), names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (wd) {
+      add(wrap, el("span", "st-punch-day", names[wd]));
+      for (var h = 0; h < 24; h++) {
+        var c = el("span", "st-cell l" + level(counts[wd][h], max));
+        c.title = names[wd] + " " + hourLabel(h) + ": " + plural(counts[wd][h], "visitor");
+        wrap.appendChild(c);
+      }
+    });
+    add(wrap, el("span"));
+    for (var hh = 0; hh < 24; hh++) add(wrap, el("span", "st-punch-hour", hh % 6 === 0 ? hourLabel(hh) : ""));
+    return wrap;
   }
 
-  function select(group, attr, value) {
-    root.querySelectorAll(group + " button").forEach(function (b) {
-      var on = b.getAttribute(attr) === value;
-      b.setAttribute(b.getAttribute("role") === "tab" ? "aria-selected" : "aria-checked", on ? "true" : "false");
-    });
+  function sparkline(points) {
+    var w = 240, h = 56, n = points.length;
+    var max = Math.max(1, Math.max.apply(null, points.map(function (p) { return p.count; })));
+    var s = svg("svg", { class: "st-spark", viewBox: "0 0 " + w + " " + h, preserveAspectRatio: "none", "aria-hidden": "true" });
+    if (n < 2) return s;
+    var pts = points.map(function (p, i) { return ((i * w) / (n - 1)).toFixed(1) + "," + (h - 3 - ((h - 6) * p.count) / max).toFixed(1); });
+    s.appendChild(svg("path", { class: "st-area", d: "M0," + h + "L" + pts.join("L") + "L" + w + "," + h + "Z" }));
+    s.appendChild(svg("path", { class: "st-line", d: "M" + pts.join("L"), "vector-effect": "non-scaling-stroke" }));
+    return s;
   }
 
-  root.querySelectorAll(".st-range button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      state.range = b.getAttribute("data-range");
-      try { localStorage.setItem("stats-range", state.range); } catch (e) {}
-      select(".st-range", "data-range", state.range);
-      if (state.data) render();
+  /* ── designs ─────────────────────────────────────────── */
+  var designs = {
+    // A. Plausible / Vercel Analytics: KPI tiles, area chart, cards.
+    cards: function (m) {
+      var dev = deviceTabs(m);
+      return [
+        kpis(m),
+        card(chartTitle(m), add(el("div"), chart(m.points), dataTable(m)), { noUnit: true }),
+        card("Posts", list(m.posts, { total: m.visitors })),
+        add(el("div", "st-grid"),
+          card("Sources", list(m.sources, { total: m.visitors })),
+          card("Countries", list(m.countries, { total: m.visitors })),
+          card("Other pages", list(m.other, { total: m.visitors })),
+          card("Devices", dev.body, { right: dev.tabs }))];
+    },
+
+    // B. Fathom / Simple Analytics: no boxes, numbers in one row, columns, hairline dividers.
+    minimal: function (m) {
+      function stat(label, value, sub, cls) {
+        return add(el("div", "st-inline-item"), el("span", "st-inline-label", label), el("span", "st-inline-value", value), sub ? el("span", "st-kpi-sub " + (cls || ""), sub) : null);
+      }
+      function col(title, rows, lim) { return add(el("section"), el("h2", null, title), list(rows, { noShare: true, limit: lim })); }
+      return [
+        add(el("div", "st-inline"),
+          stat("Visitors", fmt.format(m.visitors), deltaText(m), deltaClass(m)),
+          stat(m.unit === "hour" ? "Per hour" : "Per day", fmt.format(round1(m.avg)), peakText(m)),
+          stat("Posts read", fmt.format(m.posts.length)),
+          stat("Countries", fmt.format(m.countries.length))),
+        add(el("div", "st-rule"), chart(m.points, { type: "bars" })),
+        add(el("div", "st-cols"), col("Pages", m.pages), col("Sources", m.sources), col("Countries", m.countries)),
+        add(el("div", "st-cols"), col("Browsers", m.devices.browsers, 5), col("Systems", m.devices.systems, 5), col("Screens", m.devices.sizes, 5))];
+    },
+
+    // C. Editorial: a sentence instead of tiles, serif type, numbered lists.
+    editorial: function (m) {
+      var lede = el("p", "st-lede");
+      function txt(s) { lede.appendChild(document.createTextNode(s)); }
+      txt(m.range === "today" ? "Today, " : m.range === "all" ? "Since " + niceDay(m.since, true) + ", " : "In " + m.rangeName + ", ");
+      add(lede, el("strong", null, plural(m.visitors, "person").replace("persons", "people")));
+      txt(" stopped by");
+      if (m.posts.length) { txt(", and the most read post was "); var a = el("a", null, m.posts[0].label); a.href = m.posts[0].href; add(lede, a); }
+      if (m.sources[0]) txt(". Most came from " + m.sources[0].label + (m.countries[0] ? ", and most read from " + m.countries[0].plain : ""));
+      txt(".");
+      function section(title, body) { return add(el("section", "st-ed-section"), el("h2", null, title), body); }
+      return [
+        add(el("div", "st-ed-head"), lede,
+          add(el("div", "st-ed-spark"), sparkline(m.points),
+            add(el("div", "st-ed-figures"),
+              add(el("span"), el("b", null, fmt.format(m.visitors)), document.createTextNode(" visitors")),
+              el("span", "st-kpi-sub " + deltaClass(m), deltaText(m))))),
+        section("Most read", list(m.posts, { numbered: true, total: m.visitors })),
+        section(chartTitle(m), chart(m.points, { height: 200 })),
+        add(el("div", "st-ed-grid"),
+          section("Where readers come from", list(m.sources, { numbered: true, limit: 6 })),
+          section("Where they read", list(m.countries, { numbered: true, limit: 6 })))];
+    },
+
+    // D. GitHub-style: contribution calendar and a weekday x hour heatmap.
+    calendar: function (m) {
+      var dev = deviceTabs(m, { limit: 6 });
+      return [
+        kpis(m, "st-kpis compact"),
+        card("Visitors in the last year", add(el("div"), calendar(m.days), el("p", "st-note", "Tracking started on " + niceDay(m.since, true) + ".")), { noUnit: true }),
+        card("When people read", add(el("div"), punchcard(m.days), el("p", "st-note", "Weekday by hour, all time. Hours are in the GoatCounter site's time zone.")), { noUnit: true }),
+        add(el("div", "st-grid"),
+          card("Posts", list(m.posts, { total: m.visitors, limit: 6 })),
+          card("Sources", list(m.sources, { total: m.visitors, limit: 6 })),
+          card("Countries", list(m.countries, { total: m.visitors, limit: 6 })),
+          card("Devices", dev.body, { right: dev.tabs }))];
+    },
+
+    // E. Terminal: monospace, dense, block-character bars.
+    terminal: function (m) {
+      function line(k, v) { return k + "            ".slice(k.length) + v + "\n"; }
+      var summary = el("pre", "st-term-summary");
+      summary.textContent =
+        line("visitors", fmt.format(m.visitors) + "  (" + deltaText(m).replace("▲ ", "+").replace("▼ ", "-") + ")") +
+        line(m.unit === "hour" ? "per hour" : "per day", fmt.format(round1(m.avg))) +
+        line("peak", m.peak && m.peak.count ? fmt.format(m.peak.count) + " @ " + m.peak.long : "-") +
+        line("top post", m.posts[0] ? m.posts[0].label : "-").trimEnd();
+      function block(title, rows, lim) { return add(el("section", "st-term-block"), el("h2", null, "## " + title), list(rows, { text: true, noShare: true, limit: lim || 8 })); }
+      return [add(el("div", "st-term"),
+        add(el("div", "st-term-bar"), el("span", "st-term-dots"), el("span", null, "~/bzantium.github.io $ goatcounter stats --range=" + m.range)),
+        summary,
+        add(el("div", "st-term-chart"), chart(m.points, { type: "bars", height: 150 })),
+        add(el("div", "st-term-grid"),
+          block("posts", m.posts), block("sources", m.sources), block("countries", m.countries),
+          block("browsers", m.devices.browsers, 5), block("systems", m.devices.systems, 5), block("pages", m.other, 5)))];
+    }
+  };
+
+  /* ── wiring ──────────────────────────────────────────── */
+  function render() {
+    if (!state.data) return;
+    root.setAttribute("data-design", state.design);
+    view.textContent = "";
+    designs[state.design](model()).forEach(function (node) { view.appendChild(node); });
+  }
+
+  function bindGroup(selector, attr, key, storageKey) {
+    var buttons = root.querySelectorAll(selector + " button");
+    function mark() { buttons.forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute(attr) === state[key])); }); }
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        state[key] = b.getAttribute(attr);
+        try { localStorage.setItem(storageKey, state[key]); } catch (e) {}
+        mark();
+        render();
+      });
     });
-  });
-  root.querySelectorAll(".st-tabs button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      state.device = b.getAttribute("data-device");
-      select(".st-tabs", "data-device", state.device);
-      if (state.data) renderDevices();
-    });
-  });
-  select(".st-range", "data-range", state.range);
+    mark();
+  }
+  bindGroup(".st-range", "data-range", "range", "stats-range");
+  bindGroup(".st-designs", "data-design", "design", "stats-design");
+  root.setAttribute("data-design", state.design);
 
   var resizeTimer;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (state.data) chart(window_(series(state.data), state.range).cur); }, 120);
+    resizeTimer = setTimeout(function () { view.querySelectorAll(".st-chart").forEach(function (c) { c._redraw(); }); }, 120);
   });
 
-  var src = new URLSearchParams(location.search).get("src") || root.getAttribute("data-src");
+  var src = params.get("src") || root.getAttribute("data-src");
   fetch(src + (src.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
     .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
     .then(function (data) {
       state.data = data;
       var mins = Math.max(0, Math.round((Date.now() - Date.parse(data.generated)) / 60000));
-      $("st-updated").textContent = "Updated " + (mins < 1 ? "just now" : mins < 60 ? mins + " min ago" : mins < 2880 ? Math.round(mins / 60) + " h ago" : Math.round(mins / 1440) + " days ago");
-      $("st-status").hidden = true;
-      $("st-body").hidden = false;
+      document.getElementById("st-updated").textContent = "Updated " + (mins < 1 ? "just now" : mins < 60 ? mins + " min ago" : mins < 2880 ? Math.round(mins / 60) + " h ago" : Math.round(mins / 1440) + " days ago");
+      document.getElementById("st-status").hidden = true;
       render();
     })
-    .catch(function () { $("st-status").textContent = "No statistics yet. They appear after the first update."; });
+    .catch(function () { document.getElementById("st-status").textContent = "No statistics yet. They appear after the first update."; });
 })();
 </script>

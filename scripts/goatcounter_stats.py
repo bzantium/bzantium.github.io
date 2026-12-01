@@ -19,7 +19,7 @@ SITE = os.environ.get("GOATCOUNTER_SITE", "bzantium")
 API = f"https://{SITE}.goatcounter.com/api/v0"
 # GoatCounter was added to the blog on this day; there is no data before it.
 SINCE = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
-RANGES = {"7d": 7, "30d": 30, "all": None}
+RANGES = {"today": 0, "7d": 7, "30d": 30, "all": None}
 LISTS = ["toprefs", "locations", "browsers", "systems", "sizes"]
 
 
@@ -54,7 +54,8 @@ def rows(data, key="stats"):
 
 def main(out):
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
-    span = {"start": iso(SINCE), "end": iso(now)}
+    end = iso(now + dt.timedelta(hours=1))  # include the current, unfinished hour
+    span = {"start": iso(SINCE), "end": end}
 
     total = get("/stats/total", **span)
 
@@ -76,15 +77,21 @@ def main(out):
     # day through the API, so fetch them once per range.
     ranges = {}
     for key, days in RANGES.items():
-        start = SINCE if days is None else max(SINCE, now - dt.timedelta(days=days))
-        r = {"start": iso(start), "end": iso(now)}
+        if days is None:
+            start = SINCE
+        elif days == 0:
+            start = now.replace(hour=0)
+        else:
+            start = max(SINCE, now - dt.timedelta(days=days))
+        r = {"start": iso(start), "end": end}
         ranges[key] = {name: rows(get(f"/stats/{name}", limit=25, **r)) for name in LISTS}
 
     stats = {
         "site": SITE,
-        "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "since": SINCE.strftime("%Y-%m-%d"),
-        "daily": [{"day": s["day"], "count": s.get("daily", 0)} for s in total.get("stats") or []],
+        # Hourly counts make the "Today" chart and the weekday x hour heatmap.
+        "daily": [{"day": s["day"], "count": s.get("daily", 0), "hourly": s.get("hourly") or []} for s in total.get("stats") or []],
         "pages": pages,
         "ranges": ranges,
     }
