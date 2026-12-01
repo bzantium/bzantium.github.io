@@ -64,7 +64,8 @@ Status: `open`, `running`, `done` (with the results.md section), `dropped` (with
 
 Ids are `<P|E|D><round>-<n>` (plan, experiments, draft review); rounds are numbered across the
 whole run, so ids never repeat. Status: `open`, `done` (with the commit or the plan id that closed
-it), `needs approval` (an experiment outside the cap, for Gate B), `dropped` (with a reason).
+it; a `scope` gap is done with the plan ids it closed or parked), `needs approval` (an experiment
+outside the cap, for Gate B), `dropped` (with a reason).
 
 ## docs/journal.md
 

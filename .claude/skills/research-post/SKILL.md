@@ -27,7 +27,7 @@ by reading them. Create these in the companion repo's `docs/` at the start (temp
 | File | What it holds |
 |---|---|
 | `docs/brief.md` | Topic, reader, promise, main question, narrative style, hypotheses, title candidates, cover idea, what's out of scope. Gate A's approval and compute cap are recorded here. |
-| `docs/plan.md` | The experiment matrix: id, question it answers, setup, metric, status, compute estimate. |
+| `docs/plan.md` | The experiment matrix: id, question it answers, `serves` (the post section it feeds), `thread`, setup, metric, repeats, compute estimate, status. |
 | `docs/ledger.md` | Every gap the reviews found: id, round, kind, severity, claim, action, status (open, done, dropped with a reason). |
 | `docs/journal.md` | One entry per round: what ran, compute used so far, review result, decisions taken without asking. |
 | `docs/results.md` | Every measured number, built by `research-repo`'s results pipeline. |
@@ -56,7 +56,8 @@ name changes, rename the folder and update the paths in the state files before a
    it has everything that guideline has. List the hypotheses the experiments
    test; each must be able to come out false.
 3. **Design the experiments** in `docs/plan.md`: for each hypothesis, the measurement that decides
-   it, which sentence or section of the post it feeds (the `serves` column), the baseline, the controls, the repeats (measurement rules in `research-repo`'s
+   it, which sentence or section of the post it feeds (the `serves` column), its `thread` (a follow-up
+   keeps its parent's), the baseline, the controls, the repeats (measurement rules in `research-repo`'s
    `references/measure.md`). Add
    what a skeptical expert would ask for first (the obvious baseline, the other framework's
    recommended mode, a second size or load).
@@ -130,8 +131,11 @@ promise in `docs/brief.md`:
    idea with plotkit's cover layouts; make two or three candidates and pick one, keeping the
    others for Gate B.
 2. **Review**: run the review workflow at stage `draft`.
-3. **Act on the gaps**: fix `text`, `figure` and `code` gaps; `experiment` gaps go back to Phase 2
-   (within the cap), then the affected sections are rewritten and re-verified.
+3. **Act on the gaps**: fix `text`, `figure` and `code` gaps; `scope` gaps cut what they name, move
+   it to the repo's docs, or park it; `experiment` gaps go back to Phase 2 (within the cap, and
+   only if they pass "Staying on the promise"), then the affected sections are rewritten and
+   re-verified. When a `scope` gap and an `experiment` gap name the same work, decide between them
+   with the "would the post change?" test and journal the decision.
 4. **Journal** and commit.
 
 Exit when a draft review finds no high or medium gap, or after 3 rounds. Remaining low gaps are

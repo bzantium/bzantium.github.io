@@ -26,9 +26,15 @@ if (STAGE === 'draft' && !SKILL) throw new Error('stage draft needs skill (absol
 const SEVERITY = `Severity scale:
 - high: the promise or a headline claim isn't supported, a comparison is unfair or confounded, a number is wrong, a command doesn't run.
 - medium: an obvious question a knowledgeable reader would ask is unanswered (a missing baseline, size, load or repeat), a claim says more than the data, a mechanism is asserted without evidence.
-- low: wording, a nicer figure, an extra that the post doesn't need.`
+- low: wording, a nicer figure, an extra that the post doesn't need.
+For scope gaps (work that drifted from the promise):
+- high: a thread spends a large share of the compute cap, or a section a large share of the post, on a minor point; or experiments no post sentence uses are still being run.
+- medium: a follow-up more than two levels deep on one question, or a side question that should be parked.
+- low: a small trim.`
 
 const KINDS = `kind is one of: experiment (needs a new or repeated measurement), text (the post's wording or structure), figure (a chart, diagram or cover), code (the companion repo's code, scripts, README or commands), scope (work to close, cut or park because it has drifted from the promise).`
+
+const SCOPE_PLAN = `You pull the other way from the other reviewers: they look for what is missing, you look for what is more than the promise needs. Read ${REPO}/docs/brief.md (the promise and structure) and ${REPO}/docs/plan.md (the serves and thread columns). Nothing has run yet, so judge the plan only. Report as kind "scope": experiments with no serves entry, experiments whose result would not change any sentence of the post whichever way it comes out, threads planned deeper than two levels, side questions that belong in "Parked threads". For each, say what to cut or park and what the post loses (ideally nothing). Do not report missing work.`
 
 const SCOPE = `You pull the other way from the other reviewers: they look for what is missing, you look for what has drifted from the promise in brief.md. Read ${REPO}/docs/brief.md (the promise and structure), ${REPO}/docs/plan.md (the serves and thread columns) and ${REPO}/docs/journal.md (compute by thread). Report as kind "scope": experiments or threads whose result would not change any sentence of the post, follow-ups more than two levels deep on one question, a thread taking a large share of compute for a small part of the story, interesting side questions that belong in "Parked threads" instead. For each, say what to close, cut or park and what the post loses (ideally nothing). Do not report missing work.`
 
@@ -44,7 +50,7 @@ const LENSES = {
     { key: 'coverage', ask: 'You are an expert reader of this topic. What would you ask for first that the plan does not measure: the obvious baseline, a second size or load, the other side\'s recommended mode, the case practitioners actually run? Only gaps that matter for the promise.' },
     { key: 'feasibility', ask: 'You check feasibility. Can each experiment run on the stated environment within its estimate? Look for memory limits, missing features, steps that need hardware or access not listed, estimates that look optimistic. Check versions and docs where you can.' },
     { key: 'promise', ask: 'You check the story. If every experiment succeeds, does the post keep its promise and answer its main question in the chosen narrative style? What result would the post need that no experiment produces?' },
-    { key: 'scope', ask: SCOPE },
+    { key: 'scope', ask: SCOPE_PLAN },
   ],
   experiments: [
     { key: 'method', ask: 'You are a skeptical methodologist. Read the results and the code that produced them. Look for confounds (warm vs cold, different versions or flags across a comparison, unsynchronized timing), unfair comparisons, too few repeats for the spread, and conclusions the numbers do not support.' },
@@ -116,7 +122,7 @@ if (!all.length) return { gaps: [], dropped: 0 }
 
 // Barrier on purpose: merging needs every lens's findings at once.
 phase('Merge')
-const merged = await agent(`Merge these review findings from several reviewers. Combine findings that describe the same problem (keep the clearest wording, the highest severity, and all evidence). Remove any that repeat a gap already in the ledger. Keep everything else unchanged.
+const merged = await agent(`Merge these review findings from several reviewers. Combine findings that describe the same problem and have the same kind (keep the clearest wording, the highest severity, and all evidence). Never merge findings of different kinds: a "scope" finding that argues for less work on the same experiment as an "experiment" finding that argues for more must stay as two findings, so the session can weigh both. Remove any that repeat a gap already in the ledger. Keep everything else unchanged.
 
 ${KNOWN_TEXT}
 
