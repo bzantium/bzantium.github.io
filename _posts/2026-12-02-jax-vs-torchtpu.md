@@ -41,7 +41,9 @@ the result when you compare the two frameworks.
 >   bf16 inputs and SingleTraceTrainer's in bf16; XLA keeps excess precision in fusions in JAX and
 >   not in TorchTPU; TorchTPU computes GELU with `exp` and a divide where JAX uses `tanh`. Matching
 >   these one at a time moved the winner back and forth; with attention in bf16 and ReLU instead of
->   GELU on both sides, SingleTraceTrainer was 4% faster (9.9 against 10.3 ms).
+>   GELU on both sides, SingleTraceTrainer was 4% faster (9.9 against 10.3 ms). At sequence 1024
+>   the attention kernel mattered more: JAX with Pallas splash attention, which doesn't run inside
+>   the trainer, was 25% faster than the trainer's best.
 
 ## What a TPU runs
 
@@ -291,7 +293,8 @@ At small sizes the host decides. At 256 tokens a queued `jax.jit` step takes 0.1
 from a call in 0.07 ms and SingleTraceTrainer in 0.23 ms; torch.compile and DeferAndFuse need
 about 0.8 ms of host time, more than the work itself. At large sizes the compiler decides: at
 65,536 tokens, queued, JAX reached 183 TFLOP/s and SingleTraceTrainer 168, against 88 for strict
-eager.
+eager. The 9% between the two one-program modes is the GELU, which a later section explains: with
+ReLU instead, the trainer was within 1% of JAX.
 
 <span class="only-light"><img src="/img/posts/20261202/mlp_sweep.png" alt="MLP train throughput by tokens per step: JAX jit reaches 183 TFLOP/s and SingleTraceTrainer 168, strict eager stays under 90; at 256 tokens every mode is far below peak" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261202/mlp_sweep-dark.png" alt="MLP train throughput by tokens per step: JAX jit reaches 183 TFLOP/s and SingleTraceTrainer 168, strict eager stays under 90; at 256 tokens every mode is far below peak" loading="lazy"></span>
 
@@ -333,8 +336,21 @@ excess-precision default, which favors JAX, and trains a slightly different mode
 lower in both frameworks. The rows run with two or three batch orders varied by 0.02 ms
 or less.) Which framework is faster depends on which defaults you match: with every default left
 alone the trainer was 11% faster, with fp32 scores JAX was 17% faster, and with bf16 scores on
-both sides the two stayed within 10% of each other, in either direction. The two default configurations compute different things, and a benchmark of
-defaults measures that choice.
+both sides the two stayed within 10% of each other, in either direction. The two default
+configurations compute different things, and a benchmark of defaults measures that choice.
+
+That GPT is small (sequence 256, width 384). At sequence 1024 and width 768, with the same
+16,384 tokens per step, the attention kernel decided the order:
+
+| GPT step, sequence 1024 | `jax.jit` | SingleTraceTrainer |
+|---|---:|---:|
+| each side's default attention | 81.5 ms | **62.1 ms** |
+| attention written out, scores in bf16 | **65.5 ms** | 78.6 ms |
+| JAX's Pallas splash attention, trainer's SDPA | **46.7 ms** | 62.1 ms |
+
+Splash attention, a hand-written Pallas kernel, made JAX 25% faster than the trainer's best,
+and it doesn't run inside SingleTraceTrainer. At this size the defaults matter less than which
+attention kernel each framework lets you use (one run per row, 300 steps).
 
 **Excess precision.** XLA may keep the intermediates of a fusion in fp32 instead of rounding to
 bf16 after every operation (`allow_excess_precision`). It is on in JAX and off in TorchTPU. The
@@ -415,8 +431,9 @@ between: on the GPT DeferAndFuse, at 154 programs, ran in 32.8 ms and torch.comp
 42.3; on the MLP sweep, queued, torch.compile led up to 4,096 tokens and DeferAndFuse from 16,384.
 
 **Trace the whole step, optimizer included.** In JAX that is `jax.jit` around the training step. In
-TorchTPU it is `SingleTraceTrainer`, which came within 10% of JAX once attention ran in bf16 on
-both sides, ahead or behind depending on the other defaults.
+TorchTPU it is `SingleTraceTrainer`, which came within 10% of JAX on the small GPT once attention
+ran in bf16 on both sides. At sequence 1024, JAX with splash attention was 25% faster than the
+trainer's best.
 
 **Check the defaults you are comparing.** On the GPT step, attention score precision moved JAX
 from 12.7 to 10.2 ms, excess precision moved it from 10.2 to 11.5, and the GELU moved the trainer
@@ -426,8 +443,9 @@ If you keep PyTorch code: start with `SingleTraceTrainer` for training; for infe
 can't trace, DeferAndFuse fuses forward passes well; write attention as plain operations if you use
 torch.compile; and store weights you multiply as (in, out) parameters used as `x @ w` rather than
 `nn.Linear`'s (out, in), which made TorchTPU's fused GELU cheaper on the MLP forward pass
-(0.22 against 0.31 ms; I didn't measure a full model with `nn.Linear`). If you write JAX: `jax.jit` the whole
-step, and choose the attention precision on purpose.
+(0.22 against 0.31 ms; I didn't measure a full model with `nn.Linear`). If you write JAX: `jax.jit`
+the whole step, choose the attention precision on purpose, and try splash attention once
+sequences get long.
 
 **What's left.** Why the (out, in) layout makes the fused `exp` GELU so much dearer is not visible
 in the compiled program; it would take the TPU's per-operation schedule. Why SingleTraceTrainer
