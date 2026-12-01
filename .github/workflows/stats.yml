@@ -2,11 +2,15 @@ name: Stats
 
 # Fetch GoatCounter statistics every hour and publish them as stats.json on the
 # `stats-data` branch, which /stats/ reads. Keeping the data off `main` avoids an
-# hourly commit and site rebuild. Minute 41 avoids the top-of-hour rush, when GitHub
+# hourly commit and site rebuild. Minute 43 avoids the top-of-hour rush, when GitHub
 # delays or drops scheduled runs most.
+#
+# GitHub runs a schedule as the user who last changed the cron line, so that change
+# has to come from an account with write access to this repository (bzantium); a
+# commit from another account leaves the schedule silently not running.
 on:
   schedule:
-    - cron: "41 * * * *"
+    - cron: "43 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
