@@ -273,12 +273,18 @@ button { font: inherit; color: inherit; }
   .bento > .post-card.is-featured ~ .post-card.is-featured .post-card-body { padding: 10px 14px; justify-content: center; }
   .bento > .post-card.is-featured ~ .post-card.is-featured .post-card-excerpt { display: none; }
   .bento > .post-card.is-featured ~ .post-card.is-featured .meta { font-size: 12px; gap: 5px; }
-  /* date and reading time stay on one line */
-  .bento > .post-card.is-featured .meta { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  /* date and reading time stay on one line, each kept whole */
+  .bento > .post-card.is-featured .meta { flex-wrap: nowrap; }
+  .bento > .post-card.is-featured .meta > * { white-space: nowrap; }
   .bento > .post-card.is-featured ~ .post-card.is-featured .post-card-title {
     font-size: 15px; line-height: 1.4; margin: 4px 0 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
+}
+/* Narrow phones (under 360px): the compact rows have no room for the reading time; keep the date. */
+@media (max-width: 359px) {
+  .bento > .post-card.is-featured ~ .post-card.is-featured .meta .sep,
+  .bento > .post-card.is-featured ~ .post-card.is-featured .meta > span:last-child { display: none; }
 }
 
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
