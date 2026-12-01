@@ -33,5 +33,6 @@
   why they failed; the interesting ones become sentences in the post.
 - **Profile with a trace you can link.** Save XProf / profiler traces under `results/` and name
   the kernels or programs you quote exactly as they appear in the trace.
-- **Rerun "Try it yourself" on a fresh machine** before publishing, and state in the post what that
-  run produced if it differs from the tables.
+- **Rerun the README's Reproduce on a fresh machine** before publishing (and the post's "Try it
+  yourself", if it has one), and state in the post what that run produced if it differs from the
+  tables.

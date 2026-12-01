@@ -84,7 +84,8 @@ the guideline.
       checker gets the draft and the material, and says where the text says more than the
       material shows, since pass 2 can drift wording. Fix what holds up; tell the user what you
       left and why.
-6. **Verify.** Run every code block and every command in "Try it yourself" as written (on the real
+6. **Verify.** Run every code block, and every command in "Try it yourself" if the post has one
+   (`references/structure.md` says when), as written (on the real
    hardware for TPU commands, or say in the post what was and wasn't run). Check numbers against
    the results file, and links resolve. When a `<!-- FINAL -->` number changes, check again the
    claims that rest on it (pass 1 listed them), not only the number.
