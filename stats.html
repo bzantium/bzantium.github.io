@@ -82,7 +82,6 @@ other data (for local previews).
   function safePath(p) { return typeof p === "string" && /^\/(?!\/)/.test(p) && !/[\s\\]/.test(p) ? p : null; }
   function sum(a) { return a.reduce(function (s, x) { return s + x.count; }, 0); }
   function round1(v) { return Math.round(v * 10) / 10; }
-  function pad(k, n) { return k + new Array(Math.max(1, n - k.length + 1)).join(" "); }
 
   /* ── model ───────────────────────────────────────────── */
   function allDays(d) {
@@ -179,16 +178,21 @@ other data (for local previews).
   }
   function deltaClass(m) { return !m.delta ? "" : m.delta.pct > 0 ? "up" : m.delta.pct < 0 ? "down" : ""; }
 
-  // Big numbers in one row, divided by hairlines.
-  function headline(m) {
-    function stat(label, value, sub, cls) {
-      return add(el("div", "st-inline-item"), el("span", "st-inline-label", label), el("span", "st-inline-value", value), sub ? el("span", "st-inline-sub " + (cls || ""), sub) : null);
-    }
-    return add(el("div", "st-inline"),
-      stat("Visitors", fmt.format(m.visitors), deltaText(m), deltaClass(m)),
-      stat(m.unit === "hour" ? "Per hour" : "Per day", fmt.format(round1(m.avg)), m.peak && m.peak.count ? "Peak " + fmt.format(m.peak.count) + " at " + m.peak.label : null),
-      stat("Posts read", fmt.format(m.posts.length)),
-      stat("Countries", fmt.format(m.countries.length)));
+  // Big numbers in one row, divided by hairlines: the summary of every view.
+  // items: [label, value, sub?, subClass?]
+  function headline(items, cls) {
+    var row = el("div", "st-inline" + (cls ? " " + cls : ""));
+    items.forEach(function (it) {
+      add(row, add(el("div", "st-inline-item"), el("span", "st-inline-label", it[0]), el("span", "st-inline-value", it[1]), it[2] ? el("span", "st-inline-sub " + (it[3] || ""), it[2]) : null));
+    });
+    return row;
+  }
+  function siteHeadline(m) {
+    return headline([
+      ["Visitors", fmt.format(m.visitors), deltaText(m), deltaClass(m)],
+      [m.unit === "hour" ? "Per hour" : "Per day", fmt.format(round1(m.avg)), m.peak && m.peak.count ? "Peak " + fmt.format(m.peak.count) + " at " + m.peak.label : null],
+      ["Posts read", fmt.format(m.posts.length)],
+      ["Countries", fmt.format(m.countries.length)]]);
   }
 
   function list(rows, opts) {
@@ -309,6 +313,13 @@ other data (for local previews).
     return add(el("section", "st-term-block" + (wide ? " wide" : "")), el("h2", null, "## " + title), list(rows, { limit: lim }));
   }
 
+  // Per-path and site totals come from different counters, so clamp to 100%.
+  function shareText(part, whole) {
+    if (!whole) return "–";
+    var pct = Math.min(100, (100 * part) / whole);
+    return part > 0 && pct < 0.5 ? "<1%" : Math.round(pct) + "%";
+  }
+
   /* One post: visitors per day, its share of the range, sources and countries. */
   function postView(m, path) {
     var e = m.byPath[path] || { days: {}, count: 0 };
@@ -328,15 +339,25 @@ other data (for local previews).
     close.type = "button";
     close.onclick = function () { openPost(null); };
     var head = add(el("div", "st-post-head"), el("span", "st-prompt", "$ goatcounter stats --post=" + path + " --range=" + m.range), close);
-    var a = el("a", null, title);
-    a.href = safePath(path) || "#";
-    var summary = el("pre", "st-term-summary");
-    summary.textContent =
-      pad("visitors", 12) + fmt.format(inRange) + (m.visitors ? "  (" + Math.round((100 * inRange) / m.visitors) + "% of all visitors " + (m.range === "today" ? "today" : "in this range") + ")" : "") + "\n" +
-      pad("all time", 12) + fmt.format(allTime) + (first ? "  (first visit " + niceDay(first, true) + ")" : "") + "\n" +
-      pad("peak", 12) + (peak.count ? fmt.format(peak.count) + " @ " + peak.long : "-");
+    var titleRow = el("h3", "st-post-title", title);
+    if (safePath(path)) {
+      // An SVG arrow: the "↗" glyph falls back to another font, smaller and off the baseline.
+      var open = el("a", "st-open");
+      var icon = svg("svg", { viewBox: "0 0 16 16", width: "1em", height: "1em", "aria-hidden": "true" });
+      icon.appendChild(svg("path", { d: "M5 11 11 5M6 5h5v5", fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      open.appendChild(icon);
+      open.href = path;
+      open.title = "Open the post";
+      open.setAttribute("aria-label", "Open the post: " + title);
+      add(titleRow, document.createTextNode(" "), open);
+    }
+    var summary = headline([
+      ["Visitors", fmt.format(inRange), m.range === "today" ? "Today" : "In this range"],
+      ["Share", shareText(inRange, m.visitors), "Of all visitors"],
+      ["All time", fmt.format(allTime), first ? "Since " + niceDay(first, true) : null],
+      ["Peak", peak.count ? fmt.format(peak.count) : "–", peak.count ? "On " + peak.long + (m.range === "today" ? " (last 14 days)" : "") : null]], "small");
     var note = m.range === "today" ? el("p", "st-note", "Per-post counts are daily, so this chart shows the last 14 days.") : null;
-    return add(wrap, head, add(el("h3", "st-post-title"), a), summary,
+    return add(wrap, head, titleRow, summary,
       add(el("div", "st-term-chart"), chart(points, { height: 130, label: "Visitors to " + title }), note),
       add(el("div", "st-term-grid two"), block("sources", lists.sources, 6), block("countries", lists.countries, 6)));
   }
@@ -355,7 +376,7 @@ other data (for local previews).
         block("posts", m.posts, 10, true), block("sources", m.sources), block("countries", m.countries),
         block("browsers", m.browsers, 5), block("systems", m.systems, 5), block("pages", m.other, 5)));
     view.textContent = "";
-    add(view, headline(m), term);
+    add(view, siteHeadline(m), term);
   }
 
   function openPost(path) {
