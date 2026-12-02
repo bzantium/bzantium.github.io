@@ -42,12 +42,14 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 - 1600x900 PNG (16:9), used for the post header, cards on the home page and link previews.
 - A post about an event or a place may use a photo from it (processed like any other photo
   below). Every other post uses a drawn cover.
-- **No title on the cover.** The title is printed next to the cover everywhere it appears: above
-  it on the post, beside it on a home-page card, under it in a LinkedIn, Slack or X preview.
-  Written on the cover too, it is said twice, and the words take the space the picture needs. No
-  subtitle and no blog name either. The only words are parts of the drawing: short labels on
-  drawn things, a number with its unit when the number is the picture, or a literal line from the
-  material (an error, a flag, a log entry), never a phrase from the title.
+- **No title on the cover, one message instead.** The title is printed next to the cover
+  everywhere it appears: above it on the post, beside it on a home-page card, under it in a
+  LinkedIn, Slack or X preview. Written on the cover too, it is said twice. No subtitle and no
+  blog name either. But a cover with no words reads as a shape to guess at, so it carries one
+  message (`pk.cover_message`): a short line, at most about eight words, that states the finding
+  the title doesn't say ("one page, 101 round trips" under "The Query Behind a Slow Page").
+  Other words are parts of the drawing: short labels, a number with its unit, a literal line
+  from the material. Never a phrase from the title.
 - **Draw the post's one idea**, not the post's topic in general and not a chart screenshot. No
   third-party logos. The title tells; the cover shows what the title can't. Write the idea as a
   relation ("1 program against 438", "300 of 8,192 tokens do work"), draw the real object with

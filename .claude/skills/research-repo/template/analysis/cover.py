@@ -1,6 +1,7 @@
 """The post's cover (one 1600 x 900 PNG). Start from the closest layout in plotkit's
 examples/covers.py and draw the post's one idea; see the plotkit skill's Covers section.
-The cover carries no title: the title is printed next to it on the post, cards and previews.
+The cover carries no title (it is printed next to the cover on the post, cards and previews),
+but one message: a short line with the finding the title doesn't say.
 
     uv run python analysis/cover.py      # docs/figures/cover_<name>.png and docs/figures/covers.png
 """
@@ -11,11 +12,13 @@ import plotkit as pk
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIG = os.path.join(ROOT, "docs", "figures")
 TITLE = "POST TITLE"  # only for the contact sheet's card preview, never drawn on the cover
+MESSAGE = "THE FINDING IN A FEW WORDS"  # the cover's one line; not the title
 
 
 def candidate_a():
     fig, ax, s = pk.cover_canvas("paper")
     # DRAW: the one idea, with real proportions from docs/results.md; one accent element
+    pk.cover_message(ax, s, 10, 78, MESSAGE)
     return fig
 
 
