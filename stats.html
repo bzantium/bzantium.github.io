@@ -153,8 +153,26 @@ other data (for local previews).
       });
     var lists = (d.ranges || {})[r] || {};
     function named(rows, fallback) { return (rows || []).map(function (x) { return { label: x.name || fallback, count: x.count }; }); }
+    // One referrer can arrive under several names (web host, app package, short link, utm_source).
+    // Fold those into one label and add their counts.
+    var SOURCE_GROUPS = [
+      { label: "LinkedIn", test: /^(linkedin|lnkd\.in|([a-z0-9-]+\.)*linkedin\.com|com\.linkedin\.[a-z0-9.]+)$/i },
+    ];
+    function sourceLabel(name) {
+      for (var i = 0; i < SOURCE_GROUPS.length; i++) if (SOURCE_GROUPS[i].test.test(name)) return SOURCE_GROUPS[i].label;
+      return name;
+    }
+    function sources(rows) {
+      var by = {}, out = [];
+      named(rows, "Direct or unknown").forEach(function (x) {
+        var label = sourceLabel(x.label);
+        if (!by[label]) out.push(by[label] = { label: label, count: 0 });
+        by[label].count += x.count;
+      });
+      return out.sort(function (a, b) { return b.count - a.count; });
+    }
     function countries(rows) { return (rows || []).map(function (x) { return { label: flag(x.id) + (x.name || "Unknown"), count: x.count }; }); }
-    m.sources = named(lists.toprefs, "Direct or unknown");
+    m.sources = sources(lists.toprefs);
     m.countries = countries(lists.locations);
     m.browsers = named(lists.browsers, "Unknown");
     m.systems = named(lists.systems, "Unknown");
@@ -163,7 +181,7 @@ other data (for local previews).
     Object.keys(lists.posts || {}).forEach(function (k) { postLists[normPath(k)] = lists.posts[k]; });
     m.postLists = function (path) {
       var p = postLists[path] || {};
-      return { sources: named(p.toprefs, "Direct or unknown"), countries: countries(p.locations) };
+      return { sources: sources(p.toprefs), countries: countries(p.locations) };
     };
     return m;
   }
