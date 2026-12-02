@@ -3,8 +3,8 @@ title: "Same Math, Different Programs: JAX and TorchTPU on a TPU"
 subtitle: "What one training step turns into on a TPU v5e chip: 1 XLA program in jax.jit, 438 in TorchTPU's default mode, and why"
 description: "On one TPU v5e chip, JAX and TorchTPU compute the same math. Speed comes from how many XLA programs a training step becomes, and from a few defaults."
 date: 2026-12-02 06:59:00 +0900
-image: /img/posts/20261202/cover.png
-image_alt: "One training step as one XLA program in jax.jit, 5 in torch.compile, 154 in DeferAndFuse and 438 in strict eager"
+image: /img/posts/20261202/cover-programs.png
+image_alt: "Four stacks of the same height, the same training step, cut into 1 XLA program for jax.jit, 5 for torch.compile, 154 for DeferAndFuse and 438 for strict eager"
 tags: [TPU, JAX, TorchTPU, XLA]
 ---
 PyTorch now runs on TPUs through [TorchTPU](https://pytorch.org/blog/introducing-torchtpu/), a
