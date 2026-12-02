@@ -41,3 +41,4 @@ bundle exec jekyll serve
 ```
 
 If you are on Ruby 3.4 or newer and `github-pages` fails to resolve, use Ruby 3.3 (for example via `rbenv` or `mise`).
+
