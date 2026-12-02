@@ -29,6 +29,11 @@
 - Say what was measured: dataset, concurrency, input/output lengths, which pass (warm).
 - How the numbers were taken (warm passes, repeats, versions) is in the `research-repo` skill's `references/measure.md`; the post
   states the method once, in the setup section.
+- Checks that the comparison was fair (the numerics matched, the run-to-run spread was small,
+  a control came out as expected) go in that one place too, as a short "how it was measured"
+  note that links the repo's docs for the exact figures. Don't repeat them section by section:
+  a post that keeps saying the two sides "agree", "match", are "the same" or were "both"
+  checked has turned its verification into the story.
 
 ## Tables
 
@@ -70,6 +75,9 @@
 - Review bots, CI chatter, internal file names the reader can't open.
 - Meta framing ("the theme of this event", "for the purposes of this blog").
 - Anything the reader can neither act on nor verify.
+- Side-by-side comparisons that don't move the section's point forward. Each section makes one
+  point; a second comparison in it belongs in the repo's docs or nowhere. If the post's point
+  can't be said in one sentence, it is comparing too much.
 
 ## Pre-publish checklist
 
@@ -79,6 +87,8 @@
       the user.
 - [ ] Every code block was run as written, and the "Try it yourself" commands if the post has
       them; otherwise the post links the repo's Reproduce section.
+- [ ] Verification is stated once: `grep -ciwE 'agree[ds]?|match(es|ed)?|same|both|identical'
+      _posts/<file>.md` is small (a handful, not dozens), and each section makes one point.
 - [ ] No "·", no em dash: `grep -n '·\|—' _posts/<file>.md` returns nothing.
 - [ ] Links resolve. PRs are linked at first mention.
 - [ ] Each figure has a light and dark version and finding-style alt text.
