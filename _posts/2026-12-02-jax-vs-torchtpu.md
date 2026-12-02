@@ -84,8 +84,8 @@ does each one hold?
 
 Everything ran on a Colab TPU v5e-1 runtime (one chip) with JAX 0.12.1 and TorchTPU 0.3.0 on
 PyTorch 2.15.0 (CPU build), libtpu 0.0.53.2. Every process preloaded tcmalloc, which TorchTPU 0.3.0
-warns about when it is missing; without it the default-setting GPT rows moved by 5% or less. One difference in the
-environment: JAX sets `--xla_tpu_use_enhanced_launch_barrier=true` in `LIBTPU_INIT_ARGS` at import
+warns about when it is missing; without it the default-setting GPT rows moved by 5% or less
+(the trainer with batches already on the device by 12%). One difference in the environment: JAX sets `--xla_tpu_use_enhanced_launch_barrier=true` in `LIBTPU_INIT_ARGS` at import
 on this image, and TorchTPU doesn't. Flipping it on either side moved the GPT step by 1.5% or less.
 Each framework and mode ran in its own process, because TorchTPU reads its execution mode once at
 import and only one process can hold the TPU.
