@@ -16,6 +16,7 @@ description: "One sentence with the one or two concrete findings, for cards and 
 date: 2026-12-01 15:00:00 +0900
 image: /img/posts/20261201/cover.png
 image_alt: "What the cover shows"
+header_image: /img/posts/20261201/cover-header.png  # optional: a different image above the post
 hide_cover: true      # optional: keep the cover for cards and previews but not above the post
 tags: [TPU, JAX]
 ---
@@ -61,8 +62,10 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 - Compose with balanced margins and keep text 8 units (80 px) from the edges, where cards and
   previews may crop.
 - Keep it simple, but not empty: when a cover looks bare, draw a fuller picture, don't add words.
-- If the cover repeats the title, set `hide_cover: true`: it stays on cards and previews but not
-  above the post.
+- If the cover repeats the title, also draw it without the title (the cover script's
+  `title=False`) and set `header_image:` to that file: the titled `image` stays on cards and
+  previews, the title-less one shows above the post. `hide_cover: true` hides the cover above the
+  post altogether.
 - Show the user two or three candidates that differ in layout and surface, on one
   `pk.contact_sheet` (its thumbnail row shows how each reads as a card). `image_alt` describes
   what is drawn.

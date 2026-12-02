@@ -5,6 +5,7 @@ description: "Serving Gemma 4 26B-A4B on a TPU v6e-4: why FP8 is the slow format
 date: 2026-11-29 15:00:00 +0900
 image: /img/posts/20261130/cover-masked.png
 image_alt: "A grid of attention cells where only the first column, the real tokens, is lit and the masked rest fades into the dark"
+header_image: /img/posts/20261130/cover-header.png  # the cover without its title, above the post; image stays for cards and previews
 tags: [TPU, vLLM, MoE, Speculative Decoding, TorchTPU]
 ---
 *This post is my project for the TorchTPU Sprint 2026, a Google program in which Google Developer
