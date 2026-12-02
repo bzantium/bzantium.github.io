@@ -297,3 +297,47 @@
   if (mq.addEventListener) mq.addEventListener("change", syncAll);
   else if (mq.addListener) mq.addListener(syncAll);
 })();
+
+/* ---------- Looping animations (_includes/anim.html) ----------
+   Play a video only while it is visible (the other theme's copy is display:none) and on screen;
+   pause it otherwise. Readers who ask for reduced motion get the poster and the controls. */
+(function () {
+  "use strict";
+  var videos = document.querySelectorAll("video[data-anim]");
+  if (!videos.length) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var onScreen = [];
+
+  function sync() {
+    Array.prototype.forEach.call(videos, function (v) {
+      v.controls = reduce.matches;
+      var shown = v.offsetParent !== null;
+      if (!reduce.matches && shown && onScreen.indexOf(v) !== -1) {
+        if (v.preload === "none") v.preload = "auto";
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      } else if (!v.paused) {
+        v.pause();
+      }
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var i = onScreen.indexOf(e.target);
+        if (e.isIntersecting && i === -1) onScreen.push(e.target);
+        if (!e.isIntersecting && i !== -1) onScreen.splice(i, 1);
+      });
+      sync();
+    }, { threshold: 0.25 });
+    Array.prototype.forEach.call(videos, function (v) { io.observe(v); });
+  } else {
+    onScreen = Array.prototype.slice.call(videos);
+    sync();
+  }
+  // a theme switch swaps which copy is visible
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (reduce.addEventListener) reduce.addEventListener("change", sync);
+  else if (reduce.addListener) reduce.addListener(sync);
+})();

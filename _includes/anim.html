@@ -1,0 +1,9 @@
+{%- comment -%}
+  A short looping animation, light and dark, from plotkit's pk.animate.
+  {% include anim.html src="/img/posts/20261202/program_boundaries_anim" alt="What the last frame shows" %}
+  src is the path without extension; it expects src.{png,webm,mp4} and src-dark.{png,webm,mp4}.
+  The videos have no autoplay: assets/js/main.js plays the visible one while it is on screen,
+  and leaves the poster (the last frame) with controls for readers who ask for reduced motion.
+{%- endcomment -%}
+{%- assign alt = include.alt | escape -%}
+<span class="only-light"><video class="anim" data-anim muted loop playsinline preload="none" aria-label="{{ alt }}" poster="{{ include.src }}.png"><source src="{{ include.src }}.webm" type="video/webm"><source src="{{ include.src }}.mp4" type="video/mp4"></video></span><span class="only-dark"><video class="anim" data-anim muted loop playsinline preload="none" aria-label="{{ alt }}" poster="{{ include.src }}-dark.png"><source src="{{ include.src }}-dark.webm" type="video/webm"><source src="{{ include.src }}-dark.mp4" type="video/mp4"></video></span>
