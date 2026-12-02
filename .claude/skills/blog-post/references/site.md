@@ -42,16 +42,24 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 - 1600x900 PNG (16:9), used for the post header, cards on the home page and link previews.
 - A post about an event or a place may use a photo from it (processed like any other photo
   below). Every other post uses a drawn cover.
+- **No title on the cover, one message instead.** The title is printed next to the cover
+  everywhere it appears: above it on the post, beside it on a home-page card, under it in a
+  LinkedIn, Slack or X preview. Written on the cover too, it is said twice. No subtitle and no
+  blog name either. But a cover with no words reads as a shape to guess at, so it carries one
+  message (`pk.cover_message`): a short line, at most about eight words, that states the finding
+  the title doesn't say ("one page, 101 round trips" under "The Query Behind a Slow Page").
+  Other words are parts of the drawing: short labels, a number with its unit, a literal line
+  from the material. Never a phrase from the title.
 - **Draw the post's one idea**, not the post's topic in general and not a chart screenshot. No
-  third-party logos. Ask: what single picture would make a reader who only sees the card get the
-  point?
-- **Use plotkit's covers** (v0.3.0 or later; the `plotkit` skill's Covers section): eight layouts
-  in `examples/covers.py` (`panel`, `hero_number`, `split`, `field`, `blueprint`, `isometric`,
-  `macro`, `type_only`) and seven surfaces (`night`, `ink`, `paper`, `mint`, `blueprint`,
-  `indigo`, `signal`). Pick the layout from the idea: a number the reader will repeat →
-  `hero_number`; two ways of doing one thing → `split`; a part taken apart → `blueprint`; layers
-  or memory → `isometric`; a single big measurement → `macro`; a failure or one word →
-  `type_only`; a change across a whole system → `field`; one mechanism in a few cards → `panel`.
+  third-party logos. The title tells; the cover shows what the title can't. Write the idea as a
+  relation ("1 program against 438", "300 of 8,192 tokens do work"), draw the real object with
+  the real proportions where they fit, and let one accent element carry the difference.
+- **Follow plotkit's Covers section** (the `plotkit` skill, v0.4.0 or later): how to find the
+  picture, the twenty-four layouts in `examples/covers.py` and which idea each fits, picture ideas by
+  kind of relation, the seven surfaces, how to compose without a title block, and the checks
+  (swap, title, card, caption).
+- **Brainstorm before drawing.** Write five or six one-line picture ideas for the post's idea, then
+  draw the three that differ most in layout and surface.
 - **Vary it across posts.** Look at the latest covers on the home page first, and don't reuse
   the previous post's layout or surface. The look stays one blog through plotkit's fonts and
   colors, not through one layout.
@@ -61,11 +69,16 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 - Compose with balanced margins and keep text 8 units (80 px) from the edges, where cards and
   previews may crop.
 - Keep it simple, but not empty: when a cover looks bare, draw a fuller picture, don't add words.
-- Show the same cover above the post as on cards and previews, even when it repeats the title.
-  `hide_cover: true` hides it above the post; use it only when the user asks.
-- Show the user two or three candidates that differ in layout and surface, on one
-  `pk.contact_sheet` (its thumbnail row shows how each reads as a card). `image_alt` describes
-  what is drawn.
+- Show the same cover above the post as on cards and previews. `hide_cover: true` hides it above
+  the post; use it only when the user asks. Covers drawn before this rule (with the title on
+  them) stay as they are unless the user asks for a new one.
+- **Show the user three candidates** that differ in layout and surface, on one
+  `pk.contact_sheet(..., title="<the post's title>")`: it marks them A, B, C, and its thumbnail row
+  shows each one as a card with the title under it. Give one line per candidate (what it draws, why
+  it might fit) and recommend one, so the user can answer with a letter. Also put the full-size
+  candidates on a small page the user can open from their own machine. Keep the unchosen ones in
+  the repo next to the chosen one: they are material for the next cover.
+- `image_alt` describes what is drawn.
 
 ## Photos
 
