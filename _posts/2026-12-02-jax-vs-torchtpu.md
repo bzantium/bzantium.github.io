@@ -485,7 +485,9 @@ default attention, torch.compile takes 3.7 times as long per step and strict eag
 4.6x in the introduction is torch.compile against the fastest row.
 
 The losses agree: over the last 100 steps, three batch orders gave 1.38-1.45 in JAX and 1.38-1.45
-in SingleTraceTrainer, and DeferAndFuse and torch.compile landed inside that range. Strict eager
+in SingleTraceTrainer. DeferAndFuse landed inside that range on both orders I ran it on;
+torch.compile did on order 1 but ended at 1.50 on order 11, where JAX and SingleTraceTrainer
+gave 1.40 (one run each, so I can't say whether that is more than noise). Strict eager
 ended higher, at 1.55 (1.41 when compiled at `-O2`); I didn't look into why.
 
 <span class="only-light"><img src="/img/posts/20261202/loss_curves.png" alt="bf16 GPT training loss over 1,000 steps: JAX jit and SingleTraceTrainer curves overlap within the spread of three batch orders" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261202/loss_curves-dark.png" alt="bf16 GPT training loss over 1,000 steps: JAX jit and SingleTraceTrainer curves overlap within the spread of three batch orders" loading="lazy"></span>
