@@ -25,6 +25,13 @@ def candidate_b():
     return fig
 
 
+def candidate_c():
+    fig, ax, s = pk.cover_canvas("mint")
+    # DRAW: a third layout and surface
+    return fig
+
+
 if __name__ == "__main__":
-    paths = [pk.save_cover(f(), os.path.join(FIG, f"cover_{f.__name__}.png")) for f in (candidate_a, candidate_b)]
+    paths = [pk.save_cover(f(), os.path.join(FIG, f"cover_{f.__name__}.png"))
+             for f in (candidate_a, candidate_b, candidate_c)]
     print("wrote", pk.contact_sheet(paths, os.path.join(FIG, "covers.png"), title=TITLE))

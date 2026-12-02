@@ -46,7 +46,7 @@ the guideline.
    - **Structure table:** part, section, job, rough length, following the style's arc.
    - **Title candidates:** 3-4, with a recommendation and why.
    - **Cover idea:** the one idea the cover draws, as a relation the title doesn't already say
-     (the cover carries no title), and two layout and surface pairs to try (`references/site.md`).
+     (the cover carries no title), and the three picture ideas to draw (`references/site.md`).
    - **Leave out:** what will not be in the post.
    - **One post or a series:** if the material holds two stories, propose splitting it.
    Ask only what the material cannot answer (reader, the one sentence, I vs we, emphasis between
