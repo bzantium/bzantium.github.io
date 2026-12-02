@@ -5,7 +5,6 @@ description: "On one TPU v5e chip, JAX and TorchTPU compute the same math. Speed
 date: 2026-12-02 06:59:00 +0900
 image: /img/posts/20261202/cover.png
 image_alt: "One training step as one XLA program in jax.jit, 5 in torch.compile, 154 in DeferAndFuse and 438 in strict eager"
-header_image: /img/posts/20261202/cover-header.png  # the cover without its title, above the post; image stays for cards and previews
 tags: [TPU, JAX, TorchTPU, XLA]
 ---
 PyTorch now runs on TPUs through [TorchTPU](https://pytorch.org/blog/introducing-torchtpu/), a
