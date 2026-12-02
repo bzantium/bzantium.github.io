@@ -5,37 +5,46 @@ and show the exact final text before they post.
 
 ## LinkedIn post template
 
-Short: a hook line, two or three sentences, links, thanks, hashtags. First drafts tend to run
-long; the example below is the length that works.
+Tell it as a short story, not a results summary: a hook that makes someone want the answer, the
+situation, the turn (what was surprising), and an invitation to read how it ends. One number at
+most, the one that makes the hook land; the rest belong in the post. No version strings, no lists
+of measurements, no "X ms per step" chains. Short paragraphs of one to three sentences, so it
+reads on a phone.
 
 ```
-<Hook: the insight in one line, same idea as the title.>
+<Hook: a surprising fact or a question, in plain words. Not the title restated.>
 
-<What I did, on what (and for which program, #ProgramTag).> <The finding, the model or the claim in one sentence, matching the post's style.> <The headline numbers or the takeaway, and what went upstream if anything.>
+<The situation: what I tried, on what, in one or two sentences a non-specialist can follow.>
 
-Take a look at the full story and the code:
+<The turn: what I expected vs what happened, or the one thing that explained it.>
+
+<Where it ends up, without giving every number away, and why it matters to the reader.>
+
+<Invitation: the full story, the profiles and the code to rerun it:>
 📝 https://bzantium.github.io/posts/<slug>/
 💻 https://github.com/bzantium/<repo>
 
-Thanks to <who> for <what>.
+<Thanks, if any.>
 
 #Tag1 #Tag2 #Tag3
 ```
 
-One published example (an optimization journey; match its length, not its content):
+One example (match its shape and length, not its content):
 
 ```
-Serving an MoE on TPU with TorchTPU: the bottleneck wasn't the experts.
+Same model, same weights, same batches, same math. One run took more than four times longer per training step than the other.
 
-For the #TorchTPUSprint I served Gemma 4 26B-A4B (MoE) on a Cloud TPU v6e-4 with vLLM-TorchTPU. The profiler found half of each decode step in attention over masked positions. Fixing that kernel, switching to INT8 weights and repairing the MTP drafter took throughput from 2,025 to 5,346 tokens/s (2.6x, 5.2x at one request), and four fixes went upstream.
+I trained a small GPT on a single TPU chip through JAX and through every execution mode of PyTorch's new TorchTPU, and profiled what each one actually sent to the chip.
 
-Take a look at the full story and the code:
-📝 https://bzantium.github.io/posts/gemma4-moe-tpu/
-💻 https://github.com/bzantium/gemma4-moe-tpu
+The code wasn't the difference. A TPU doesn't run your Python line by line; it runs compiled programs. Depending on the mode, PyTorch turned one training step into a single program, a handful, or hundreds, and every extra one meant the chip sat waiting.
 
-Thanks to the Google team for the TPU credits and for running the sprint.
+Getting the step down to one program closed most of the gap. The rest came from small things almost nobody checks: a data copy that blocked, a compiler rewrite of attention, and two defaults.
 
-#TorchTPUSprint #TorchTPU #TPU #vLLM #Gemma
+The full path from slowest to fastest, with the profiles and the code to rerun it:
+📝 https://lnkd.in/ga3DpKwj
+💻 https://lnkd.in/gZbTWStf
+
+#TorchTPU #JAX #TPU #XLA #PyTorch
 ```
 
 Editing a LinkedIn post keeps its link, so a sheet or form that already holds the link stays valid.
