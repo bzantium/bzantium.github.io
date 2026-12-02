@@ -28,7 +28,7 @@
 - Thousands with commas (5,346); times in ms or µs; gains as % or x against a named baseline
   ("1,200 → 3,000 tokens/s at 64 requests (2.5x)"). Say what was measured: dataset, concurrency,
   input/output lengths, warm pass.
-- The method (warm passes, repeats, versions; `research-repo`'s `references/measure.md`) and the
+- The method (warm passes only, repeats with their spread, pinned versions and hardware; the separate research-repo skill has the details when installed) and the
   fairness checks (numerics matched, spread was small, a control behaved) are stated **once**, in
   a short "how it was measured" note in the setup that links the repo's docs. A post that keeps
   saying the two sides "agree", "match" or were "both" checked has made verification the story.
