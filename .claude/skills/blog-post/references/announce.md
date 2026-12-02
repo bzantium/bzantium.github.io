@@ -1,15 +1,13 @@
 # Announcing a post
 
-The user posts on LinkedIn themselves. Give the text in one plain code block so it copies cleanly,
-and show the exact final text before they post.
+The user posts on LinkedIn themselves. Give the exact final text in one plain code block.
 
-## LinkedIn post template
+## LinkedIn post
 
-Tell it as a short story, not a results summary: a hook that makes someone want the answer, the
-situation, the turn (what was surprising), and an invitation to read how it ends. One number at
-most, the one that makes the hook land; the rest belong in the post. No version strings, no lists
-of measurements, no "X ms per step" chains. Short paragraphs of one to three sentences, so it
-reads on a phone.
+A short story, not a results summary: a hook that makes someone want the answer, the situation,
+the turn, and an invitation to read how it ends. At most one number, the one that makes the hook
+land; no version strings or lists of measurements. Paragraphs of one to three sentences, for
+phones.
 
 ```
 <Hook: a surprising fact or a question, in plain words. Not the title restated.>
@@ -47,20 +45,18 @@ The full path from slowest to fastest, with the profiles and the code to rerun i
 #TorchTPU #JAX #TPU #XLA #PyTorch
 ```
 
-Editing a LinkedIn post keeps its link, so a sheet or form that already holds the link stays valid.
+Editing a LinkedIn post keeps its link, so a sheet or form that holds the link stays valid.
 
 ## Replying to comments
 
-- Answer the technical point first, in two to four sentences, then the supporting numbers as a short
-  list.
-- Separate what was measured from what is reasoned ("I only measured v6e").
-- Check the claim against the post and results before agreeing; if the commenter is right about
-  something the post gets wrong, fix the post (with an "Update:" note if it was published a while
-  ago) and the code repo.
-- Same punctuation rules as the post. No "fixed in commit ..." phrasing.
+- The technical point first in two to four sentences, then supporting numbers as a short list.
+  Separate what was measured from what is reasoned.
+- Check the claim against the post and results before agreeing. If the commenter found a real
+  error, fix the post (with an "Update:" note if published a while ago) and the code repo.
+- Same punctuation rules as the post.
 
 ## Program reporting
 
-Programs like TorchTPU Sprint ask for a sheet row or a form (post link, LinkedIn link, completed
+Programs like TorchTPU Sprint ask for a sheet row or form (post link, LinkedIn link, completed
 box). Fill what the user asks; submissions under the user's own identity (e.g. Advocu) are theirs
 to send.
