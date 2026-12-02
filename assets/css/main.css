@@ -402,6 +402,7 @@ button { font: inherit; color: inherit; }
 .prose blockquote { padding: 4px 0 4px 20px; border-left: 3px solid var(--accent); color: var(--text-2); }
 .prose blockquote p:last-child { margin-bottom: 0; }
 .prose img { border-radius: var(--radius-sm); margin: 0 auto; }
+.prose video.anim { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); margin: 0 auto; background: transparent; }
 .prose figure.photo { margin: 2em 0; }
 .prose figure.photo img { width: 100%; border: 1px solid var(--border); }
 .prose figure.photo.portrait img { width: auto; max-height: 560px; }
