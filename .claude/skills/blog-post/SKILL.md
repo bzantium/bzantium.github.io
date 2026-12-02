@@ -45,8 +45,8 @@ the guideline.
      name both and recommend one.
    - **Structure table:** part, section, job, rough length, following the style's arc.
    - **Title candidates:** 3-4, with a recommendation and why.
-   - **Cover idea:** the one idea the cover draws, and two layout and surface pairs to try
-     (`references/site.md`).
+   - **Cover idea:** the one idea the cover draws, as a relation the title doesn't already say
+     (the cover carries no title), and two layout and surface pairs to try (`references/site.md`).
    - **Leave out:** what will not be in the post.
    - **One post or a series:** if the material holds two stories, propose splitting it.
    Ask only what the material cannot answer (reader, the one sentence, I vs we, emphasis between
@@ -55,8 +55,8 @@ the guideline.
    final with `<!-- FINAL -->` and list them for the user.
 4. **Figures.** One point per figure, light and dark versions, alt text that states the finding.
    Make charts with plotkit (load the `plotkit` skill), in the companion repo's
-   `analysis/plots.py`. The cover is one PNG with no dark pair, drawn with plotkit's cover layouts
-   and surfaces (`references/site.md`).
+   `analysis/plots.py`. The cover is one PNG with no dark pair and no title on it, drawn with
+   plotkit's cover layouts and surfaces (`references/site.md`).
    For anything plotkit doesn't cover (a mechanism diagram, a schematic), also load the `dataviz`
    skill and use plotkit's colors and fonts.
    A post without a companion repo keeps its figure scripts in the blog repo under

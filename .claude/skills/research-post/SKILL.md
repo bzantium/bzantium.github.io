@@ -128,8 +128,8 @@ promise in `docs/brief.md`:
 
 1. **Draft** with `blog-post`, steps 3-6 (draft, figures, revise in three passes, verify). Gate A
    already covered its step 2: the brief is the guideline. The cover follows the brief's cover
-   idea with plotkit's cover layouts; make two or three candidates and pick one, keeping the
-   others for Gate B.
+   idea with plotkit's cover layouts, with no title on it; make two or three candidates and pick
+   one, keeping the others for Gate B.
 2. **Review**: run the review workflow at stage `draft`.
 3. **Act on the gaps**: fix `text`, `figure` and `code` gaps; `scope` gaps cut what they name, move
    it to the repo's docs, or park it; `experiment` gaps go back to Phase 2 (within the cap, and
