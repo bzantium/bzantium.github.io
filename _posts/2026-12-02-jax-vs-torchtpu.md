@@ -440,7 +440,7 @@ PyTorch on GPUs defaults to full fp32 (6e-7 relative error here at "highest"), s
 GPUs gets about 4,000 times the matmul error on TPU unless it sets
 `torch.set_float32_matmul_precision("highest")`.
 
-## Where it ended up
+## Side by side, and what to take away
 
 The GPT, 1,000 steps on one TPU v5e chip, same weights and batches. MFU is model FLOPs utilization:
 the share of the chip's 197 TFLOP/s peak that the step's model FLOPs (matmuls and attention,
