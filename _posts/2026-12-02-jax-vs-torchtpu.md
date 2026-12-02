@@ -77,7 +77,7 @@ That gives two costs to watch in every mode below:
 So the question for each framework is: how many programs does one step become, and how much work
 does each one hold?
 
-<span class="only-light"><img src="/img/posts/20261202/program_boundaries.png" alt="The same three operations as one XLA program, with one launch and intermediates kept in VMEM, and as three programs, with three launches and every intermediate written to HBM and read back" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261202/program_boundaries-dark.png" alt="The same three operations as one XLA program, with one launch and intermediates kept in VMEM, and as three programs, with three launches and every intermediate written to HBM and read back" loading="lazy"></span>
+{% include anim.html src="/img/posts/20261202/program_boundaries_anim" alt="On one clock, one XLA program reads its input once, runs the three operations through VMEM and finishes first; three programs each wait for a launch and a round trip through HBM and finish later (schematic)" %}
 
 ## The setup
 

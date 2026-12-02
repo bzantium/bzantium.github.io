@@ -118,6 +118,25 @@ HEIC files need `pillow-heif` (`from pillow_heif import register_heif_opener; re
 
 Keep it on one line so Markdown doesn't wrap it in a paragraph break.
 
+## Animations
+
+When change over time is the point (a schedule, a queue, data making round trips, two strategies
+racing), a short looping animation can replace a before/after pair. Render it with plotkit's
+`pk.animate` (the `plotkit` skill's Animations section has the rules: the last frame is the figure,
+one clock, 4 to 10 seconds, schematic says so) and its design rules: the diagram's own parts
+fill, draw on or light up in eased beats, with no dots or sprites flying over it, in the companion repo's `analysis/animations.py`,
+and copy `name.{png,mp4,webm}` and `name-dark.{png,mp4,webm}` to `img/posts/YYYYMMDD/`. Embed it
+with the include, on its own line:
+
+```liquid
+{% include anim.html src="/img/posts/YYYYMMDD/name" alt="<what the last frame shows>" %}
+```
+
+The include writes a muted, looping `<video>` per theme with the last frame as the poster. The
+site's script plays only the visible one while it is on screen; readers who ask for reduced motion
+get the poster with controls. Use at most one or two per post, where the motion explains something
+a still can't. Don't use GIF: it is several times larger and loses colors. Covers stay still PNGs.
+
 ## Local preview
 
 Port 4000. On this Mac, Homebrew Ruby 4 can't install the `github-pages` gem, so use a separate
