@@ -22,8 +22,9 @@ Reference files:
 
 ## Start from the template
 
-The template is this skill's `template/` folder (`.claude/skills/research-repo/template` in the
-blog repo; `~/.claude/skills/research-repo` is a symlink to it on the user's machines):
+The template is this skill's `template/` folder (the source is `~/project/skills/research-repo`,
+with a synced copy in the blog repo's `.claude/skills/`; `~/.claude/skills/research-repo` links to
+the source on the user's machines):
 
 ```bash
 cp -r <this skill's folder>/template ~/project/<slug>
