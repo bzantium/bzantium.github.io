@@ -53,7 +53,7 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
   relation ("1 program against 438", "300 of 8,192 tokens do work"), draw the real object with
   the real proportions where they fit, and let one accent element carry the difference.
 - **Follow plotkit's Covers section** (the `plotkit` skill, v0.4.0 or later): how to find the
-  picture, the sixteen layouts in `examples/covers.py` and which idea each fits, picture ideas by
+  picture, the twenty-four layouts in `examples/covers.py` and which idea each fits, picture ideas by
   kind of relation, the seven surfaces, how to compose without a title block, and the checks
   (swap, title, card, caption).
 - **Brainstorm before drawing.** Write five or six one-line picture ideas for the post's idea, then
