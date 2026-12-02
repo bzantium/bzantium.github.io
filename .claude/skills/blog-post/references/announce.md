@@ -38,7 +38,7 @@ I trained a small GPT on a single TPU chip through JAX and through every executi
 
 The code wasn't the difference. A TPU doesn't run your Python line by line; it runs compiled programs. Depending on the mode, PyTorch turned one training step into a single program, a handful, or hundreds, and every extra one meant the chip sat waiting.
 
-Once both sides got the step down to one program, the gap nearly vanished. What was left came from small things almost nobody checks: a data copy that blocked, a compiler rewrite of attention, and two defaults.
+Getting the step down to one program closed most of the gap. The rest came from small things almost nobody checks: a data copy that blocked, a compiler rewrite of attention, and two defaults.
 
 The full path from slowest to fastest, with the profiles and the code to rerun it:
 📝 https://lnkd.in/ga3DpKwj
