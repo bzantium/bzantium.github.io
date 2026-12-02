@@ -508,7 +508,7 @@ The benchmarks, the raw results behind every number in this post, and the script
 them are in [bzantium/jax-vs-torchtpu](https://github.com/bzantium/jax-vs-torchtpu).
 
 **My take.** TorchTPU is clearly a big step for TPU access: people who train with PyTorch on GPUs
-can now move to a TPU without rewriting the model or the training loop, and for a release this
+can now move to a TPU without rewriting their model in another framework, and for a release this
 young it already feels remarkably complete. JAX, built up on TPUs over many years, is still the more
 stable and polished of the two, and I expect it to keep serving as TorchTPU's north star: the
 reference for what a TPU program should look like. I look forward to TorchTPU closing the gap
