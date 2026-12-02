@@ -61,8 +61,8 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 - Compose with balanced margins and keep text 8 units (80 px) from the edges, where cards and
   previews may crop.
 - Keep it simple, but not empty: when a cover looks bare, draw a fuller picture, don't add words.
-- If the cover repeats the title, set `hide_cover: true`: it stays on cards and previews but not
-  above the post.
+- Show the same cover above the post as on cards and previews, even when it repeats the title.
+  `hide_cover: true` hides it above the post; use it only when the user asks.
 - Show the user two or three candidates that differ in layout and surface, on one
   `pk.contact_sheet` (its thumbnail row shows how each reads as a card). `image_alt` describes
   what is drawn.

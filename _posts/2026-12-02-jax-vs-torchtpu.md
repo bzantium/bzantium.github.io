@@ -4,7 +4,6 @@ subtitle: "What one training step turns into on a TPU v5e chip: 1 XLA program in
 description: "On one TPU v5e chip, JAX and TorchTPU compute the same math. Speed comes from how many XLA programs a training step becomes, and from a few defaults."
 date: 2026-12-02 06:59:00 +0900
 image: /img/posts/20261202/cover.png
-hide_cover: true  # the cover repeats the title; keep it for cards and link previews only
 image_alt: "One training step as one XLA program in jax.jit, 5 in torch.compile, 154 in DeferAndFuse and 438 in strict eager"
 tags: [TPU, JAX, TorchTPU, XLA]
 ---
