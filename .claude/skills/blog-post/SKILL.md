@@ -62,6 +62,8 @@ the guideline.
    A post without a companion repo keeps its figure scripts in the blog repo under
    `scripts/posts/<slug>/` (Jekyll skips `scripts/`). Rendered PNGs always go to
    `img/posts/YYYYMMDD/` (`name.png` and `name-dark.png`), never next to the script.
+   When the point is change over time, one figure may be a looping animation instead
+   (`pk.animate`, embedded with `_includes/anim.html`; `references/site.md`).
 5. **Revise in three passes**, once the figures are in, so captions and alt text are revised
    with the text. Each pass has its own focus; don't fold them into one reread. After each pass,
    tell the user in Korean what changed and why, in a few lines. This is for a new draft or a
