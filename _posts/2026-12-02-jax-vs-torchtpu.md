@@ -163,7 +163,7 @@ once per operator and shape and cached. JAX without `jit` does the same per prim
 On the 128-operation chain over a 4096x4096 bf16 array, both launch 128 programs and take the
 same time: 13.7 ms in JAX eager and 13.8 ms in strict eager, of which 13.2 ms is the TPU working in
 both. On a tiny 8x128 array, where the TPU has almost nothing to do, the call costs 7.4-9.8 ms in both
-(58-76 µs per operation): 8.0 ms in JAX eager and 8.8 ms in strict eager with the scalars passed
+(58-77 µs per operation): 8.0 ms in JAX eager and 8.8 ms in strict eager with the scalars passed
 as Python numbers, 9.8 and 7.4 ms with them passed as arrays. Per-operator dispatch costs
 about the same in both frameworks.
 
@@ -179,7 +179,7 @@ read.
 
 Strict eager also compiles each operator's program at a lower optimization level (`-O1`). A lone
 8192x8192 bf16 matmul ran at 158 TFLOP/s in strict eager against 177 in JAX, and compiling the
-GPT's 444 programs at `-O2` brought its step from 40.7 to 31.8 ms. The TPU was busy for 96% of
+GPT's 444 programs at `-O2` brought its step from 40.7 to 31.8 ms (both with the plain `.to("tpu")` copy). The TPU was busy for 96% of
 strict eager's GPT step, so on that model the time goes to the programs themselves more than to
 launching them.
 
@@ -203,7 +203,8 @@ programs, about 0.5 s each, and then ran all 24 in 4.9 ms on the second pass.
 
 Tracing also decides what Python values mean. In the chain written with Python constants, 64
 repetitions of `x = x * 1.0001 + 0.0001`, JAX turns the constants into bf16 values while tracing,
-and `1.0001` rounds to `1.0` in bf16. The chain then took 0.19 ms on the TPU, against 0.36 ms for
+and `1.0001` rounds to `1.0` in bf16, so every multiply does nothing and the compiler is free to
+drop it. The chain then took 0.19 ms on the TPU, against 0.36 ms for
 the same chain with its scalars passed as arrays. TorchTPU's eager modes pass Python scalars to the
 program as runtime arguments (`f64[]` parameters in the HLO, the program text XLA compiles), so
 nothing folds and all 128 operations run. `torch.compile` bakes them in like JAX does. A benchmark
@@ -247,7 +248,7 @@ A second mechanism cuts loops: DeferAndFuse detects repeated sequences of operat
 transformer block's step then had 24 programs instead of 22.
 
 Deferring also moves the launch cost. In the transformer block, the profile shows about 3.4 ms of
-idle TPU per step in DeferAndFuse (2.3 ms of gaps inside the step and 1.2 ms between steps),
+idle TPU per step in DeferAndFuse (2.27 ms of gaps inside the step and 1.16 ms between steps),
 against 0.9 ms in strict eager and 0.35 ms in JAX. In the 0.3.0 timeline one small program
 (0.26 ms) runs first, then the TPU waits 2.2 ms for the next one. A host profile on the earlier
 TorchTPU release put that wait in the host materializing the recorded graph, program by program;
@@ -279,7 +280,7 @@ Dynamo's skip list, the optimizer step calls `torch._dynamo.graph_break()` itsel
 graph of tensors the function returns. The transformer block's step ran as 5 programs, the GPT's
 as 6. Turning on PyTorch's compiled autograd
 (`torch._dynamo.config.compiled_autograd = True`), its usual fix for the backward break, changed
-neither count, and the GPT step took 48.45 ms against 48.35.
+neither count, and the GPT step took 48.4 ms with it and without it (both with the plain copy).
 
 The GPT exposed a second problem. Of torch.compile's 48.4 ms step, the TPU was busy for 46.0 ms.
 The compiled programs name where much of it goes: the HLO metadata ties 72 `copy` operations, 48 in
@@ -505,14 +506,14 @@ What I would do, though everything here is one v5e chip and one small GPT:
 
 Two questions stay open: why excess precision moves JAX by 1.3 ms and the trainer by 0.3 (so with
 it on in both, JAX stays 4% ahead on matched code), and why SingleTraceTrainer slows down with batches already on the device. I
-didn't measure v6e or multi-chip training. Four of the TorchTPU findings are upstream issues. On
-0.3.0 three still reproduce: the GELU lowering
+didn't measure v6e or multi-chip training. Four of the TorchTPU findings are upstream issues. All
+four still show on 0.3.0: the GELU lowering
 ([#7277](https://github.com/google-pytorch/torch_tpu/issues/7277)), splash attention inside
 SingleTraceTrainer ([#7278](https://github.com/google-pytorch/torch_tpu/issues/7278), with a fix in
-[#7281](https://github.com/google-pytorch/torch_tpu/pull/7281)), and the compile cache ignoring the
+[#7281](https://github.com/google-pytorch/torch_tpu/pull/7281)), the compile cache ignoring the
 excess-precision setting ([#7280](https://github.com/google-pytorch/torch_tpu/issues/7280), fix in
-[#7282](https://github.com/google-pytorch/torch_tpu/pull/7282)). The copies around SDPA under
-torch.compile ([#7279](https://github.com/google-pytorch/torch_tpu/issues/7279)) remain.
+[#7282](https://github.com/google-pytorch/torch_tpu/pull/7282)), and the copies around SDPA under
+torch.compile ([#7279](https://github.com/google-pytorch/torch_tpu/issues/7279)).
 
 **My take.** TorchTPU is clearly a big step for TPU access: people who train with PyTorch on GPUs
 can now move to a TPU without rewriting their model in another framework, and for a release this
