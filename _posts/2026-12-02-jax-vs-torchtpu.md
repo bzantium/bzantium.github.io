@@ -440,7 +440,7 @@ PyTorch on GPUs defaults to full fp32 (6e-7 relative error here at "highest"), s
 GPUs gets about 4,000 times the matmul error on TPU unless it sets
 `torch.set_float32_matmul_precision("highest")`.
 
-## Where it ended up
+## Side by side, and what to take away
 
 The GPT, 1,000 steps on one TPU v5e chip, same weights and batches. MFU is model FLOPs utilization:
 the share of the chip's 197 TFLOP/s peak that the step's model FLOPs (matmuls and attention,
@@ -506,6 +506,13 @@ cache ignoring the excess-precision setting
 
 The benchmarks, the raw results behind every number in this post, and the scripts that produce
 them are in [bzantium/jax-vs-torchtpu](https://github.com/bzantium/jax-vs-torchtpu).
+
+**My take.** TorchTPU is clearly a big step for TPU access: people who train with PyTorch on GPUs
+can now move to a TPU without rewriting their model in another framework, and for a release this
+young it already feels remarkably complete. JAX, built up on TPUs over many years, is still the more
+stable and polished of the two, and I expect it to keep serving as TorchTPU's north star: the
+reference for what a TPU program should look like. I look forward to TorchTPU closing the gap
+quickly, and to JAX staying as compelling and powerful as it is today.
 
 ## Further reading
 
