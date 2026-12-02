@@ -88,16 +88,14 @@ def main(out):
     # day through the API, so fetch them once per range.
     ranges = {}
     for key, days in RANGES.items():
-        # The same windows as the page: today so far, full days ending yesterday
-        # for 7 and 30 days, and everything for all time.
+        # The same windows as the page: today so far, N days ending today for 7
+        # and 30 days, and everything for all time.
         if days is None:
             start, stop = SINCE, end
         elif days == 0:
             start, stop = today, end
         else:
-            start, stop = max(SINCE, today - dt.timedelta(days=days)), today
-            if start >= stop:  # tracking started today: the page shows today
-                start, stop = today, end
+            start, stop = max(SINCE, today - dt.timedelta(days=days - 1)), end
         r = {"start": iso(start), "end": iso(stop)}
         ranges[key] = {name: rows(get(f"/stats/{name}", limit=25, **r)) for name in LISTS}
         # Sources and countries for each post, for the per-post view.
