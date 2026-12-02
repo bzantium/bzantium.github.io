@@ -17,6 +17,12 @@ Run this list at the end, before anything goes public (that step waits for the u
   runtime proxy tokens are JWTs and can end up in logs or env files without a variable name. If
   [gitleaks](https://github.com/gitleaks/gitleaks) is installed, also run `gitleaks git .` and
   `gitleaks dir .`. Logs and scratch env files are the usual leak.
+- **Say exactly where each hit is.** For every secret, host name or path found, give the commits
+  that contain it (`git log --all --oneline -S '<string>'`) and the files, so a history rewrite
+  targets the right commits. A token that was ever committed is revoked first, whatever the
+  rewrite plan.
+- **Report, don't fix.** This check reads and reports. Fixes, branches and history rewrites wait
+  for the user's go-ahead.
 - **No private provenance.** `results/env.tsv` and the raw JSON carry the platform, never host
   names or local paths (the harness skips `*_HOME`, `*_DIR`, `*_PATH`, cache and credential env
   vars, and replaces paths inside values with `<path>`). Check raw JSON, `env.tsv` and logs

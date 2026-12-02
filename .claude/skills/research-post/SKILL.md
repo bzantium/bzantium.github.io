@@ -1,6 +1,6 @@
 ---
 name: research-post
-description: Run the whole loop from a topic and an experiment environment to a finished blog post on bzantium.github.io and its companion code repo, autonomously between two user checkpoints. Use when the user gives a topic (글감) plus the hardware or environment to run it on and wants the post and repo produced end to end, or asks to continue such a run. Refines the topic, designs and runs experiments, finds missing experiments and wrong claims with an independent review workflow each round, writes and revises the post with the blog-post skill, and loops until the reviews come back dry or the approved compute budget is spent.
+description: Run the whole loop from a topic and an experiment environment to a finished blog post on bzantium.github.io and its companion code repo, autonomously between two user checkpoints. Use when the user gives a topic (글감) plus the hardware or environment to run it on and wants the post and repo produced end to end, when they want a post but ask what to write about (it then proposes topics first), when a post already on the blog needs new runs (a new release, a fix, a correction), or asks to continue such a run. Refines the topic, designs and runs experiments, finds missing experiments and wrong claims with an independent review workflow each round, writes and revises the post with the blog-post skill, and loops until the reviews come back dry or the approved compute budget is spent.
 ---
 
 # From a topic to a finished post and repo
@@ -9,6 +9,8 @@ The user's loop by hand was: topic and environment → refine the topic and conf
 run experiments → find missing experiments → run them → write → find wrong claims or missing
 experiments → fix and rerun → ... This skill runs that loop itself. The user is asked twice:
 
+- **Gate 0**, only when the user has no topic yet: three to five candidate topics and a
+  recommendation (see "Finding what to write about"). Skipped when they brought a topic.
 - **Gate A**, after the topic is refined: the brief, the experiment plan and a compute cap.
 - **Gate B**, at the end: the preview, the PRs and what is still open.
 
@@ -33,15 +35,29 @@ by reading them. Create these in the companion repo's `docs/` at the start (temp
 | `docs/results.md` | Every measured number, built by `research-repo`'s results pipeline. |
 
 The post draft lives in the blog repo on a branch, never in the code repo. Commit state files at
-the end of every round, so a crash loses at most one round.
+the end of every round, so a crash loses at most one round. Keep everything the run writes inside
+the companion repo: venvs, package caches (`UV_CACHE_DIR`, `PIP_CACHE_DIR`) and downloaded data
+under a gitignored `.cache/`, not in /tmp or the home directory.
 
 To resume: read the five files, find the last journal entry, continue from its "next" line.
+
+## Finding what to write about (only without a topic)
+
+When the user wants a post but has no topic ("다음 글 뭐 쓰지?"), propose before planning: read
+`references/ideation.md`, gather candidates from what changed in the tools and hardware they
+use, what practitioners ask that nobody measured, and what the available environment makes
+possible (past posts are context for avoiding repeats, and a source only when the user asks for
+a follow-up); compare three to five
+on one table, recommend one, and stop at Gate 0. Their pick is the topic Phase 0 starts from.
 
 ## Phase 0: intake
 
 From the user's message, collect: the topic, the environment (hardware, accounts, MCP tools such
-as Colab, any repo or code to start from), and constraints they stated. Check the environment
-works (a trivial run on the hardware) before planning around it. Create the companion repo
+as Colab, any repo or code to start from), and constraints they stated. Read the user's recent posts in the blog's `_posts/` that touch the
+same tools: they fix which stack, versions and setup the user means (a bare "vLLM TPU" means the
+one the last posts used) and what has already been shown, so this post builds on them instead of
+repeating them. Check the environment works (a trivial run on the hardware) before planning
+around it; if it can't be reached yet, record that and why as the first open item. Create the companion repo
 locally (`~/project/<working-slug>`) from `research-repo`'s template (its pipeline test must
 pass), and add the state files. It goes to GitHub, as a private repo, only after Gate A approves its name; if the
 name changes, rename the folder and update the paths in the state files before anything else.
@@ -49,28 +65,43 @@ name changes, rename the folder and update the paths in the state files before a
 ## Phase 1: refine the topic and design the experiments
 
 1. **Read around the topic**: official docs, the source code involved, prior posts and papers.
-   The point is to know what is already known, so the post adds something.
-2. **Write the brief.** Reader, promise, main question, the narrative style from `blog-post`'s
+   The point is to know what is already known, so the post adds something. Keep each source's
+   URL; the brief cites them and says what this post adds that they don't.
+2. **Probe before planning.** Run now every cheap check that needs nothing you lack: the
+   environment's real core count and memory and its limits (session length, idle timeout,
+   quota, accelerator memory), whether a build or flag exists, a library's
+   defaults read from its installed source, a few seconds of the workload on CPU. Save each
+   probe's script and output in the repo (`results/probe/`); every number in Gate A traces to one
+   of those files. Probes decide what is worth planning; a probe that contradicts the brief
+   changes the brief now, not after Gate A.
+3. **Write the brief.** Reader, promise, main question, the narrative style from `blog-post`'s
    `references/structure.md` (with why the material fits it), the structure table that follows
    the style's arc, and one post or a series. The brief replaces blog-post's step 2 guideline, so
    it has everything that guideline has. List the hypotheses the experiments
    test; each must be able to come out false.
-3. **Design the experiments** in `docs/plan.md`: for each hypothesis, the measurement that decides
+4. **Design the experiments** in `docs/plan.md`: for each hypothesis, the measurement that decides
    it, which sentence or section of the post it feeds (the `serves` column), its `thread` (a follow-up
    keeps its parent's), the baseline, the controls, the repeats (measurement rules in `research-repo`'s
    `references/measure.md`). Add
    what a skeptical expert would ask for first (the obvious baseline, the other framework's
    recommended mode, a second size or load).
-4. **Estimate compute**: hardware, hours per experiment, total, with a margin for the follow-up
+5. **Estimate compute**: hardware, hours per experiment, total, with a margin for the follow-up
    experiments the reviews will add (plan on about 50% more).
-5. **Review the plan** before Gate A: run the review workflow at stage `plan` (below) and fold in
-   what survives.
+6. **Review the plan** before Gate A: run the review workflow at stage `plan` (below) and fold in
+   what survives. Folding in means every state file agrees with the revised plan: when a fix
+   changes a hypothesis, a design, a decision rule or the promise, search brief, plan, notes and
+   journal for the old version and update or delete it. Then have one fresh subagent read all the
+   state files and `gate_a.md` side by side and list any place they disagree; fix those before
+   sending Gate A.
 
 ### Gate A
 
 Send one Korean summary and wait: the refined topic and promise, the reader, the narrative style,
 the structure table, title candidates, the experiment list (one line each), the compute cap you propose (hardware and
-hours), the companion repo's name, and what is out of scope. If the session has PushNotification, notify the user.
+hours, with the margin), the companion repo's name, what is out of scope, the probe results, and
+the questions only the user can answer (an assumption you made that would change the plan if
+wrong is a question, not a footnote). Point to files by the real absolute paths you created. If
+the session has PushNotification, notify the user.
 
 Record the answer in `docs/brief.md`: what was approved, the cap, any changes. From here on, every
 experiment within the cap and on approved hardware runs without asking. Anything outside it
@@ -97,7 +128,11 @@ Repeat until the exit condition:
 Exit when a review round finds no high or medium `experiment` gap, or after 4 experiment rounds
 in the whole run (a return from Phase 3 counts against the same 4), or when the cap is reached.
 If the results contradict the promise (the main claim turns out false), that is a new story, not
-a gap: stop and ask, with what was found and a proposed new promise.
+a gap: stop and ask, with what was found and a proposed new promise. Before stopping, spend a
+few minutes checking that the results you are stopping on can be trusted: each number traces
+to a raw file and a run tag, the repeats and versions are recorded, the code that produced them
+is in the repo. Report what is missing in the same message, so the user decides the new promise
+knowing how solid the old numbers are.
 
 ## Staying on the promise
 
@@ -159,6 +194,29 @@ open items ("needs approval" experiments, low gaps left), parked threads (possib
 and the LinkedIn draft. Making the repo
 public, merging and posting all wait for the user.
 
+## Updating a post that is already on the blog
+
+Use this when a merged post needs new runs: a new release of a tool it measured, a fix that
+landed, a reader's correction.
+
+- **Restore the state.** Move the run's state files back from `archive/research-post/` (or
+  wherever Phase 4 put them) into `docs/`, add a journal entry for the update, and continue the
+  round and ledger numbering from where it stopped. Work on a new branch in both repos, from
+  their default branches.
+- **Was it announced?** Read the brief's **Announced** field (set at Gate B and updated when the
+  user says they posted it); if it is missing, use what the user says, and record it. A post that has not been announced is treated
+  as a draft: revise it in place, and the new version may become the headline. An announced post
+  keeps its text and numbers; the changes go in a dated "Update" section near the top (what
+  changed, the new numbers, which old claims still hold), and a wrong claim is corrected where it
+  stands with a note.
+- **Keep the old runs.** The earlier results stay in `results/raw/` under their run tags; the new
+  ones get their own tags (e.g. `v5e-torchtpu030-2026-12-03`). Tables that compare versions put
+  them side by side, and the README's Reproduce pins each version it names.
+- **Scope the update.** Phase 1 lists only the claims the change can affect (from the release
+  notes, the diff or the correction), each tied to the post section and the experiment that backs
+  it, plus a cheap check that the rest still holds. Gate A asks for that plan and its cap as
+  usual. The URL and slug of the post never change.
+
 ## The review workflow
 
 Every review runs `workflows/review.js` in this skill's folder, so reviewers are independent of
@@ -171,6 +229,13 @@ Workflow({ scriptPath: "<this skill's folder>/workflows/review.js",
                    skill: "<abs path of the blog-post skill folder>",
                    known: [<one line per gap already in the ledger, any status>] } })
 ```
+
+If the session cannot run workflows, run the same lenses as separate subagents, each with the
+lens text from `workflows/review.js`, then verify the high and medium findings with skeptic
+subagents: up to five findings of the same kind per skeptic, a separate verdict on each, and any
+finding it returns no verdict for kept as unverified. Don't skip or shortcut verification to
+save cost; batch instead. Keep each lens's findings and the verdicts in the repo under
+`docs/reviews/<round id>/`, and record each gap's verification result in the ledger.
 
 It returns `{ gaps: [...], dropped: <n>, unverified: <n> }`. Every stage includes a `scope` lens
 that argues for less work, against the others that argue for more. A gap whose verifier failed is kept

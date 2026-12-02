@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Find', detail: 'one reviewer per lens (including scope, which argues for less), each reading the files fresh' },
     { title: 'Merge', detail: 'merge duplicates across lenses and against known gaps' },
-    { title: 'Verify', detail: 'a skeptic tries to refute each high or medium gap' },
+    { title: 'Verify', detail: 'skeptics try to refute each high or medium gap, in batches of up to 5 of the same kind' },
   ],
 }
 
@@ -83,6 +83,7 @@ const GAPS = {
           claim: { type: 'string', description: 'What is wrong or missing, in one or two sentences' },
           evidence: { type: 'string', description: 'File and line, the number, or the command that shows it' },
           action: { type: 'string', description: 'What to do about it, concretely' },
+          lens: { type: 'string', description: 'Which lens or lenses reported it; when merging, keep every source lens, comma-separated' },
           cost: { type: 'string', description: 'For experiment gaps: hardware and estimated hours; otherwise empty' },
         },
         required: ['kind', 'severity', 'claim', 'evidence', 'action', 'cost'],
@@ -133,23 +134,52 @@ ${JSON.stringify(all, null, 1)}`, { label: 'merge', phase: 'Merge', schema: GAPS
 const gaps = merged ? merged.gaps : all
 
 phase('Verify')
-const checked = await parallel(gaps.map((g, i) => () => {
-  if (g.severity === 'low') return Promise.resolve({ ...g, verified: false })
-  return agent(`A reviewer reported this gap in a blog post project (stage "${STAGE}"). Try to refute it: read the files and decide whether it is real and whether it matters for the post's promise in ${REPO}/docs/brief.md. Default to real=false if you cannot confirm it in the files. If it is real, you may lower or raise its severity.
+// Verify in batches: gaps of the same kind share files, so one skeptic can check several at once.
+// Low gaps are kept unverified. A batch holds at most BATCH gaps.
+const BATCH = 5
+const toCheck = gaps.map((g, i) => ({ ...g, idx: i })).filter(g => g.severity !== 'low')
+const lows = gaps.filter(g => g.severity === 'low').map(g => ({ ...g, verified: false }))
+const byKind = {}
+for (const g of toCheck) (byKind[g.kind] = byKind[g.kind] || []).push(g)
+const batches = []
+for (const k of Object.keys(byKind)) for (let i = 0; i < byKind[k].length; i += BATCH) batches.push(byKind[k].slice(i, i + BATCH))
+
+const VERDICTS = {
+  type: 'object',
+  properties: {
+    verdicts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { idx: { type: 'number' }, ...VERDICT.properties },
+        required: ['idx', ...VERDICT.required],
+      },
+    },
+  },
+  required: ['verdicts'],
+}
+
+const batchResults = await parallel(batches.map((b, j) => () =>
+  agent(`Reviewers reported these gaps in a blog post project (stage "${STAGE}"). Try to refute each one separately: read the files and decide whether it is real and whether it matters for the post's promise in ${REPO}/docs/brief.md. Judge every gap on its own evidence; one being real or false says nothing about the others. Default to real=false if you cannot confirm it in the files. If it is real, you may lower or raise its severity. Return one verdict per gap, using its idx.
 
 ${FILES}
 
 ${SEVERITY}
 
-Gap (JSON):
-${JSON.stringify(g, null, 1)}
+Gaps (JSON):
+${JSON.stringify(b, null, 1)}
 
-Do not edit any file.`, { label: `verify:${i + 1}`, phase: 'Verify', schema: VERDICT })
-    .then(v => {
-      if (!v) return { ...g, verified: false, verdict: 'unverified: the verifier failed' }  // keep it
-      return v.real ? { ...g, severity: v.severity, verified: true, verdict: v.reason } : null
-    })
-}))
+Do not edit any file.`, { label: `verify:${b[0].kind}:${j + 1}`, phase: 'Verify', schema: VERDICTS })
+    .then(r => {
+      const got = new Map(((r && r.verdicts) || []).map(v => [v.idx, v]))
+      return b.map(g => {
+        const { idx, ...gap } = g
+        const v = got.get(idx)
+        if (!v) return { ...gap, verified: false, verdict: 'unverified: the verifier failed' }  // keep it
+        return v.real ? { ...gap, severity: v.severity, verified: true, verdict: v.reason } : null
+      })
+    })))
+const checked = [...batchResults.filter(Boolean).flat(), ...lows]
 const confirmed = checked.filter(Boolean)
 const unverified = confirmed.filter(g => g.verdict === 'unverified: the verifier failed').length
 const order = { high: 0, medium: 1, low: 2 }
