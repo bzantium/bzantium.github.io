@@ -95,14 +95,12 @@ other data (for local previews).
     return out;
   }
 
-  // The days a range covers. Like Plausible, "last N days" are full days ending
-  // yesterday; all time includes today.
+  // The days a range covers: "last N days" are N days ending today, so today's
+  // visitors count as soon as they arrive; all time is every day.
   function rangeDays(days, r) {
     if (r === "today") return days.slice(-1);
-    var full = r === "all" ? days : days.slice(0, -1);
-    var n = r === "7d" ? 7 : r === "30d" ? 30 : full.length;
-    var cur = full.slice(-n);
-    return cur.length ? cur : days.slice(-1);
+    var n = r === "7d" ? 7 : r === "30d" ? 30 : days.length;
+    return days.slice(-n);
   }
 
   function model() {
@@ -124,8 +122,8 @@ other data (for local previews).
       }
       m.unit = "hour";
     } else {
-      var full = r === "all" ? days : days.slice(0, -1), n = cur.length;
-      if (r !== "all" && full.length >= 2 * n) { prev = sum(full.slice(-2 * n, -n)); prevLabel = "vs previous " + n + " days"; }
+      var n = cur.length;
+      if (r !== "all" && days.length >= 2 * n) { prev = sum(days.slice(-2 * n, -n)); prevLabel = "vs previous " + n + " days"; }
       m.points = cur.map(function (x) { return { label: niceDay(x.day), long: niceDay(x.day, true), count: x.count }; });
       m.visitors = sum(cur);
       m.unit = "day";
