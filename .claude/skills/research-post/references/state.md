@@ -13,9 +13,12 @@ and for the reviewers, not for readers.
 - **Reader:** <who, what they already know>
 - **Promise:** <the one sentence the reader should remember>
 - **Main question:** <the question that pulls the reader through>
+- **Prior work:** <3-6 sources with URLs: what each already showed>
+- **What this post adds:** <what none of them measured or explained, in one or two lines>
+- **Probe results:** <each probe: what it showed, the file in results/probe/, what it changed in this brief>
 - **Narrative style:** <spine (+ borrowed style)>, because <why the material fits>
 - **Hypotheses:**
-  - H1: <a claim that the experiments can show false>
+  - H1: <a claim that the experiments can show false> (false if <the result that would refute it>)
   - H2: ...
 - **Structure:**
 
@@ -28,6 +31,7 @@ and for the reviewers, not for readers.
 - **Cover idea:** <the one idea the cover draws, as a relation; its message line (not the title); five or six picture ideas, the three to draw>
 - **Out of scope:** <what the post won't cover>
 - **Companion repo:** <working name until Gate A, then the approved name>
+- **Published:** <post URL and merge date, or "not yet">; **Announced:** <LinkedIn post date, or "not yet">
 
 ## Gate A
 
@@ -57,12 +61,13 @@ Status: `open`, `running`, `done` (with the results.md section), `dropped` (with
 ```markdown
 # Review ledger
 
-| id | stage | kind | sev | claim | action | status |
-|---|---|---|---|---|---|---|
-| E2-1 | experiments | experiment | high | <what is wrong or missing> | <what to do> | open |
+| id | stage | kind | sev | claim | verified | action | status |
+|---|---|---|---|---|---|---|---|
+| E2-1 | experiments | experiment | high | <what is wrong or missing> | yes / unverified | <what to do> | open |
 ```
 
-Ids are `<P|E|D><round>-<n>` (plan, experiments, draft review); rounds are numbered across the
+`verified` is `yes` (a skeptic confirmed it) or `unverified` (low severity, or the skeptic
+failed); refuted gaps are not added. Ids are `<P|E|D><round>-<n>` (plan, experiments, draft review); rounds are numbered across the
 whole run, so ids never repeat. Status: `open`, `done` (with the commit or the plan id that closed
 it; a `scope` gap is done with the plan ids it closed or parked), `needs approval` (an experiment
 outside the cap, for Gate B), `dropped` (with a reason).

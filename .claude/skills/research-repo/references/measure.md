@@ -36,3 +36,10 @@
 - **Rerun the README's Reproduce on a fresh machine** before publishing (and the post's "Try it
   yourself", if it has one), and state in the post what that run produced if it differs from the
   tables.
+- **Headline numbers span runs.** A number the README or post leads with (a crossover, a
+  speedup) comes from at least three runs, or is stated as the range the runs gave. On a machine
+  without CPU pinning or with a shared accelerator, one run's exact value is not a result.
+- **Every reduced run the README advertises works end to end.** If Reproduce offers a quick
+  version (fewer sizes, one dtype), run it once and make sure `analysis/summary.py` and
+  `analysis/plots.py` handle the smaller data (a missing crossover, one series) instead of
+  crashing.

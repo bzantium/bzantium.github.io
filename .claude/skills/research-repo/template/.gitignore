@@ -9,3 +9,5 @@ results/raw/**/hlo/
 *.log.tmp
 .env
 *.env
+
+.cache/
