@@ -553,6 +553,7 @@ html.has-lightbox { overflow: hidden; }
 .talk-row-year { padding-top: 3px; font-size: 14px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .talk-row-title { margin: 0 0 4px; font-size: 18px; line-height: 1.45; letter-spacing: -0.02em; font-weight: 700; }
 .talk-row-event { margin: 0; color: var(--accent-text); font-size: 14px; font-weight: 600; }
+.talk-row-event .badge { margin-left: 8px; vertical-align: 1px; }
 .talk-row-summary { margin: 8px 0 0; color: var(--text-2); font-size: 15px; line-height: 1.65; }
 @media (max-width: 560px) { .talk-row { grid-template-columns: 1fr; gap: 4px; } }
 
