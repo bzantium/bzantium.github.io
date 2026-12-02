@@ -507,6 +507,13 @@ cache ignoring the excess-precision setting
 The benchmarks, the raw results behind every number in this post, and the scripts that produce
 them are in [bzantium/jax-vs-torchtpu](https://github.com/bzantium/jax-vs-torchtpu).
 
+**My take.** TorchTPU is clearly a big step for TPU access: people who train with PyTorch on GPUs
+can now move to a TPU without rewriting the model or the training loop, and for a release this
+young it already feels remarkably complete. JAX, built up on TPUs over many years, is still the more
+stable and polished of the two, and I expect it to keep serving as TorchTPU's north star: the
+reference for what a TPU program should look like. I look forward to TorchTPU closing the gap
+quickly, and to JAX staying as compelling and powerful as it is today.
+
 ## Further reading
 
 - [TorchTPU execution model](https://torchtpu.readthedocs.io/en/0.2.0/torchtpu_execution_model/)
