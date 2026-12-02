@@ -84,7 +84,7 @@ does each one hold?
 
 Everything ran on a Colab TPU v5e-1 runtime (one chip) with JAX 0.12.1 and TorchTPU 0.3.0 on
 PyTorch 2.15.0 (CPU build), libtpu 0.0.53.2. Every process preloaded tcmalloc, which TorchTPU 0.3.0
-warns about when it is missing; without it the GPT rows moved by 5% or less. One difference in the
+warns about when it is missing; without it the default-setting GPT rows moved by 5% or less. One difference in the
 environment: JAX sets `--xla_tpu_use_enhanced_launch_barrier=true` in `LIBTPU_INIT_ARGS` at import
 on this image, and TorchTPU doesn't. Flipping it on either side moved the GPT step by 1.5% or less.
 Each framework and mode ran in its own process, because TorchTPU reads its execution mode once at
@@ -478,7 +478,8 @@ stages the inputs; the table counts the step itself.
 | strict eager | 39.3 | 15.0% | 444 |
 | `torch.compile` | 46.9 | 12.6% | 6 |
 
-Every TorchTPU row uses the `non_blocking` copy; with a plain `.to("tpu")` they were 0.9-3.0 ms
+Every row ran with at least two batch orders, which agreed to within 0.25 ms (the table gives
+order 1). Every TorchTPU row uses the `non_blocking` copy; with a plain `.to("tpu")` they were 0.9-3.0 ms
 slower. Against JAX's
 default attention, torch.compile takes 3.7 times as long per step and strict eager 3.1 times; the
 4.6x in the introduction is torch.compile against the fastest row.
