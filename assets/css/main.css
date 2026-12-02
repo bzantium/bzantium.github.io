@@ -736,4 +736,12 @@ a.st-name:hover { color: var(--accent-text); }
   .st-post { margin: 4px 12px 12px; padding: 14px; }
   .st-term-chart { padding: 12px 12px 6px; }
   .st-term-grid { padding: 16px 12px; }
+  /* A phone has room for about 30 characters beside the bar, so each row takes two lines:
+     the full name, wrapped, then the bar and the count under it. Nothing is cut off. */
+  .st-list li { display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "name name name" "bar count ."; gap: 2px 8px; padding: 6px 0; }
+  .st-list li.st-none { display: block; }
+  .st-list .st-name { grid-area: name; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.45; }
+  .st-list .st-tbar { grid-area: bar; }
+  .st-list .st-count { grid-area: count; color: var(--text-3); }
+  .st-term-bar span:last-child, .st-prompt { white-space: normal; overflow-wrap: anywhere; }
 }
