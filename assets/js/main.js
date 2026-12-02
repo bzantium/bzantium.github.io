@@ -338,6 +338,9 @@
   }
   // a theme switch swaps which copy is visible
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  if (reduce.addEventListener) reduce.addEventListener("change", sync);
-  else if (reduce.addListener) reduce.addListener(sync);
+  // with data-theme unset, the CSS follows the OS scheme, so a switch there swaps the copies too
+  [reduce, window.matchMedia("(prefers-color-scheme: dark)")].forEach(function (mq) {
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else if (mq.addListener) mq.addListener(sync);
+  });
 })();
