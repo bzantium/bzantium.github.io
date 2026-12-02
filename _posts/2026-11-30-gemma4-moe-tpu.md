@@ -210,7 +210,7 @@ the context length, `--max-model-len`, which was 8,192. The kernel stops at each
 length, but only at a compute-block boundary. So a 300-token sequence was computed as one
 8,192-token block, and 96% of it was masked out.
 
-<span class="only-light"><img src="/img/posts/20261130/attention_block.png" alt="A 300-token sequence computed as one 8,192-token block, against 512-token blocks that stop after the first" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/attention_block-dark.png" alt="A 300-token sequence computed as one 8,192-token block, against 512-token blocks that stop after the first" loading="lazy"></span>
+{% include anim.html src="/img/posts/20261130/attention_block_anim" alt="A sweep walks a 300-token sequence's KV positions: the stock kernel computes the whole 8,192-token block and masks 96% of it, while 512-token compute blocks stop after the first block and skip the other 15" %}
 
 A one-line experiment confirmed it before I touched the kernel. With the stock kernel and
 `--max-model-len 1024`, throughput at 64 requests went from 3,130 to 4,898 tokens/s. Shrinking the

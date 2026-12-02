@@ -110,7 +110,8 @@ Keep it on one line so Markdown doesn't wrap it in a paragraph break.
 When change over time is the point (a schedule, a queue, data making round trips, two strategies
 racing), a short looping animation can replace a before/after pair. Render it with plotkit's
 `pk.animate` (the `plotkit` skill's Animations section has the rules: the last frame is the figure,
-one clock, 4 to 10 seconds, schematic says so), in the companion repo's `analysis/animations.py`,
+one clock, 4 to 10 seconds, schematic says so) and its design rules: the diagram's own parts
+fill, draw on or light up in eased beats, with no dots or sprites flying over it, in the companion repo's `analysis/animations.py`,
 and copy `name.{png,mp4,webm}` and `name-dark.{png,mp4,webm}` to `img/posts/YYYYMMDD/`. Embed it
 with the include, on its own line:
 
