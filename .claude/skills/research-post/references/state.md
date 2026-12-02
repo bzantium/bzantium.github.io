@@ -25,7 +25,7 @@ and for the reviewers, not for readers.
 
 - **One post or a series:** <one post, or how it splits>
 - **Title candidates:** <3-4, recommended first>
-- **Cover idea:** <the one idea the cover draws, as a relation (no title on the cover); five or six picture ideas, the three to draw>
+- **Cover idea:** <the one idea the cover draws, as a relation; its message line (not the title); five or six picture ideas, the three to draw>
 - **Out of scope:** <what the post won't cover>
 - **Companion repo:** <working name until Gate A, then the approved name>
 
