@@ -2,6 +2,9 @@
 
 ## Voice
 
+- First priority: the reader reads straight through and takes in what the title promised, without
+  ever feeling the post wander. Each paragraph follows from the one before and serves the topic;
+  anything that makes a reader stop to ask "why am I reading this?" is cut or moved to the repo.
 - First person singular. Past tense for what happened ("I profiled one decode step"), present tense
   for how things work ("The v6e matrix unit multiplies BF16 and INT8").
 - The reader is technical but new to this specific stack. Define each term and acronym at first
