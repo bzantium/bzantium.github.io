@@ -1,0 +1,37 @@
+name: Publish
+
+# GitHub Pages builds with `future: false`, so a post merged ahead of its date stays off the
+# site, and nothing rebuilds the site when the date arrives. Every hour this asks Pages for
+# a new build if a post's date has passed since the latest build. A post merged early is
+# still readable as source in this public repository; only the site hides it.
+#
+# GitHub runs a schedule as the user who last changed the cron line, so that change has to
+# come from an account with write access to this repository (bzantium).
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild Pages if a post came due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          last=$(gh api "repos/$REPO/pages/builds/latest" --jq .created_at)
+          due=$(python3 scripts/due_posts.py "$last")
+          if [ -z "$due" ]; then
+            echo "No post came due since the build at $last."
+            exit 0
+          fi
+          echo "Due since $last:"
+          echo "$due"
+          gh api -X POST "repos/$REPO/pages/builds" --jq .status

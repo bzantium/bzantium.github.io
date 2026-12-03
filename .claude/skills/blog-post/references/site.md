@@ -26,9 +26,11 @@ tags: [TPU, JAX]
 - **tags:** three to five, reusing existing ones in the same spelling and case
   (`grep -h '^tags' _posts/*.md`: TPU, JAX, vLLM, MoE, TorchTPU, Keras ...). A new tag only for a
   topic the post is mainly about.
-- **date:** with `+0900`, and not later than build time: GitHub Pages skips future-dated posts
-  (`future: false`), so the URL 404s with no error, and local `jekyll serve` hides it unless you
-  pass `--future`.
+- **date:** with `+0900`. GitHub Pages skips future-dated posts (`future: false`), so the URL
+  404s until the date, and local `jekyll serve` hides it unless you pass `--future`. To schedule a
+  post, merge it with a later date: the Publish workflow (`.github/workflows/publish.yml`) checks
+  every hour at :05 and rebuilds the site once the date has passed, so it goes live within about
+  an hour of its date. The Markdown and images are public in the repository as soon as they merge.
 
 Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: true`, `noindex`,
 `redirect_from`.
