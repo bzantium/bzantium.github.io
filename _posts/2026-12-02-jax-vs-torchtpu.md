@@ -15,8 +15,10 @@ underneath, it is fair to expect the choice not to matter much.
 
 I ran one set of models, weights and batches through JAX and TorchTPU on one TPU v5e chip, and
 profiled what each one actually launches on the device. The arithmetic matched. The speed did not:
-the slowest mode took 4.6 times as long per step as the fastest. The gap comes from two questions:
-how many compiled programs one training step turns into, and what goes into each of them.
+on a small GPT, torch.compile's step (46.9 ms) took 3.7 times as long as JAX's default step
+(12.7 ms), and 4.6 times as long as JAX with its attention written out in bf16 (10.2 ms). The gap
+comes from two questions: how many compiled programs one training step turns into, and what goes
+into each of them.
 
 > **TL;DR: JAX 0.12.1 and TorchTPU 0.3.0 on one TPU v5e chip**
 > - **Trace the whole training step into one program,** with `jax.jit(train_step)` or TorchTPU's
@@ -95,17 +97,17 @@ steps also run a tiny second program that stages the inputs; the table counts th
 
 | Framework / mode | ms per step | MFU | Programs per step |
 |---|---:|---:|---:|
-| `jax.jit`, attention written out (scores in bf16) | **10.2** | **58.0%** | 1 |
-| SingleTraceTrainer, libtpu's softmax rewrite off | 12.2 | 48.5% | 1 |
+| `jax.jit`, attention written out (scores in bf16, not the default) | **10.2** | **58.0%** | 1 |
+| SingleTraceTrainer, libtpu's softmax rewrite off (not the default) | 12.2 | 48.5% | 1 |
 | `jax.jit` with `jax.nn.dot_product_attention` (fp32 scores, the default) | 12.7 | 46.6% | 1 |
-| SingleTraceTrainer | 14.7 | 40.3% | 1 |
-| `torch.compile`, attention written out | 18.4 | 32.2% | 5 |
+| SingleTraceTrainer (default) | 14.7 | 40.3% | 1 |
+| `torch.compile`, attention written out (not the default) | 18.4 | 32.2% | 5 |
 | DeferAndFuse | 23.4 | 25.2% | 169 |
 | strict eager | 39.3 | 15.0% | 444 |
-| `torch.compile` | 46.9 | 12.6% | 6 |
+| `torch.compile` (default) | 46.9 | 12.6% | 6 |
 
-The 4.6x in the introduction is the last row against the first; against JAX's default attention,
-torch.compile takes 3.7 times as long per step and strict eager 3.1 times. Every TorchTPU row
+Against JAX's default step, torch.compile takes 3.7 times as long per step and strict eager 3.1
+times; against the first row, torch.compile takes 4.6 times as long. Every TorchTPU row
 copies batches with `non_blocking=True` (the SingleTraceTrainer section explains why); with a plain
 `.to("tpu")` they were 0.9-3.0 ms slower.
 
