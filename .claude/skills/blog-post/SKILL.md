@@ -60,11 +60,19 @@ needs; publishing (step 8) only when the user asks for it.
       conditions, the order things were tried. Cut or soften what the material doesn't support,
       list what you couldn't trace, and list the claims resting on `<!-- FINAL -->` numbers.
    2. **Paragraphs and sentences** against `style.md`.
-   3. **Fresh eyes.** Two subagents with no other context. The *reader* gets only the draft and
-      the guideline's Reader line and reports where they got lost. The *checker* gets the draft
-      and the material and reports where the text says more than the material shows. Fix what
-      blocks the reader or overstates; don't add sections or material because a reviewer asked a
-      question. Tell the user what you left and why.
+   3. **Fresh eyes.** Two subagents with no other context. The *reader* gets the post as a
+      reader meets it: the rendered page from the local preview (cover, title, description,
+      TL;DR, body, figures) and the guideline's Reader line, nothing else. It answers, in order:
+      (a) from the cover and title alone, what does it expect the post to claim, and would it
+      click; (b) after reading, the one thing it remembers, and whether that is the promise;
+      (c) where it got lost; (d) where it started skimming, and whether the story turned into a
+      list of numbers or side checks there; (e) whether the cover carries the point it remembered.
+      The *checker* gets the draft and the material and reports where the text says more than
+      the material shows. Fix what blocks the reader, overstates, or pulls the post off its
+      promise (cut before adding); don't add sections or material because a reviewer asked a
+      question. Then rebuild the preview and run a new *reader* (a fresh subagent, never the same
+      one) on the revised page; repeat until a reader says it reads straight through and its
+      remembered point is the promise, at most 3 readers. Tell the user what you left and why.
 6. **Verify.** Run every code block, and the Try it yourself commands if there are any, as
    written (TPU commands on real hardware, or say in the post what wasn't run). Numbers match the
    results file; links resolve. When a `<!-- FINAL -->` number changes, recheck the claims on it.
