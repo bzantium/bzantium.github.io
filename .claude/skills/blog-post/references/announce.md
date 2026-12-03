@@ -1,6 +1,7 @@
 # Announcing a post
 
-The user posts on LinkedIn themselves. Give the exact final text in one plain code block.
+The user posts on LinkedIn and X themselves. Give the exact final text of each in its own plain
+code block, LinkedIn first.
 
 ## LinkedIn post
 
@@ -61,6 +62,27 @@ The full path from slowest to fastest, with the profiles and the code to rerun i
 ```
 
 Editing a LinkedIn post keeps its link, so a sheet or form that holds the link stays valid.
+
+## X post
+
+The same story, cut to its hook and its turn. One post, at most 280 characters, where a link
+counts as 23.
+
+- The first sentence is the hook, as on LinkedIn; the second is the turn; then the link.
+- Link the blog post directly (`https://bzantium.github.io/posts/<slug>/`), not lnkd.in. The
+  repo link stays on LinkedIn and in the post.
+- At most one number, no hashtags (or one, if it names the tool), no emoji bullets.
+- Count the characters before handing it over.
+
+One example (match its shape and length, not its content):
+
+```
+Same model, same weights, same math. One PyTorch run on a TPU took 4x longer per step than the other.
+
+The code wasn't the difference. What reached the chip was: one compiled program per step, or hundreds.
+
+How I got it down to one: https://bzantium.github.io/posts/jax-vs-torchtpu/
+```
 
 ## Replying to comments
 

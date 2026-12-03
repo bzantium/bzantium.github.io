@@ -1,6 +1,6 @@
 ---
 name: blog-post
-description: Plans, writes, revises and publishes a post on bzantium.github.io (Jekyll, English body), and drafts the LinkedIn post that announces it. Use when the user wants a new blog post, a draft from experiment results, notes or an event, a rewrite or restructure of an existing post, a new title, TL;DR or ending, figures or a cover for a post, a local preview, or the announcement text. Picks a narrative style from the material (investigation, optimization journey, explainer, comparison, benchmark report, claim and evidence, tutorial, postmortem) and holds the blog's style rules, front matter, cover rules, figure markup and publish flow.
+description: Plans, writes, revises and publishes a post on bzantium.github.io (Jekyll, English body), and drafts the LinkedIn and X posts that announce it. Use when the user wants a new blog post, a draft from experiment results, notes or an event, a rewrite or restructure of an existing post, a new title, TL;DR or ending, figures or a cover for a post, a local preview, or the announcement text. Picks a narrative style from the material (investigation, optimization journey, explainer, comparison, benchmark report, claim and evidence, tutorial, postmortem) and holds the blog's style rules, front matter, cover rules, figure markup and publish flow.
 ---
 
 # Writing a post for bzantium.github.io
@@ -16,7 +16,7 @@ The post's shape comes from its material, not from earlier posts. Read one or tw
 | `references/structure.md` | Step 2: picking the narrative style, headings, opening and ending, Try it yourself, series, title, TL;DR |
 | `references/style.md` | Steps 3 and 5: voice, sentences, numbers, tables, figures, code, what to leave out; the pre-publish checklist before step 8 |
 | `references/site.md` | Steps 4, 7, 8: front matter, tags, cover, figure/photo/animation markup, local preview, PR and merge |
-| `references/announce.md` | Step 9: the LinkedIn post and replies to comments |
+| `references/announce.md` | Step 9: the LinkedIn and X posts and replies to comments |
 
 The companion code repo (layout, measurement, results file, README, going public) is the
 `research-repo` skill; charts and covers are the `plotkit` skill.
@@ -73,7 +73,7 @@ needs; publishing (step 8) only when the user asks for it.
 8. **Review and publish.** Go through `style.md`'s pre-publish checklist, then branch, commit, PR,
    one `/code-review` run, and fix every finding. **Merge only when the user says so** ("리뷰 후 머지"
    means review, fix, then merge).
-9. **Announce.** Draft the LinkedIn post (`announce.md`) in a plain code block. The user posts
+9. **Announce.** Draft the LinkedIn and X posts (`announce.md`), each in a plain code block. The user posts
    it; never post for them.
 
 ## Rules that cost a rewrite
