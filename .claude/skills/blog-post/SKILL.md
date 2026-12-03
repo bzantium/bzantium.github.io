@@ -74,7 +74,7 @@ needs; publishing (step 8) only when the user asks for it.
    one `/code-review` run, and fix every finding. **Merge only when the user says so** ("리뷰 후 머지"
    means review, fix, then merge).
 9. **Announce.** Draft the LinkedIn and X posts (`announce.md`), each in a plain code block. The user posts
-   it; never post for them.
+   them; never post for them.
 
 ## Rules that cost a rewrite
 
