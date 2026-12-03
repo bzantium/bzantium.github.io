@@ -1,11 +1,11 @@
 ---
-title: "A Steadier Judge, Not a Better One: Gemini Decision 1 on Human Preference Pairs"
+title: "A Steadier, Cheaper Judge: Gemini Decision 1 on Human Preference Pairs"
 subtitle: "Calibration, order swaps, companion questions and cost per verdict against a prompted Gemini 3.5 Flash-Lite judge, on 1,000 HelpSteer3 preference pairs"
 description: "On 1,000 HelpSteer3 pairs, Gemini Decision 1 judges as well as a prompted Flash-Lite, flips less when the responses swap, and costs 3.3x less per verdict."
 date: 2026-12-07 15:00:00 +0900
-image: /img/posts/20261207/cover-ruler.png
-image_alt: "Two bars on one dollar ruler: Flash-Lite at $1.01 and Decision 1 at $0.31 for 1,000 preference pairs judged in both orders, a third of the price"
-tags: [Gemini, LLM Judge, Calibration, Evaluation]
+image: /img/posts/20261207/cover-fanout.png
+image_alt: "One preference pair fans out into a thousand faint questions; the judging question runs straight through them to a single point, the same answer to the last bit beside 999 other questions"
+tags: [Gemini, LLM Judge, Calibration]
 ---
 Pairwise judging is how most of us turn model outputs into preference labels: show a judge two
 responses, ask which is better, and use the verdict to rank checkpoints, filter data or train a
@@ -32,24 +32,23 @@ what does a verdict cost.
 >   underconfident, Flash-Lite overconfident.
 > - **Steadier under an order swap.** Decision 1's pick changes on 13.2% of pairs when the two
 >   responses trade places, Flash-Lite's on 18.3%. Decision 1's changes happen mostly near
->   0.5; Flash-Lite's are often confident reversals.
+>   0.5; Flash-Lite's are often swings from one end to the other.
 > - **The same answer to the last bit.** Decision 1's probabilities were bitwise identical on a
 >   repeat and beside 99 or 999 other questions about the same input. Flash-Lite changed 7% of its
 >   verdicts on a plain repeat.
-> - **A third of the price.** $0.31 vs $1.01 per 1,000 pairs judged in both orders at paid list
->   prices. On a free key, Decision 1's documented limit covers 5,000 pairs a day; Flash-Lite
->   stopped at 250.
+> - **A third of the price.** $0.31 vs $1.01 per 1,000 pairs judged in both orders at list
+>   prices, 3.3x per pair.
 
 ## Probabilities instead of a written verdict
 
 A Decisions request has one shared `input` and a map of named `questions`. Each question has a
-type: `choice` picks one of a few named options, `score` rates on a scale, and `noul` answers a
-yes-or-no question. The response gives every option a probability, so a `choice` question with
-options `A` and `B` comes back as two numbers that sum to one. There are no output tokens: the
+type: `choice` picks one of a few named options, `score` rates on a scale, and `noul` (the API's
+name for a true-or-false question) returns the probability that the answer is true. A `choice`
+question gets a probability per option, so one with options `A` and `B` comes back as two numbers
+that sum to one. There are no output tokens: the
 request is billed by its input, and the input includes each question's own text. This is the
 whole judge:
 
-<!-- RUN: not run while drafting (no API calls in this phase). Paste-run on a free key before publishing and paste the printed output. The attribute path r.answers[...].probabilities matches google-genai 3.6.1 (_gaos/types/decisions/choiceanswer.py). -->
 ```python
 # pip install google-genai==3.6.1 ; export GEMINI_API_KEY=...
 from google import genai
@@ -70,7 +69,11 @@ r = client.decisions.create(
                      "B": "Response B is the better response"},
     }},
 )
-print(r.answers["pref_choice"].probabilities)   # a probability for "A" and for "B"
+print(r.answers["pref_choice"].probabilities)
+```
+
+```text
+{'A': 0.9828789370888875, 'B': 0.017121062911112504}
 ```
 
 The pairs are 1,000 drawn at random from the 1,920 validation pairs of
@@ -111,20 +114,15 @@ Summed up, the errors come out about even. The Brier score is 0.152 for Decision
 Flash-Lite, and the interval of the difference, [-0.0145, 0.0048], contains zero. ECE leans the
 other way, 0.076 against 0.057, and its interval contains zero too. Accuracy is a tie as well:
 78.6% against 77.8%, with the difference between -0.95 and +2.8 points. Picking the longer
-response would get 61% on these pairs, so neither judge is just counting words. The one place
-Decision 1 is measurably ahead is ranking: its probabilities sort the pairs slightly better
-(AUROC 0.873 against 0.857), an edge that doesn't show in accuracy.
+response would get 61% on these pairs, so neither judge is just counting words.
 
-So Decision 1's probabilities are not more honest than a prompted Flash-Lite's on this task. They
-are differently wrong, and Decision 1's kind of wrong responds well to a simple fix. Its
-probabilities are squeezed toward 0.5, so a Platt fit (a two-parameter rescaling of the log-odds)
-on a few hundred labeled pairs stretches them back out; the last section has the number.
+So Decision 1's probabilities are not more honest than a prompted Flash-Lite's on this task, only
+differently wrong: squeezed toward 0.5 where Flash-Lite's are pushed to the ends.
 
 One caveat on the labels. HelpSteer3 releases only the annotations that agree most, and on every
 pair used here all annotators preferred the same response. So "honest" here means honest against
 a clear human consensus. On 400 MT-Bench items judged by experts, whose votes can split,
-accuracy was again close (86.0% against 84.6%), and there Decision 1's Brier score was lower by
-a margin whose interval excludes zero.
+accuracy was again close: 86.0% against 84.6%.
 
 ## Swap the responses
 
@@ -142,17 +140,16 @@ order puts every pair on the diagonal, and a flip lands in a shaded corner.
 Decision 1's probabilities move a little when the order swaps, and its flips are pairs it was
 unsure about anyway: on three quarters of them both orders sit between 0.35 and 0.65, and no pair
 moves by 0.5 or more. Flash-Lite's flips are of a different kind. On 89 pairs it says 0.2 or less
-in one order and 0.8 or more in the other, a confident verdict in each direction. Averaging the
-two orders turns such a pair into a shrug near 0.5, and averaging helps Flash-Lite's calibration a
-lot: with one order per pair its ECE is about 0.10 instead of 0.057, while Decision 1's stays near
-0.07 either way. Decision 1 can run in one order when the budget is tight;
-Flash-Lite's probabilities need both.
+in one order and 0.8 or more in the other, a confident verdict in each direction. Not all of that
+is the order: Flash-Lite also changes 7% of its verdicts when the same request is simply sent
+again, so part of its flip count is sampling noise that Decision 1 doesn't have. Either way, the
+verdict you get depends on the call.
 
 ## The same bits alone or beside 999 questions
 
-The simplest steadiness test comes first: send the same request twice. Flash-Lite, at its default
-settings, changed its verdict on 7% of 200 repeated calls. Decision 1 returned the same
-probabilities to the last bit on all 100 repeats.
+The simplest steadiness test is to send the same request twice. Flash-Lite, at its default
+settings, changed its verdict on 7% of 200 repeated calls, the noise from the section above.
+Decision 1 returned the same probabilities to the last bit on all 100 repeats.
 
 The API is built for many questions about one input, up to 1,000, and Google's guide says they
 "can't see each other, and adding or removing one doesn't change the other answers". For a judge
@@ -163,20 +160,22 @@ you would get by asking alone.
 I tested it on 100 of the pairs, with response 1 shown first. The `pref_choice` question went
 out alone, then beside 99 related questions about that pair (paraphrases of it, the reversed "Is
 Response B better?", and per-aspect versions), then beside 99 short unrelated ones ("Does
-Response A contain at least 12 sentences?"), and on 30 pairs beside 999 of those:
+Response A contain at least 12 sentences?"), and on 30 pairs beside 999 of those. All 230
+answers beside companions came back as the same floating-point numbers as the question alone.
+The guide's claim holds as far as I could push it, and in the strong sense: not close, but
+bitwise.
 
-| request | pairs | `pref_choice` bitwise identical to alone | input tokens per request |
-|---|---:|---:|---:|
-| alone, sent again | 100 | 100 | 1,583 |
-| +99 related questions on the same pair | 100 | 100 | 7,190 |
-| +99 unrelated questions | 100 | 100 | 6,524 |
-| +999 unrelated questions | 30 | 30 | 52,935 |
+The catch is in the bill, and it leads into cost. Each question's text is billed as input:
 
-Every answer came back bitwise the same. The guide's claim holds as far as I could push it, and it
-holds in the strong sense: not "close", but the same floating-point number. The last column is the
-catch, and it leads into cost: each question's text is billed, so on these pairs a request with
-1,000 short questions cost about 33 times as much as the question alone. Several criteria about
-one pair can share a request without changing any answer, but they are not free.
+| request | input tokens per request |
+|---|---:|
+| `pref_choice` alone | 1,583 |
+| +99 related questions on the same pair | 7,190 |
+| +99 unrelated questions | 6,524 |
+| +999 unrelated questions | 52,935 |
+
+A request with 1,000 short questions cost about 33 times as much as the question alone. Several
+criteria about one pair can share a request without changing any answer, but each one is billed.
 
 What I did not test is packing several pairs into one input with one question per pair. That is a
 different request, where each question does see the other pairs' text, and the result above says
@@ -184,20 +183,13 @@ nothing about it.
 
 ## A third of the price per verdict
 
-Decision 1 bills only input tokens, at $0.10 per million on the paid tier. Flash-Lite bills $0.30
+Decision 1 bills only input tokens, at a list price of $0.10 per million. Flash-Lite lists $0.30
 per million input tokens and $2.50 per million output tokens, thought tokens included. The two
 judges read inputs of similar size, 1,556 tokens per call for Decision 1 and 1,528 for Flash-Lite,
-and Flash-Lite adds 19 output tokens for its JSON verdict:
-
-| judge | $ per 1,000 pairs, both orders | pairs a day on a free key |
-|---|---:|---:|
-| Decision 1 | **0.31** | **5,000** |
-| Flash-Lite | 1.01 | 250 |
-
-Per pair, Flash-Lite costs 3.3 times as much (the median over pairs). That is short of Google's
-"nearly 5x", because the input prices alone differ by 3x and a judge's input dwarfs its output. On
-a free key the gap is wider: Decision 1's documented limit is 10,000 requests a day, while
-Flash-Lite stopped at 500.
+and Flash-Lite adds 19 output tokens for its JSON verdict. Judging 1,000 pairs in both orders costs
+$0.31 with Decision 1 and $1.01 with Flash-Lite. Per pair, Flash-Lite costs 3.3 times as much (the
+median over pairs). That is short of Google's "nearly 5x", because the input prices alone differ
+by 3x and a judge's input dwarfs its output.
 
 ## When to hand the verdict to Decision 1
 
@@ -207,21 +199,23 @@ reasoning:
 
 | if you need | use | because |
 |---|---|---|
-| probabilities to threshold or average | Decision 1, rescaled | a Platt fit on 500 pairs cut its ECE on the other 500 from 0.076 to 0.040 (Flash-Lite's: 0.067 to 0.051) |
-| one order per pair | Decision 1 | its calibration barely depends on averaging the two orders |
+| labels that don't change on a rerun | Decision 1 | its answers are bitwise repeatable |
+| verdicts that depend less on order | Decision 1 | fewer flips, mostly near 0.5 |
 | several criteria per pair | Decision 1, in one request | each answer is bitwise what it would be alone |
-| volume on a free key | Decision 1 | 5,000 pairs a day in both orders, against 250 |
+| labels at volume | Decision 1 | a third of the price per verdict |
 | a reason with each verdict | Flash-Lite | Decision 1 returns probabilities, never text |
+
+If you threshold the probabilities, rescale them first on a few hundred labeled pairs: a Platt
+fit helped both judges, and after it neither came out clearly better calibrated.
 
 Where this can break. The labels are clear-consensus labels, and the expert-vote check covers only
 400 items. I did not split results by domain or language. Flash-Lite ran at its default, minimal
-thinking; more thinking may judge better, and would bill more thought tokens. The question had one fixed
-wording.
+thinking; more thinking may judge better, and would bill more thought tokens. The question had
+one fixed wording.
 
 **How it was measured.** Every call went through `google-genai` 3.6.1 with the SDK's own retries
-off, on one project; Decision 1 stayed on the free tier, and Flash-Lite's calls past its free daily
-limit ran on the paid tier with the same model and settings. Flash-Lite's repeat noise, the
-MT-Bench expert votes, the single-order and Platt-fit numbers and per-call latency are in
+off. Flash-Lite's repeat noise next to its order flips, the MT-Bench expert votes, the
+single-order and Platt-fit numbers and per-call latency are in
 [the repo's checks](https://github.com/bzantium/gemini-decision-judge/blob/main/docs/checks.md), and
 every request's record and the commands to rerun each number are in
 [the repo](https://github.com/bzantium/gemini-decision-judge#reproduce).
