@@ -181,40 +181,27 @@ block. So a 300-token sequence was computed as one 8,192-token block, and 96% of
 {% include anim.html src="/img/posts/20261130/attention_block_anim" alt="A sweep walks a 300-token sequence's KV positions: the stock kernel computes the whole 8,192-token block and masks 96% of it, while 512-token compute blocks stop after the first block and skip the other 15" %}
 
 A one-line experiment confirmed it before I touched the kernel. With the stock kernel and
-`--max-model-len 1024`, throughput at 64 requests went from 3,130 to 4,898 tokens/s. (The kernel
-runs requantize the FP8 checkpoint to INT8 at load, so their baseline is 3,130 rather than the 3,152
-of the INT8 checkpoint above.) Shrinking the context is not a fix, though; nobody wants to give up
-long prompts. The fix keeps the large fetch block, so long sequences still stream from HBM in big
+`--max-model-len 1024`, throughput at 64 requests reached 4,898 tokens/s, nearly what the fix below
+gives. Shrinking the context is not a fix, though; nobody wants to give up long prompts. The fix keeps the large fetch block, so long sequences still stream from HBM in big
 copies, and splits it into 512-token compute blocks, so a short sequence stops after the first one.
 In the next profile the same two kernels, now `bkv_8192_512`, took 54 and 60 µs per call. Attention
 went from 8.8 to 1.7 ms of each step, and the forward pass from 14.2 to 6.8 ms:
 
 <span class="only-light"><img src="/img/posts/20261130/attention_fix_v6e4.png" alt="Output tokens/s with the stock and fixed decode blocks, INT8 and BF16" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/attention_fix_v6e4-dark.png" alt="Output tokens/s with the stock and fixed decode blocks, INT8 and BF16" loading="lazy"></span>
 
-+58% for INT8 and +44% for BF16 at 64 requests, with GSM8K unchanged (96.29%). It only changes how
-the work is blocked, not the math.
+Against the stock kernel, that is +58% for INT8 and +44% for BF16 at 64 requests, with GSM8K
+unchanged (96.29%). It only changes how the work is blocked, not the math.
 
-The other kernel name, the one with `-sw_1024`, held the next problem. Gemma 4 alternates two kinds
-of attention layer: 25 of its 30 layers use a sliding window and only look at the last 1,024
-tokens; the other 5 see the whole context. Short prompts never reach the window. Long ones do, and
-with 7,680-token prompts the 512-token blocks made decode 1-4% slower than the stock kernel.
-
-The window explains why. An 8,000-token sequence now takes 16 compute blocks instead of one, and in
-the sliding layers 13 of them lie entirely before the window. The kernel did skip fetch blocks that
-lie before the window, but the fetch block now spans the whole context, so there was nothing left
-to skip: it copied all 8,000 tokens from HBM, multiplied all 16 blocks, and masked 13 of them away.
-
-So the window has to decide where the kernel starts, not only what it masks. I made two changes. The
-compute loop starts at the block holding the first position the window can see, so a sliding layer
-multiplies at most three 512-token blocks at any length. And the pages before that block are no
-longer copied from HBM at all, since nothing reads them.
+The other kernel name, the one with `-sw_1024`, belongs to the 25 of Gemma 4's 30 layers that use
+a sliding window and only look at the last 1,024 tokens. With long prompts, those layers still
+copied and multiplied every block before the window only to mask it, so
+[#3878](https://github.com/vllm-project/vllm-torchtpu/pull/3878) also starts the compute and the copy
+at the window, which made 7,680-token prompts 3-10% faster than the stock kernel:
 
 <span class="only-light"><img src="/img/posts/20261130/sliding_window.png" alt="A sliding layer at 8,000 tokens of KV: 16 blocks copied and computed with 13 masked, then 3 computed, then 3 copied and computed" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/sliding_window-dark.png" alt="A sliding layer at 8,000 tokens of KV: 16 blocks copied and computed with 13 masked, then 3 computed, then 3 copied and computed" loading="lazy"></span>
 
-With both, 7,680-token prompts went from 1-4% slower than the stock kernel to 3-10% faster, and
-most of that gain is the copy, not the compute. All three changes are in
-[#3878](https://github.com/vllm-project/vllm-torchtpu/pull/3878); the rest of this post uses only
-the first, since ShareGPT conversations and 256-token prompts stay inside the window.
+The rest of this post uses only the 512-token blocks, since ShareGPT conversations and 256-token
+prompts stay inside the window.
 
 Two smaller items from the same profile:
 - **Padded tokens in the MoE layers.** Each step pads its batch to a bucket of at least 16 tokens,
@@ -230,37 +217,34 @@ Two smaller items from the same profile:
   requests.
 
 With the attention fix and both switches, random 256-token prompts reached 5,604 tokens/s at 64
-requests, 2.4x the 2,336 I started from. That is the last bar in the chart at the top.
+requests, 2.4x the 2,336 I started from. That is the last bar in the chart under the TL;DR.
 
 ## The fix changed the MTP answer
 
 After the attention fix I reran MTP with one draft token, expecting the two gains to stack. They did
-not. With the stock kernel, MTP had added 18-25% at every load. With the fixed kernel, MTP at 64
-requests stayed at 3,720 tokens/s, where it had been, while plain decoding moved past it to 4,937:
+not. With the stock kernel, MTP had added 18-25% at every load. With the fixed kernel, it paid off
+only at low load:
 
 <span class="only-light"><img src="/img/posts/20261130/mtp_after_fix_v6e4.png" alt="Change in output tokens/s from MTP k=1, stock kernel against fixed kernel" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/mtp_after_fix_v6e4-dark.png" alt="Change in output tokens/s from MTP k=1, stock kernel against fixed kernel" loading="lazy"></span>
 
 The reason is again in the kernel's table: a verify step sends k + 1 tokens per sequence, so the
 kernel treats it as a mixed prefill-decode batch, and the mixed path already used 512-token compute
 blocks. The fix made plain decoding much faster and left verification as it was, so one draft token
-now paid off only up to about 8 concurrent requests. On ShareGPT, where the drafter guesses better
-(3.57 tokens accepted per verify step with 3 draft tokens, against 2.52 on random prompts), MTP
-still won up to 32 requests, but at 64 it lost on every workload I tried.
+now paid off only up to about 8 concurrent requests. At 64 requests, MTP lost on every workload I
+tried.
 
 That looked like the end of MTP under load, until I profiled a verify step. At 64 requests with
 k=3, a step took 31.5 ms, and attention was not where it went. 12.8 ms went to the rejection
 sampler, and 9.6 ms of that to the same full-vocabulary top-k/top-p search I had already cut for
 plain decoding, now run over four rows per request instead of one. The rejection sampler already
-honors `TPU_SAMPLER_TOPK_CANDIDATES`; I had simply never set it for the MTP runs. With it, MTP with
-k=3 won at every load on ShareGPT, 5,332 against 4,698 tokens/s at 64 requests. Only on random
-prompts, where fewer drafts are accepted, plain decoding stayed ahead from 32 requests on. Seven
-draft tokens went further on ShareGPT: ahead of k=3 up to 32 requests (559 against 396 tokens/s at
-one) and level with it at 64.
+honors `TPU_SAMPLER_TOPK_CANDIDATES`; I had simply never set it for the MTP runs. With it, MTP won at
+every load on ShareGPT (the table below). Only on random prompts, where fewer drafts are accepted,
+plain decoding stayed ahead from 32 requests on.
 
-Draft length also has to fit the token buckets. vLLM-TorchTPU pads each step's token count to 16, 32, ..., 2,048. With 4
-draft tokens a sequence sends 5 tokens, so 64 requests send 320 tokens, padded to 512: 37.5% of the
-step is padding. 1, 3 or 7 draft tokens (2, 4 or 8 per sequence) fill the bucket exactly. With 1,024
-output tokens at 32 requests, k=4 ran slower even than k=7.
+Draft length also has to fit the token buckets. vLLM-TorchTPU pads each step's token count to 16,
+32, ..., 2,048. With 4 draft tokens a sequence sends 5 tokens, so 64 requests send 320 tokens, padded
+to 512: 37.5% of the step is padding. 1, 3 or 7 draft tokens (2, 4 or 8 per sequence) fill the bucket
+exactly.
 
 <span class="only-light"><img src="/img/posts/20261130/token_buckets.png" alt="Tokens per verify step at 64 requests for k = 1, 3, 4 and 7, against the padded bucket" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/token_buckets-dark.png" alt="Tokens per verify step at 64 requests for k = 1, 3, 4 and 7, against the padded bucket" loading="lazy"></span>
 
@@ -281,7 +265,7 @@ concurrent requests (the stock row comes from an earlier VM of the same type):
 That is 2.6x at 64 requests and 5.2x at one, on the same four chips. GSM8K stayed at 96.2-96.4%
 with and without MTP (96.21% with k=7), against 96.59% for the FP8 checkpoint I started from.
 
-These numbers sit below the chart at the top (5,604) because the workload differs, not the setup.
+These numbers sit below the chart under the TL;DR (5,604) because the workload differs, not the setup.
 ShareGPT prompts and replies vary in length, which costs throughput (4,698 without MTP), but only
 real text gives the drafter something to guess, so MTP is measured there.
 
@@ -363,7 +347,7 @@ vllm bench serve --model $M --dataset-name sharegpt \
 ```
 
 I ran the first block as written on a fresh v6e-4: GSM8K 96.13%, and on random prompts about 5,200
-tokens/s at 64 requests. That is a little below the chart at the top (5,604), which requantized the
+tokens/s at 64 requests. That is a little below the chart under the TL;DR (5,604), which requantized the
 FP8 checkpoint at load instead of loading this one; on ShareGPT the two were within 1%. The patch
 script adds only the 512-token blocks, not the two sliding-window changes from #3878.
 
