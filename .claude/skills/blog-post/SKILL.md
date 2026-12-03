@@ -70,7 +70,9 @@ needs; publishing (step 8) only when the user asks for it.
       The *checker* gets the draft and the material and reports where the text says more than
       the material shows. Fix what blocks the reader, overstates, or pulls the post off its
       promise (cut before adding); don't add sections or material because a reviewer asked a
-      question. Tell the user what you left and why.
+      question. Then rebuild the preview and run a new *reader* (a fresh subagent, never the same
+      one) on the revised page; repeat until a reader says it reads straight through and its
+      remembered point is the promise, at most 3 readers. Tell the user what you left and why.
 6. **Verify.** Run every code block, and the Try it yourself commands if there are any, as
    written (TPU commands on real hardware, or say in the post what wasn't run). Numbers match the
    results file; links resolve. When a `<!-- FINAL -->` number changes, recheck the claims on it.
