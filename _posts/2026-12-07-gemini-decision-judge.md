@@ -3,8 +3,8 @@ title: "A Steadier, Cheaper Judge: Gemini Decision 1 on Human Preference Pairs"
 subtitle: "Calibration, order swaps, companion questions and cost per verdict against a prompted Gemini 3.5 Flash-Lite judge, on 1,000 HelpSteer3 preference pairs"
 description: "On 1,000 HelpSteer3 pairs, Gemini Decision 1 judges as well as a prompted Flash-Lite, flips less when the responses swap, and costs 3.3x less per verdict."
 date: 2026-12-07 15:00:00 +0900
-image: /img/posts/20261207/cover-fanout.png
-image_alt: "One preference pair fans out into a thousand faint questions; the judging question runs straight through them to a single point, the same answer to the last bit beside 999 other questions"
+image: /img/posts/20261207/cover-dials.png
+image_alt: "Two gauges reading one real preference pair asked in both orders: the prompted judge's needle swings from one end of the dial to the other when the two responses swap, while Decision 1's two needles sit almost on top of each other; 89 confident reversals in 1,000 pairs for the prompted judge, none for Decision 1"
 tags: [Gemini, LLM Judge, Calibration]
 ---
 Pairwise judging is how most of us turn model outputs into preference labels: show a judge two
