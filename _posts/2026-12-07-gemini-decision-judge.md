@@ -11,11 +11,11 @@ Pairwise judging is how most of us turn model outputs into preference labels: sh
 responses, ask which is better, and use the verdict to rank checkpoints, filter data or train a
 reward model. The judge is usually a prompted LLM that writes its verdict as text, and any
 probability it gives is one it was asked to state. Gemini Decision 1, the first model of Google's
-[Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/)
-(released 2026-11-11), writes nothing: it reads one input and returns a probability for every
-option of every question. Google says those probabilities have "the lowest calibration error" on
-its own suite, that questions in one request don't see each other, and that the model is nearly 5x
-cheaper than Gemini 3.5 Flash-Lite. Judging is not among the uses it names.
+[Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/),
+writes nothing: it reads one input and returns a probability for every option of every question.
+Google says those probabilities are well calibrated, that questions in one request don't see each
+other, and that the model is much cheaper than Gemini 3.5 Flash-Lite. Judging is not among the
+uses it names.
 
 So I asked it to judge. Decision 1 and a prompted Gemini 3.5 Flash-Lite judged 1,000
 human-labeled preference pairs from HelpSteer3, each pair in both orders. The probabilities were
@@ -24,19 +24,17 @@ the two judges tie. The difference is in how steady the verdict is, and in what 
 sections follow that order: are the probabilities honest, does the verdict hold on a repeat and
 on a swap, does it depend on what else is in the request, and what does it cost.
 
-> **TL;DR: Gemini Decision 1 vs prompted Gemini 3.5 Flash-Lite, 1,000 HelpSteer3 pairs, both orders**
-> - **As accurate and as calibrated.** 78.6% vs 77.8% agreement with the human label, Brier score
->   0.152 vs 0.156, and the intervals of both differences contain zero. Decision 1 is
->   underconfident, prompted Flash-Lite overconfident.
+> **TL;DR: Gemini Decision 1 vs prompted Gemini 3.5 Flash-Lite on HelpSteer3 preference pairs**
+> - **As accurate and as calibrated.** Both agree with the human label on 78% of pairs (to
+>   within a point), and neither is better calibrated: Decision 1 is underconfident, prompted
+>   Flash-Lite overconfident.
 > - **Same answer on a rerun.** Decision 1 returned identical probabilities on every repeat;
 >   prompted Flash-Lite changed 7% of its verdicts.
-> - **Steadier under an order swap.** Decision 1's pick changes on 13.2% of pairs when the two
->   responses trade places, prompted Flash-Lite's on 18.3%. Decision 1's changes happen mostly
->   near 0.5; prompted Flash-Lite's are often swings from one end to the other.
-> - **Same answer beside other questions.** Asked beside 99 or 999 other questions about the same
+> - **Steadier under an order swap.** When the two responses trade places, prompted Flash-Lite's
+>   pick changes on 18.3% of pairs and Decision 1's on fewer, mostly ones it was unsure about.
+> - **Same answer beside other questions.** Asked beside up to 999 other questions about the same
 >   pair, Decision 1 gave the same probabilities as when asked alone.
-> - **A third of the price.** $0.31 vs $1.01 per 1,000 pairs judged in both orders at list
->   prices, 3.3x per pair.
+> - **A third of the price.** Prompted Flash-Lite costs 3.3x as much per judged pair.
 
 ## Probabilities instead of a written verdict
 
