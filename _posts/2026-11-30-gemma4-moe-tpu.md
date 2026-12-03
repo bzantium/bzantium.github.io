@@ -32,14 +32,15 @@ vLLM-TorchTPU, which are now upstream pull requests.
 >   - `TPU_MOE_SKIP_PADDED_TOKENS=1` skips padded tokens in the MoE layers.
 >   - `TPU_SAMPLER_TOPK_CANDIDATES=128` makes top-k faster. It is valid only when every request's
 >     top-k is 64 or less, which Gemma's default is.
-> - **Decode attention in 512-token blocks:** `TPU_RPA_DECODE_BLOCKS=8192,512`, the first change in
->   [#3878](https://github.com/vllm-project/vllm-torchtpu/pull/3878).
+> - **Decode attention in 512-token blocks:** `TPU_RPA_DECODE_BLOCKS=8192,512`, from
+>   [my attention-kernel fix](https://github.com/vllm-project/vllm-torchtpu/pull/3878).
 > - **MTP with 7 draft tokens** on real text.
 > - **Result on ShareGPT:** 2,025 → 5,346 output tokens/s at 64 requests (2.6x), and 108 → 559 at
 >   one request (5.2x). GSM8K is 96.2%, against 96.6% for the stock FP8 checkpoint.
 
 Until the pull requests are released, the setup needs the patches and the command in
-[Try it yourself](#try-it-yourself).
+[Try it yourself](#try-it-yourself). The chart below tracks the same steps on random 256-token
+prompts without MTP, so it ends at 5,604 tokens/s, not at the 5,346 measured on ShareGPT with MTP.
 
 <span class="only-light"><img src="/img/posts/20261130/journey_v6e4.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261130/journey_v6e4-dark.png" alt="Output tokens/s at 64 concurrent requests, from the stock setup to the final one" loading="lazy"></span>
 
