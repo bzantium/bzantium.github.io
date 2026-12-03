@@ -28,7 +28,7 @@ into each of them.
 >   everything queued on the TPU, so the host can't run ahead; the trainer went from 17.7 to 14.7 ms.
 > - **At one program, attention and defaults set the order.** libtpu rewrites the trainer's
 >   attention into its own kernel; with that rewrite off the trainer ran at 12.2 ms, 4% ahead of
->   `jax.jit`. With identical attention code JAX led by 22%, most of it from two bf16 defaults.
+>   `jax.jit`. With identical attention code JAX led by 22%, most of it from two defaults (excess precision and the GELU lowering).
 
 ## What a TPU runs
 
@@ -83,7 +83,7 @@ TPU's timeline in a profile.
 What makes the comparison fair: the two sides start from identical weights and batch order, and in
 fp32 every TorchTPU mode matched JAX's first-step loss exactly and its gradients to under 1e-5.
 So the speed differences below come from how the work is split and compiled, until the last part,
-which turns to the bf16 defaults where the frameworks do differ. Rerunning GPT rows with another
+which turns to the defaults where the frameworks do differ. Rerunning GPT rows with another
 batch order moved them by 0.25 ms or less.
 The code, the exact checks and the environment details are in
 [the repo](https://github.com/bzantium/jax-vs-torchtpu/blob/main/docs/results.md).
@@ -277,7 +277,7 @@ sequence 1024 the rewrite paid off slightly instead, so the flag is a setting to
 default to copy.
 
 **Identical code.** JAX's default attention keeps the scores in fp32. With attention written out
-identically on each side (scores in bf16), JAX was still 22% faster. Two bf16 defaults account for
+identically on each side (scores in bf16), JAX was still 22% faster. Two defaults account for
 most of that gap, and with both matched the two ran level:
 
 | GPT step at sequence 256 | JAX (ms) | Trainer (ms) |
