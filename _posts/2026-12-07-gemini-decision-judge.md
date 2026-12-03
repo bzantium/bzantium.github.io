@@ -22,7 +22,7 @@ human-labeled preference pairs from HelpSteer3, each pair in both orders. The pr
 the question I started with, and they turned out not to be the story: on accuracy and calibration
 the two judges tie. The difference is in how steady the verdict is, and in what it costs. The
 sections follow that order: are the probabilities honest, does the verdict hold on a repeat and
-on a swap, does it depend on what else is in the request, and what does it cost.
+on a swap, and what does it cost.
 
 > **TL;DR: Gemini Decision 1 vs prompted Gemini 3.5 Flash-Lite on HelpSteer3 preference pairs**
 > - **As accurate and as calibrated.** Both agree with the human label on 78% of pairs (to
@@ -30,10 +30,9 @@ on a swap, does it depend on what else is in the request, and what does it cost.
 >   Flash-Lite overconfident.
 > - **Same answer on a rerun.** Decision 1 returned identical probabilities on every repeat;
 >   prompted Flash-Lite changed 7% of its verdicts.
-> - **Steadier under an order swap.** When the two responses trade places, prompted Flash-Lite's
->   pick changes on 18.3% of pairs and Decision 1's on fewer, mostly ones it was unsure about.
-> - **Same answer beside other questions.** Asked beside up to 999 other questions about the same
->   pair, Decision 1 gave the same probabilities as when asked alone.
+> - **Steadier under an order swap.** When the two responses trade places, prompted Flash-Lite
+>   often reverses with confidence, while Decision 1 only wavers on pairs near 0.5 (flips on
+>   18.3% vs 13.2% of pairs).
 > - **A third of the price.** Prompted Flash-Lite costs 3.3x as much per judged pair.
 
 ## Probabilities instead of a written verdict
@@ -116,8 +115,11 @@ a clear human consensus (expert votes that can split, from MT-Bench, are in the 
 
 The simplest steadiness test is to send the same request twice. I repeated 100 of the pairs.
 Prompted Flash-Lite got both orders again, 200 calls, and changed its verdict on 7% of them.
-Decision 1 got the first order again, 100 calls, and returned the same probabilities to the last
-bit every time.
+Decision 1 got one order again, 100 calls (that repeat doubled as the baseline for the next
+test), and returned the same probabilities to the last bit every time. It also kept them when
+other questions joined the request: Google's guide says questions in one request "can't see each
+other", and on these pairs the judging question gave identical probabilities alone and beside up
+to 999 other questions about the same pair, though each extra question's text is billed.
 
 A judge's probability should also be about the content, not about which response it read first.
 Every pair went in both orders, so the test is direct: count the pairs where the judge picks
@@ -134,18 +136,8 @@ Decision 1's probabilities move a little when the order swaps, and its flips are
 unsure about anyway: on three quarters of them both orders sit between 0.35 and 0.65, and no pair
 moves by 0.5 or more. Prompted Flash-Lite's flips are of a different kind. On 89 pairs it says
 0.2 or less in one order and 0.8 or more in the other, a confident verdict in each direction.
-Some of its flips are the run-to-run noise from the repeat test, but swapping the order flips
-well over twice as many verdicts as a plain repeat changes, while Decision 1 has no run-to-run
-noise and its order flips stay mostly near 0.5.
-
-## Same answer beside 999 other questions
-
-The API is built for many questions about one input, and Google's guide says they "can't see each
-other, and adding or removing one doesn't change the other answers"; if that holds, a verdict,
-per-criterion verdicts and paraphrases can share one request. On the same 100 pairs, the judging
-question gave the same probabilities to the last bit alone and beside 99 related questions, 99
-unrelated ones, or (on 30 pairs) 999. Each companion question's text is billed as input, though,
-so 999 extra short questions cost about 33 times the input of the question alone.
+A plain repeat changes 7% of prompted Flash-Lite's verdicts; swapping the order changes 18.3%, so
+most of its flips come from the order.
 
 ## A third of the price per verdict
 
@@ -153,9 +145,8 @@ Decision 1 bills only input tokens, at a list price of $0.10 per million. Flash-
 per million input tokens and $2.50 per million output tokens, thought tokens included. The two
 judges read inputs of similar size, and prompted Flash-Lite adds a short JSON verdict on top.
 Judging 1,000 pairs in both orders costs $0.31 with Decision 1 and $1.01 with prompted
-Flash-Lite. Per pair, prompted Flash-Lite costs 3.3 times as much (the median over pairs). That
-is short of Google's "nearly 5x", because the input prices alone differ by 3x and a judge's input
-dwarfs its output.
+Flash-Lite, 3.3 times as much per pair. That is short of Google's "nearly 5x", because the input
+prices alone differ by 3x and a judge's input dwarfs its output.
 
 ## When to hand the verdict to Decision 1
 
@@ -167,13 +158,12 @@ reasoning:
 |---|---|---|
 | labels that don't change on a rerun | Decision 1 | its answers repeat exactly |
 | verdicts that depend less on order | Decision 1 | fewer flips, mostly near 0.5 |
-| several criteria per pair | Decision 1, in one request | each answer is what it would be alone |
+| several criteria per pair | Decision 1, in one request | each answer is what it would be alone, up to 999 companions |
 | labels at volume | Decision 1 | a third of the price per verdict |
 | a reason with each verdict | prompted Flash-Lite | Decision 1 returns probabilities, never text |
 
 **Where this can break.** The labels are clear-consensus labels, and the expert-vote check covers
-only 400 pairs. Rescale either judge's probabilities on labeled pairs before you threshold them;
-a Platt fit helped both. I did not split results by domain or language. Prompted Flash-Lite ran
+only 400 pairs. I did not split results by domain or language. Prompted Flash-Lite ran
 at its default, minimal thinking; more thinking may judge better, and would bill more thought
 tokens. The question had one fixed wording.
 
