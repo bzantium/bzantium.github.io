@@ -76,7 +76,7 @@ needs; publishing (step 8) only when the user asks for it.
 6. **Verify.** Run every code block, and the Try it yourself commands if there are any, as
    written (TPU commands on real hardware, or say in the post what wasn't run). Numbers match the
    results file; links resolve. When a `<!-- FINAL -->` number changes, recheck the claims on it.
-7. **Preview** on localhost:4000 (`site.md`), give the user the URL, check light, dark and phone
+7. **Preview** on localhost:4000, or at a shareable URL with `scripts/preview.sh <branch>` (`site.md`), give the user the URL, check light, dark and phone
    width.
 8. **Review and publish.** Go through `style.md`'s pre-publish checklist, then branch, commit, PR,
    one `/code-review` run, and fix every finding. **Merge only when the user says so** ("리뷰 후 머지"
