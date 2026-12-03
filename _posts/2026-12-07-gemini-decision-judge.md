@@ -136,8 +136,9 @@ Decision 1's probabilities move a little when the order swaps, and its flips are
 unsure about anyway: on three quarters of them both orders sit between 0.35 and 0.65, and no pair
 moves by 0.5 or more. Prompted Flash-Lite's flips are of a different kind. On 89 pairs it says
 0.2 or less in one order and 0.8 or more in the other, a confident verdict in each direction.
-A plain repeat changes 7% of prompted Flash-Lite's verdicts; swapping the order changes 18.3%, so
-most of its flips come from the order.
+Some of its flips would happen on a plain repeat too (the 7% above), but not the confident ones:
+on the same 100 pairs, a jump from 0.2 or less to 0.8 or more happens on 2.5% of repeats and on
+12% of swaps.
 
 ## A third of the price per verdict
 
