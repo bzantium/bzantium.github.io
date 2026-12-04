@@ -2,8 +2,8 @@
 title: "A Steadier, Cheaper Judge: Gemini Decision 1 on Human Preference Pairs"
 subtitle: "Against a prompted Gemini 3.5 Flash-Lite on 1,000 HelpSteer3 preference pairs, Decision 1 is as accurate, holds steadier when the two responses swap, and costs a third as much"
 description: "Gemini Decision 1 judges human preference pairs as accurately as a prompted Flash-Lite, but holds steadier when the responses swap, at a third of the cost."
-date: 2026-12-07 15:00:00 +0900
-image: /img/posts/20261207/cover-dials.png
+date: 2026-12-06 15:00:00 +0900
+image: /img/posts/20261206/cover-dials.png
 image_alt: "Two gauges reading one real preference pair asked in both orders, A first and B first: prompted Flash-Lite's needle swings from one end of the dial to the other, while Decision 1's two needles sit almost on top of each other"
 tags: [Gemini, LLM Judge, Calibration]
 ---
@@ -96,7 +96,7 @@ calibration error (ECE) bins the probabilities into 15 equal-width bins and aver
 each bin's gap between what the judge said and what humans chose; the reliability diagram draws
 those bins.
 
-<span class="only-light"><img src="/img/posts/20261207/reliability.png" alt="Reliability diagrams on 1,000 HelpSteer3 pairs. Decision 1's points lie on a steeper line than the diagonal: mean confidence 0.71 against accuracy 0.79, ECE 0.076. Prompted Flash-Lite piles its probabilities at the extremes: mean confidence 0.82 against accuracy 0.78, ECE 0.057. The 95% interval of the ECE difference contains zero." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261207/reliability-dark.png" alt="Reliability diagrams on 1,000 HelpSteer3 pairs. Decision 1's points lie on a steeper line than the diagonal: mean confidence 0.71 against accuracy 0.79, ECE 0.076. Prompted Flash-Lite piles its probabilities at the extremes: mean confidence 0.82 against accuracy 0.78, ECE 0.057. The 95% interval of the ECE difference contains zero." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261206/reliability.png" alt="Reliability diagrams on 1,000 HelpSteer3 pairs. Decision 1's points lie on a steeper line than the diagonal: mean confidence 0.71 against accuracy 0.79, ECE 0.076. Prompted Flash-Lite piles its probabilities at the extremes: mean confidence 0.82 against accuracy 0.78, ECE 0.057. The 95% interval of the ECE difference contains zero." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261206/reliability-dark.png" alt="Reliability diagrams on 1,000 HelpSteer3 pairs. Decision 1's points lie on a steeper line than the diagonal: mean confidence 0.71 against accuracy 0.79, ECE 0.076. Prompted Flash-Lite piles its probabilities at the extremes: mean confidence 0.82 against accuracy 0.78, ECE 0.057. The 95% interval of the ECE difference contains zero." loading="lazy"></span>
 
 The two judges are differently wrong. Decision 1's curve is steeper than the diagonal: it is
 underconfident, with an average confidence of 0.71 on pairs it gets right 79% of the time.
@@ -130,7 +130,7 @@ The count understates the difference, because it treats every flip alike. The fi
 pair at its two probabilities, one per order: a judge that ignores order puts every pair on the
 diagonal, and a flip lands in a shaded corner.
 
-<span class="only-light"><img src="/img/posts/20261207/order_swap.png" alt="For each of 1,000 HelpSteer3 pairs, the judge's probability with response 1 shown first against shown second. Decision 1's dots stay on a band along the diagonal: it flips on 13.2% of pairs, never by 0.5 or more. Prompted Flash-Lite's sit in the corners, and 89 pairs jump from one end to the other: 0.2 or less in one order and 0.8 or more in the other; it flips on 18.3%." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261207/order_swap-dark.png" alt="For each of 1,000 HelpSteer3 pairs, the judge's probability with response 1 shown first against shown second. Decision 1's dots stay on a band along the diagonal: it flips on 13.2% of pairs, never by 0.5 or more. Prompted Flash-Lite's sit in the corners, and 89 pairs jump from one end to the other: 0.2 or less in one order and 0.8 or more in the other; it flips on 18.3%." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261206/order_swap.png" alt="For each of 1,000 HelpSteer3 pairs, the judge's probability with response 1 shown first against shown second. Decision 1's dots stay on a band along the diagonal: it flips on 13.2% of pairs, never by 0.5 or more. Prompted Flash-Lite's sit in the corners, and 89 pairs jump from one end to the other: 0.2 or less in one order and 0.8 or more in the other; it flips on 18.3%." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261206/order_swap-dark.png" alt="For each of 1,000 HelpSteer3 pairs, the judge's probability with response 1 shown first against shown second. Decision 1's dots stay on a band along the diagonal: it flips on 13.2% of pairs, never by 0.5 or more. Prompted Flash-Lite's sit in the corners, and 89 pairs jump from one end to the other: 0.2 or less in one order and 0.8 or more in the other; it flips on 18.3%." loading="lazy"></span>
 
 Decision 1's probabilities move a little when the order swaps, and its flips are pairs it was
 unsure about anyway: on three quarters of them both orders sit between 0.35 and 0.65, and no pair
