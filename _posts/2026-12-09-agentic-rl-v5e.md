@@ -56,7 +56,7 @@ The recipe fine-tunes all of Gemma 4 E2B's 4.65B text parameters in fp32 with Ad
 The next two sections walk through the other three bars.
 
 Everything here ran on one Colab TPU v5e-1 (15.75 GiB of HBM, 47 GB of host RAM) with JAX 0.11.2
-and Tunix main at commit 9fab907 plus the patches in the repo, with the recipe's game, reward and
+and Tunix main at commit 9fab907 with nine small patches of mine, with the recipe's game, reward and
 GRPO settings. The training run is one run, not repeated. Every number, with the run and file it
 came from, is in the repo's
 [results](https://github.com/bzantium/agentic-rl-v5e/blob/main/docs/results.md) and
@@ -81,14 +81,13 @@ never returned. (Donation would have fixed the memory too, but it hands the step
 every time, and the shared rollout engine below needs the base arrays to stay the same ones.) The
 same step then needs 3.25 GiB of temporaries at 2,048 tokens and 4.77 GiB at
 11,776, on top of 8.67 GiB of inputs (13.44 GiB, the third bar), and takes 0.30 s and 1.99 s per
-sequence. In Tunix this is a change to the
-PEFT trainer's jitted step,
-[patch 0002 in the repo](https://github.com/bzantium/agentic-rl-v5e/tree/main/patches/tunix).
+sequence. In Tunix this is
+[a small change to the PEFT trainer's jitted step](https://github.com/bzantium/agentic-rl-v5e/blob/main/patches/tunix/0002-peft_trainer-jit-LoRA-steps-with-the-frozen-base-as-.patch).
 
 Those numbers are for one sequence, and the update runs that way: one game at a time, with the
 gradients accumulated over all 64 before the optimizer step. Tunix's agentic learner would only
-split a step down to one 8-game group, which needed 31 GiB of temporaries, so a small change lets it
-go to single sequences (patch 0006).
+split a step down to one 8-game group, which needed 31 GiB of temporaries, so
+[a small change](https://github.com/bzantium/agentic-rl-v5e/blob/main/patches/tunix/0006-agentic-RL-train-micro-batches-smaller-than-one-grou.patch) lets it go to single sequences.
 
 ## One set of weights for training and for playing
 
@@ -99,8 +98,8 @@ Tunix has its own inference engine, `vanilla_v2`, with continuous batching and a
 and its model runner already accepts adapter-only weight updates. But Tunix gives a LoRA actor a
 separate copy of the model for that engine, since in general the engine runs on its own devices
 with its own sharding. On one chip the actor's arrays are already where the
-engine needs them, so I changed that decision to share them when the placement matches
-([patch 0003](https://github.com/bzantium/agentic-rl-v5e/tree/main/patches/tunix)). The engine
+engine needs them, so I changed that decision to
+[share them when the placement matches](https://github.com/bzantium/agentic-rl-v5e/blob/main/patches/tunix/0003-rl_cluster-share-a-LoRA-actor-s-weights-with-a-coloc.patch). The engine
 then runs the trainer's own frozen weights with the adapter applied in the forward pass. Nothing is
 merged, and nothing is copied when a step moves from rollout to update.
 
