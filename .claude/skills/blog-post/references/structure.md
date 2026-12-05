@@ -99,7 +99,8 @@ the ones this post needs, in the form that fits it.
 Opening (drop what doesn't apply; a claim-and-evidence post opens with its own arc instead):
 
 1. *An italic line* when the work belongs to a program, with a clause saying what the program is.
-2. The hook: what the thing is in plain terms, and the question.
+2. The hook: what the thing is in plain terms, and the question, inside the narrative, never a
+   lone line, with its numbers set up first (`owner-feedback.md` F1, F2).
 3. What I did (hardware, software, goal), then the turn if there is one.
 4. One sentence on how the post is laid out.
 5. TL;DR, when the reader can act on the result.
@@ -108,7 +109,8 @@ Opening (drop what doesn't apply; a claim-and-evidence post opens with its own a
 Ending by style: transferable lessons (investigation, journey), a decision guide (comparison), a
 model summary (explainer), how to rerun and what the numbers don't cover (benchmark report),
 takeaways and where to start (claim and evidence), next steps (tutorial), what we'd do
-differently (postmortem). Then, as they apply:
+differently (postmortem). The close is earned by the body: no slogan, and no claim larger than
+the results show (`owner-feedback.md` F4). Then, as they apply:
 
 - **What's left:** honest and specific. No other section ends on a list of unfinished ideas.
 - **Upstream:** a table of change → PR link.

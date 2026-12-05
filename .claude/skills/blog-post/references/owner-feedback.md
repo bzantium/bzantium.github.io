@@ -1,0 +1,48 @@
+# Owner feedback ledger
+
+The owner's corrections, turned into rules. Read it before drafting (step 3), check every
+**confirmed / always** rule in the revision passes (step 5) and the pre-publish checklist, and give
+the fresh-eyes reviewers the confirmed rules to check against.
+
+How to keep it:
+
+- One row per piece of feedback: the date, the owner's words (Korean, short, quoted as said; mark a
+  paraphrase relayed by someone else as such), the rule in English, scope and status.
+- **Scope:** `always` (applies to every post) or `this post` (applies to the post named in the
+  rule; it can be promoted to `always` when the owner says so or it recurs).
+- **Status:** `confirmed` (the owner said it as a general direction or approved it as a rule) or
+  `candidate` (inferred from one correction; ask the owner before treating it as a rule).
+- A new correction that matches an existing rule: add the date to that row instead of a new row.
+  A rule the owner reverses: mark it `retired` with the date, don't delete it.
+- Rules that already live elsewhere in the skill link there instead of restating them.
+
+## Rules
+
+| # | Date | Owner's words | Rule | Scope | Status |
+|---|---|---|---|---|---|
+| F1 | 2026-12-05 | "이것만 덩그러니 있는거 이상한데?" (a one-line hook on the agentic RL post) | No lone hook line at the top of a post. The hook sits inside the narrative, and any number in it is set up first (what the recipe needed, what I had) so the reader knows what it is measuring. | always | confirmed |
+| F2 | 2026-12-05 | "나도 블로그보고 reproduce 해보고 싶었는데 자원이 없더라", "나에겐 colab pro 정도밖에 없었다" | First-person motive grounded in the author's real situation (I wanted to reproduce X; I didn't have Y; so I tried Z), never abstract curiosity ("I wanted to know how much hardware it really needs"). Only motives the owner stated (SKILL.md, first person). | always | confirmed |
+| F3 | 2026-12-05 | "사람냄새나게 고군분투한 스토리를 기반으로 ... 어떻게 문제를 해결해 나가는지", "고군분투 했는지 스토리텔링이 빈약한거같아" | Tell the human struggle: the walls in the order they were hit, each with how it was solved. Plain feelings, no melodrama, nothing invented (every event comes from the journal, logs or the owner). | always | confirmed |
+| F4 | 2026-12-05 | (relayed by the coordinator, paraphrase: the close must match the body) | Endings without slogans or overclaims. The close is earned by the body: if the body says "most of the way", the close can't say the hardware was "optional". Check the last paragraph and the last heading against the results section. | always | confirmed |
+| F5 | 2026-12-05 | (relayed by the coordinator, paraphrase: show reader findings even on approved wording) | A reader or checker finding is never dropped because the owner approved that wording earlier. Bring it to the owner with the finding, a recommendation and the alternative wording, and let the owner decide. | always | confirmed |
+| F6 | 2026-12-05 | "글자보다는 이미지로", "표지 배경이 gemini-decision-judge/ 글이랑 색이 너무 똑같은데?", "아이디어가 너무 내가말한거에만 갇혀있는데" | Covers: a picture of the story's idea over a numeric comparison (no numbers on the cover). Never the same background color or palette as the covers of the previous 2 posts (look at them on the home page or in `img/posts/`). Candidate ideas go beyond the owner's first suggestion. | always | confirmed |
+| F7 | 2026-12-03 | "산으로 가지 않게", "독자가 술술 읽으면서 주제에 맞게 내용이 들어오느냐" | Fewer side comparisons; verification lives in the companion repo. Already a rule: SKILL.md "Rules that cost a rewrite" and `style.md` "Numbers and verification". | always | confirmed |
+| F8 | 2026-12-05 | "소개글도 고군분투 했다는 스토리텔링 위주로 ... torchtpu링크드인 글처럼", "처음에 훅이 있으면 좋을듯?" | The LinkedIn intro is a short story with a hook (the struggle, then the turn), like the TorchTPU post's intro (`announce.md`). | always | candidate |
+| F9 | 2026-12-04, 2026-12-05 | "처음 보는 독자 3번 리뷰 거쳤어?", "다시 작성하고 나서 독자 3번 리뷰 진행해줘" | Three fresh-reader rounds on the rendered page before Gate B (or before saying a draft is done), each a new subagent, even when an earlier round already reads straight through. | always | candidate |
+
+## What the reviewers check
+
+Give these to the fresh-eyes *reader* and *checker* (SKILL.md step 5, pass 3) along with their
+usual questions, and answer each in the revision summary:
+
+- **F1:** Is the first number in the post set up before it appears? Is any opening line standing
+  alone as a hook?
+- **F2:** Does the motive say what the author wanted and what they lacked, in their own situation?
+- **F3:** Are the walls in the order they were hit, each with its fix? Any feeling that is
+  invented or overstated?
+- **F4:** Does the ending (last heading, last paragraph) claim more than the results section shows?
+  Any slogan?
+- **F5:** List every finding left unfixed and why; any left only because the wording was approved
+  earlier goes to the owner with a recommendation.
+- **F6:** Cover: a picture, not a number comparison; background and palette differ from the
+  previous 2 covers.

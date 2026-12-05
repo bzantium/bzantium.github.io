@@ -56,7 +56,8 @@ Draw one for a new post, or for an existing post only when the user asks.
   block, and the checks (swap, title, card, caption).
 - **Three candidates.** Write five or six one-line picture ideas, draw the three that differ most
   in layout and surface, and don't reuse the latest post's layout or surface (check the home
-  page). Show them on one `pk.contact_sheet(..., title="<the post's title>")`, which marks them A,
+  page); the background color and palette also differ from the previous 2 posts' covers, and the
+  picture tells the story's idea rather than comparing numbers (`owner-feedback.md` F6). Show them on one `pk.contact_sheet(..., title="<the post's title>")`, which marks them A,
   B, C and shows each as a card with the title under it; give one line per candidate and recommend
   one. Also put the full-size candidates on a small page the user can open from their own
   machine. Keep the unchosen ones in the same folder as the chosen one.
