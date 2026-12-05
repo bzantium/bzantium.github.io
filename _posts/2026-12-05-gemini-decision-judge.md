@@ -1,40 +1,41 @@
 ---
 title: "A Steadier, Cheaper Judge: Gemini Decision 1 on Human Preference Pairs"
-subtitle: "I wanted a grader with honest probabilities. On 1,000 HelpSteer3 preference pairs, Decision 1 was no better calibrated than a prompted Gemini 3.5 Flash-Lite, but steadier and a third of the price."
+subtitle: "I wanted a judge with honest probabilities. On 1,000 HelpSteer3 preference pairs, Decision 1 was no better calibrated than a prompted Gemini 3.5 Flash-Lite, but steadier and a third of the price."
 description: "Gemini Decision 1 judges human preference pairs as accurately as a prompted Flash-Lite, but holds steadier when the responses swap, at a third of the cost."
 date: 2026-12-05 15:00:00 +0900
 image: /img/posts/20261206/cover-dials.png
 image_alt: "Two gauges reading one real preference pair asked in both orders, A first and B first: prompted Flash-Lite's needle swings from one end of the dial to the other, while Decision 1's two needles sit almost on top of each other"
 tags: [Gemini, LLM Judge, Calibration]
 ---
-I run a side project where one model writes short explainers and another model grades them. The
-grader bothered me. It gave full marks to a set of explainers I ranked below another one, and when I showed it
-two sets in both orders, it didn't always pick the same one. It hands back a verdict, but nothing
-that says how far to trust it.
+Pairwise judging is how a lot of model outputs become preference labels: show a judge two
+responses, ask which is better, and use the verdict to rank checkpoints, filter data or train a
+reward model. The judge is usually a prompted LLM that writes its verdict as text. Any probability
+it gives is one it was asked to write down, which says little about how far to trust the verdict.
 
 In November, Google released Gemini Decision 1, the first model of its
 [Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/).
 It writes no text: it reads one input and returns a probability for every option of every
 question. Google says those probabilities are well calibrated, that questions in one request don't
 see each other, and that the model is much cheaper than Gemini 3.5 Flash-Lite. Judging is not
-among the uses it names. Still, a grader that says "A, with probability 0.8" and is right about
-80% of the time is what I wanted, so I asked whether Decision 1 could be a better judge.
+among the uses it names. Still, a judge that says "A, with probability 0.8" and is right about
+80% of the time is what pairwise labeling lacks, so I asked whether Decision 1 could be a better
+judge.
 
 To test that against answers I could check, I used public human labels: 1,000
 preference pairs from HelpSteer3, each a conversation with two responses where annotators agreed
 on the better one. Decision 1 judged every pair in both orders, and so did the usual alternative,
-a prompted Gemini 3.5 Flash-Lite. The plan ran into a daily quota first, and then into its own
-answer: on calibration, the thing I came for, the two judges tied. What differed was how steady
+a prompted Gemini 3.5 Flash-Lite. The plan ran into a daily quota first, and then into a result I
+didn't expect: on calibration, the thing I came for, the two judges tied. What differed was how steady
 the verdict is, and what it costs. The post follows the run in that order.
 
 > **TL;DR: Gemini Decision 1 vs prompted Gemini 3.5 Flash-Lite on HelpSteer3 preference pairs**
 > - **As accurate and as calibrated.** Both agree with the human label on about 78% of pairs
->   (78.6% and 77.8%), and neither is better calibrated: Decision 1 is underconfident, prompted
->   Flash-Lite overconfident.
+>   (Decision 1 78.6%, Flash-Lite 77.8%), and with each judge's two orders averaged, neither is
+>   better calibrated: Decision 1 is underconfident, prompted Flash-Lite overconfident.
 > - **Same answer on a rerun.** Decision 1 returned identical probabilities on every repeat;
 >   prompted Flash-Lite changed 7% of its verdicts.
 > - **Steadier under an order swap.** When the two responses trade places, prompted Flash-Lite
->   often reverses with confidence, while Decision 1 only wavers on pairs near 0.5 (Flash-Lite
+>   often reverses with confidence, while Decision 1 mostly wavers on pairs near 0.5 (Flash-Lite
 >   flips on 18.3% of pairs, Decision 1 on 13.2%).
 > - **A third of the price.** Prompted Flash-Lite costs 3.3x as much per judged pair.
 
@@ -132,8 +133,8 @@ consensus. (A smaller check on expert votes that can split, from MT-Bench, is in
 ## Ask twice, then swap the order
 
 The interim numbers did show one difference: prompted Flash-Lite changed its pick more often when
-the two responses swapped places. That was the other thing that had bothered me about my own
-grader, so I measured steadiness directly.
+the two responses swapped places. Flipping with the order is the best-known weakness of pairwise
+judges, so I measured steadiness directly.
 
 The simplest test is to send the same request twice. I repeated 100 of the pairs. Prompted
 Flash-Lite got both orders again, 200 calls, and on 14 of them (7%) it picked the other response
@@ -198,9 +199,12 @@ every request's record and the commands to rerun each number are in
 I went looking for probabilities I could trust more than a prompted model's, and on these pairs I
 didn't find them: both judges are about as honest, wrong in opposite directions. What I found was
 a verdict that comes back identical when I ask again and moves less when the order swaps, at a
-third of the price. That covers the order problem I had with my own grader. Whether it helps with
-the leniency, and whether any of this carries over from chat answers to explainers, I haven't
-tested.
+third of the price.
+
+I ran this test before I had a reason to. The next day I started a side project where one model
+writes short explainers and another grades them, and the grader was lenient. That's when the
+question stopped being academic. A steadier verdict is not a stricter one, and whether any of
+this carries over from chat answers to explainers is a test I haven't run.
 
 ## Further reading
 
