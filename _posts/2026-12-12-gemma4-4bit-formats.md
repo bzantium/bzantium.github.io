@@ -4,7 +4,7 @@ subtitle: "Taking 4-bit weight formats apart on Gemma 4 12B: element, block and 
 description: "MXFP4 and NVFP4 are both 4-bit. On Gemma 4 12B their gap splits evenly between scale format and block size, and FP8 scales beat power-of-two ones."
 date: 2026-12-12 15:00:00 +0900
 image: /img/posts/20261212/cover.png
-image_alt: "Two rulers on blueprint paper over one doubling of scale values: the power-of-two ruler has ticks only at 1x and 2x, the E4M3 ruler a tick every eighth; a dashed line marks the scale one block needs, far from any power-of-two tick and next to an E4M3 tick"
+image_alt: "Two identical vintage kitchen scales on kraft paper, each holding the same tile of light and dark cells; the MXFP4 dial is marked only at doublings and its needle falls between marks, the NVFP4 dial has eight marks per doubling and the same needle lands next to one. AI-generated photo; dials and tiles drawn in code"
 tags: [TPU, JAX, Quantization, Gemma]
 ---
 In August 2025, OpenAI released its open-weight gpt-oss models with the mixture-of-experts
