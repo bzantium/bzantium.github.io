@@ -3,7 +3,7 @@ title: "MXFP4 vs NVFP4: The Scale Is the Format"
 subtitle: "Taking 4-bit weight formats apart on Gemma 4 12B: element, block and scale, the bits each costs, and what a TPU v5e runs natively"
 description: "MXFP4 and NVFP4 are both 4-bit. On Gemma 4 12B their gap splits evenly between scale format and block size, and FP8 scales beat power-of-two ones."
 date: 2026-12-12 15:00:00 +0900
-image: /img/posts/20261212/cover.png
+image: /img/posts/20261212/cover.jpg
 image_alt: "Two identical vintage kitchen scales on kraft paper, each holding the same tile of light and dark cells; the MXFP4 dial is marked only at doublings and its needle falls between marks, the NVFP4 dial has eight marks per doubling and the same needle lands next to one. AI-generated photo; dials and tiles drawn in code"
 tags: [TPU, JAX, Quantization, Gemma]
 ---
