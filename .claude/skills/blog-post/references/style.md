@@ -82,6 +82,9 @@ sources; 3-6 in "Further reading".
 - [ ] Verification is stated once: `grep -ciwE 'agree[ds]?|match(es|ed)?|same|both|identical'
       _posts/<file>.md` is a handful, not dozens, and each section makes one point.
 - [ ] `grep -n '·\|—' _posts/<file>.md` returns nothing.
+- [ ] Every confirmed rule in `owner-feedback.md` holds (hook set up inside the narrative, real
+      motive, walls in order with their fixes, an ending the body earns, cover palette unlike the
+      previous 2 covers), and no reader finding was dropped only because its wording was approved.
 - [ ] Links resolve; PRs are linked at first mention.
 - [ ] Each figure has light and dark versions and finding-style alt text.
 - [ ] Preview checked in light, dark and phone width.
