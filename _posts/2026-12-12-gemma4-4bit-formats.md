@@ -36,8 +36,8 @@ it look like?
 >   bf16, MXFP4 about 5. The gap splits about evenly between the scale format and the block size.
 > - **The scale format is the lever that costs no bits.** An FP8 E4M3 block scale (8 bits) is as
 >   good as a bf16 scale (16 bits), within 7% on KL. A power-of-two E8M0 scale (also 8 bits, MXFP4's) is clearly
->   worse at every block size and element, and two mantissa bits on the scale close most of that
->   gap for int4 and E2M1 (NF4 needs the third).
+>   worse at every block size and element, and two mantissa bits on the scale close all of that
+>   gap for int4 and most of it for E2M1 (NF4 needs the third).
 > - **Smaller blocks pay off only with a precise scale.** At the same total bits, halving the block
 >   with an E4M3 scale beats a bf16 scale on blocks twice as large; with E8M0 it loses.
 > - **On a TPU v5e, 4 bits saves bytes, not arithmetic.** int4 is packed at half a byte in HBM and
@@ -107,7 +107,8 @@ The code, raw results and the full table of every configuration are in the
 
 ## E4M3 scales are as good as bf16; power-of-two scales are not
 
-Here are the 41 format configurations on one chart: KL against effective bits, with the frontier (the lowest
+Here are the 41 format configurations on one chart (the 36 of the sweep, MXFP4 with the OCP
+rule, int4 with the same rule, and asymmetric int4 at blocks 32, 64 and 128): KL against effective bits, with the frontier (the lowest
 KL at each bit budget) picked on the held-out windows.
 
 <span class="only-light"><img src="/img/posts/20261212/p1_frontier.png" alt="KL to bf16 against effective bits for 41 configurations on Gemma 4 12B-it: at every block size, E4M3-scaled points sit next to bf16-scaled ones and power-of-two (E8M0) points sit well above both; the frontier is NF4 with E4M3 scales, from KL 0.124 at 4.06 bits to 0.071 at 4.5; MXFP4 is at 0.165 and NVFP4-like at 0.085." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261212/p1_frontier-dark.png" alt="KL to bf16 against effective bits for 41 configurations on Gemma 4 12B-it: at every block size, E4M3-scaled points sit next to bf16-scaled ones and power-of-two (E8M0) points sit well above both; the frontier is NF4 with E4M3 scales, from KL 0.124 at 4.06 bits to 0.071 at 4.5; MXFP4 is at 0.165 and NVFP4-like at 0.085." loading="lazy"></span>
@@ -178,10 +179,10 @@ NVFP4's exact recipe has details I don't reproduce, hence "like".
 
 | E2M1 format | bits | KL | MMLU-Pro |
 |---|---:|---:|---:|
-| bf16 (reference) | 16 | 0 | **57.9** |
-| MXFP4 (block 32, E8M0) | 4.25 | 0.165 | 52.8 |
-| block 32, E4M3 | 4.25 | 0.100 | 54.7 |
-| NVFP4-like (block 16, E4M3) | 4.5 | **0.085** | 56.7 |
+| bf16 (reference) | 16 | 0 | **57.88** |
+| MXFP4 (block 32, E8M0) | 4.25 | 0.165 | 52.84 |
+| block 32, E4M3 | 4.25 | 0.100 | 54.68 |
+| NVFP4-like (block 16, E4M3) | 4.5 | **0.085** | 56.68 |
 
 The middle row separates the two changes. On the same 2,500 questions, swapping MXFP4's
 power-of-two scale for E4M3 at the same 4.25 bits gains 1.8 points (95% interval 0.3 to 3.4), and
@@ -196,7 +197,7 @@ depends on the scale too: at matched bits, the smaller block wins only with the 
 Quality is half of the accelerator question; the other half is what the hardware does with the
 format. I started with what the v5e runs natively. Google documents
 bf16 and int8 for v5e. For int4 and fp8 the docs say nothing, and JAX's own table of TPU
-capabilities lists int4 matmuls at twice the int8 rate and fp8 at zero while listing fp8 types as
+capabilities lists int4 matmuls at twice the int8 rate and fp8 at a rate of zero while listing fp8 types as
 supported. So I measured each mode on the chip.
 
 | mode | measured on v5e |
@@ -248,8 +249,8 @@ Here is what the data argues for, with what I measured kept apart from what I in
   mantissa bits matches bf16; a power-of-two scale costs 30 to 66% more KL at the same bits, and swapping MXFP4's
   E8M0 rule for E4M3 gains 1.8 MMLU-Pro points.
 - Small blocks are worth their scale bits only with such a scale. NF4 at block 16 with E4M3
-  (4.5 bits) was the lowest-KL format under 5 bits, and E2M1 at block 16 with E4M3 scored highest of the 12
-  configurations on MMLU-Pro, though not resolved from NF4.
+  (4.5 bits) was the lowest-KL format under 5 bits, and E2M1 at block 16 with E4M3 scored highest of the 11
+  four-bit configurations on MMLU-Pro, though not resolved from NF4.
 - The element is a smaller lever on the task: NF4 beats E2M1 on KL but not on MMLU-Pro.
 - On v5e, int4 storage is packed and makes a decode-shaped matmul 2.5x faster than bf16; int4
   arithmetic is no faster than int8; applying per-block scales in XLA gives back 30% or more of the saving.
