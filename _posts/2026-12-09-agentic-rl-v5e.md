@@ -4,7 +4,7 @@ subtitle: "Google's Tunix + Gemma 4 Plane Strike recipe, moved from a TPU v6e-8 
 description: "The multi-turn GRPO recipe Google ran on eight v6e chips, on one 16 GB v5e: held-out win rate 28% for the base model, 91% after 100 steps."
 date: 2026-12-09 15:00:00 +0900
 image: /img/posts/20261209/cover.png
-image_alt: "v6e-8 to v5e-1: eight faint dashed chips on the left, an arrow, and one TPU chip on the right with the Plane Strike board drawn on its die, under the line same game, same reward, and it still learns"
+image_alt: "v6e-8 with 256 GB to v5e-1 with 16 GB: eight faint dashed chips on the left, an arrow, and one TPU chip on the right with the Plane Strike board drawn on its die, under the line same game, same reward, and it still learns"
 tags: [TPU, JAX, Tunix, Reinforcement Learning]
 ---
 In November, Google published a recipe that teaches Gemma 4 E2B to play a game with reinforcement
