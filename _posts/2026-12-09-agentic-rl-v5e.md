@@ -14,7 +14,8 @@ one strike per turn, and learns from whole games with GRPO. The run used a TPU v
 with 32 GB of memory each.
 
 I wanted to know how much of that hardware the recipe really needs. So I moved it to a single TPU
-chip, one v5e with 16 GB of HBM on a Colab runtime. The recipe as published doesn't even load
+chip on a Colab runtime, and not a v6e: one v5e, a generation older, with 16 GB of HBM, half the
+memory of each chip the recipe ran on. The recipe as published doesn't even load
 there, and the obvious ways around that each ran into a new wall. This post follows them in the
 order I hit them, until the same game and reward trained for 100 steps on one chip: on 128
 held-out games, the base model wins 28.1% and the trained adapter 91.4%.
