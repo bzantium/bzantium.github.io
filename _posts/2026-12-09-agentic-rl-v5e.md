@@ -4,7 +4,7 @@ subtitle: "Google's Tunix + Gemma 4 Plane Strike recipe, moved from a TPU v6e-8 
 description: "The multi-turn GRPO recipe Google ran on eight v6e chips, on one 16 GB v5e: held-out win rate 28% for the base model, 91% after 100 steps."
 date: 2026-12-09 15:00:00 +0900
 image: /img/posts/20261209/cover.png
-image_alt: "The same game and reward on the smallest TPU, and it still learns: eight faint dashed chips labeled the recipe's TPU host on the left, and on the right one TPU chip with the Plane Strike board drawn on its die, labeled the game it learns"
+image_alt: "Same game, same reward, a fraction of the hardware, and it still learns: eight faint dashed chips labeled the recipe's TPU host on the left, and on the right one TPU chip with the Plane Strike board drawn on its die, labeled the game it learns"
 tags: [TPU, JAX, Tunix, Reinforcement Learning]
 ---
 In November, Google published a recipe that teaches Gemma 4 E2B to play a game with reinforcement
@@ -13,8 +13,8 @@ Google's JAX library for post-training. The model plays Plane Strike, a small Ba
 one strike per turn, and learns from whole games with GRPO. The run used a TPU v6e-8: eight chips
 with 32 GB of memory each.
 
-I wanted to know how much of that hardware the recipe really needs. So I moved it to the smallest
-TPU I could get, one v5e chip with 16 GB of HBM on a Colab runtime, and trained it for the same
+I wanted to know how much of that hardware the recipe really needs. So I moved it to a single TPU
+chip, one v5e with 16 GB of HBM on a Colab runtime, and trained it for the same
 100 steps. The recipe as published doesn't even load there. After a handful of changes it runs end to end,
 and it learns: on 128 held-out games, the base model wins 28.1% and the trained adapter 91.4%.
 
