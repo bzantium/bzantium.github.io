@@ -36,7 +36,7 @@ Plane Strike hides an 8-cell plane on a 6 x 6 board. Each turn the model names o
 conversation, and the model's own replies in it can reach 11,776 tokens.
 
 The recipe trains on 8 boards per step with 8 games each. The 8 games of a board form a GRPO group:
-each game's reward is compared with the average of the other games in its group, and the model is pushed toward the better
+each game's reward is compared with the average of the other games in its group (the leave-one-out baseline this run's config uses), and the model is pushed toward the better
 games. So each step has two phases. In the rollout, an inference engine plays 64 games. In the
 update, the trainer computes the loss over every token the model wrote and takes one optimizer step.
 Both phases need the model's weights.
@@ -49,7 +49,7 @@ The recipe fine-tunes all of Gemma 4 E2B's 4.65B text parameters in fp32 with Ad
 
 The next two sections walk down the chart, one change at a time.
 
-Everything here ran on one Colab TPU v5e-1 (15.75 GiB of HBM, 47 GB of host RAM) with the
+Everything here ran on one Colab TPU v5e-1 (15.75 GiB of HBM, 47 GiB of host RAM) with the
 recipe's game, reward and GRPO settings, on Tunix with the changes below and a few smaller patches (all in the repo). It is one training
 run, resumed three times from checkpoints. Every number, with the run it came from, is in the repo's
 [results](https://github.com/bzantium/agentic-rl-v5e/blob/main/docs/results.md).
@@ -133,7 +133,7 @@ The adapter won 117 of 128 games, the base model 36. It also almost stopped maki
 ## Five minutes a step
 
 Once the program was compiled, a training step took about five minutes on the v5e chip (median
-306 s), and less in the second half. The step times add up to about ten hours, compiles included.
+310 s), and less in the second half. The step times add up to about ten hours, compiles included.
 
 ## Look for the copy, share the weights, keep the optimizer in fp32
 
