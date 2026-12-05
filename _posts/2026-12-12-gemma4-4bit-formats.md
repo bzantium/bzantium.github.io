@@ -16,9 +16,9 @@ NVIDIA, meanwhile, built a different 4-bit format,
 into its Blackwell GPUs, and its introduction of NVFP4 argues that the design lowers the risk of a
 noticeable accuracy drop. Both store each weight in 4 bits, and both read those 4 bits as the
 same FP4 (E2M1) values. Is NVIDIA's claim right? I wanted to know whether the two formats really differ, and
-if they do, why.
+if they do, why. The difference, it turns out, is everything around the 4 bits.
 
-The difference is everything around the 4 bits. Each weight's 4-bit code is multiplied by a scale
+Each weight's 4-bit code is multiplied by a scale
 shared with its neighbors. MXFP4 shares one scale among 32 weights and stores it as a power of two;
 NVFP4 shares one among 16 and stores it as an 8-bit floating-point number. So a 4-bit format is
 really a bundle of three choices: which 16 values a code stands for (the **element**), how many
@@ -36,11 +36,10 @@ it look like?
 >   bf16, MXFP4 about 5. The gap splits about evenly between the scale format and the block size.
 > - **The scale format is the lever that costs no bits.** An FP8 E4M3 block scale (8 bits) is as
 >   good as a bf16 scale (16 bits). A power-of-two E8M0 scale (also 8 bits, MXFP4's) is clearly
->   worse at every block size and element.
+>   worse at every block size and element, and two mantissa bits on the scale close most of that
+>   gap for int4 and E2M1 (NF4 needs the third).
 > - **Smaller blocks pay off only with a precise scale.** At the same total bits, halving the block
 >   with an E4M3 scale beats a bf16 scale on blocks twice as large; with E8M0 it loses.
-> - **Two mantissa bits on the scale do most of the work.** For int4 and E2M1 they close most or
->   all of the gap between power-of-two and E4M3 scales; NF4 needs the third bit.
 > - **On a TPU v5e, 4 bits saves bytes, not arithmetic.** int4 is packed at half a byte in HBM and
 >   makes a decode-shaped matmul 2.5x faster than bf16, but int4 x int4 matmuls run no faster than
 >   int8, and how the per-block scales are applied decides how much of the saving survives.
@@ -90,31 +89,14 @@ MMLU-Pro (a fixed, subject-stratified subset of 2,500 questions, zero-shot, scor
 log-probability of each answer letter) on 12 of the configurations and the bf16 reference as a
 task check.
 
-The first KL text was WikiText, the usual choice. A sanity check came first: the bf16 model's own
-loss (cross-entropy on the next token) came out at 6.6 and 7.5 nats per token on the first two
-windows, far too high for a 12B model. I suspected my streamed
-forward pass and ran the same tokens through Hugging Face transformers on CPU: 6.59 and 7.52. The
-pipeline was right. The instruction-tuned model is simply a poor fit for raw encyclopedia text,
-and even int8 moved KL by 0.17 there. I wanted text that looks like what the model was tuned for.
-
-So I switched to chat text: 64 conversations from UltraChat in Gemma 4's chat template, 512 tokens
-each, scoring only the assistant's replies. The bf16 loss improved, but only to 3.40 nats, and
-int8 still moved KL by 0.08. A greedy reply from the same checkpoint was correct, so the model was
-fine. The cause was in the template: with thinking off, every reply Gemma 4 generates
-starts with an empty thought block, and the chat template drops that block from earlier turns. My
-windows showed the model replies that never looked like its own. With the block put back, the
-bf16 loss fell to 1.55 nats per token and int8 to a KL of 0.0031, small enough to leave room for
+Getting the text right took two tries. On WikiText, the usual choice, the bf16 model's own loss
+(cross-entropy on the next token) came out at 6.6 and 7.5 nats per token, far too high for a 12B
+model; Hugging Face transformers on CPU gave the same 6.59 and 7.52, so the pipeline was right and
+the instruction-tuned model was simply a poor fit for encyclopedia text. Chat text from UltraChat
+in Gemma 4's template got the loss only to 3.40, until I found that the template drops the empty
+thought block that starts every reply Gemma 4 writes with thinking off. With the block put back,
+the bf16 loss fell to 1.55 nats per token and int8 moved KL by only 0.0031, leaving room to see
 4-bit differences.
-
-Two more problems came with the real runs. The first reference pass ran out of HBM: the 2,500 MMLU-Pro
-questions are about 700,000 tokens, and keeping all their activations on the chip while each layer
-went through took more than the 15.75 GiB. Streaming the questions in chunks fixed it, at the cost
-of one extra pass over the weights per chunk. Then the FP4 and NF4 configurations were slow: about
-2 minutes for E2M1 and over 5 for NF4, against 18 seconds for int4. My quantizer looked up each
-weight's nearest level in a small table, a gather, and the TPU handles that badly. Rewriting the
-lookup as a few comparisons against the midpoints between levels gave identical output at int4
-speed. That is a fact about my simulation code, not about hardware that would store NF4 natively,
-but it is a reminder that a codebook is a lookup someone has to build.
 
 Configurations are compared on windows 16 to 63 with bootstrap confidence intervals over windows;
 windows 0 to 15 are held out to pick the frontier (the lowest KL at each bit budget), so the same windows never both choose and score.
@@ -289,8 +271,13 @@ quality argument: I timed blocks 32 and 128, not 16. Per-channel int4 is
 faster still in XLA, but I didn't measure its quality in this sweep.
 
 What this doesn't cover: 4-bit activations (W4A4) and 4-bit arithmetic, other models, decode cost
-at block 16, and methods beyond round-to-nearest. Part 2 of this series looks at where Gemma 4
-itself breaks at 4 bits, with GPTQ, AWQ and Google's QAT checkpoint as baselines.
+at block 16, and methods beyond round-to-nearest.
+
+This post changed the format around a fixed model. Part 2 holds the format fixed at the two
+coarse-scale formats that kernels and silicon already ship, int4 with group-128 scales and MXFP4,
+and asks where inside Gemma 4 their lost points go, and whether a fix aimed at that place beats
+generic ones such as keeping a few tensors in higher precision or a Hadamard rotation, with GPTQ,
+AWQ and Google's QAT checkpoint as baselines.
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemma-qwix-v5e#reproduce).
