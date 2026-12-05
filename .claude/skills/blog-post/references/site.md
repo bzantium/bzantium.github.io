@@ -130,6 +130,11 @@ To look at a draft away from localhost, or at a merged post whose date hasn't co
 - `main`: https://bzantium-preview.bzantium-lab.workers.dev (every post, scheduled ones included)
 - a branch: https://<branch>-bzantium-preview.bzantium-lab.workers.dev
 
+The `Preview` workflow (`.github/workflows/preview.yml`) does the same on GitHub: every push to
+`main` redeploys the main preview, and every pull request from a branch of this repository gets its
+branch URL (shown in the run summary). It needs the repository secrets `CLOUDFLARE_API_TOKEN`
+(Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID`; run the script by hand for a branch without a PR.
+
 Pages there carry `X-Robots-Tag: noindex`, and canonical links point at bzantium.github.io. The
 URL is unlisted, not private: anyone who has it can open it, so don't put anything there that
 must not be read before launch.
