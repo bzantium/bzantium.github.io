@@ -17,6 +17,7 @@ The post's shape comes from its material, not from earlier posts. Read one or tw
 | `references/style.md` | Steps 3 and 5: voice, sentences, numbers, tables, figures, code, what to leave out; the pre-publish checklist before step 8 |
 | `references/site.md` | Steps 4, 7, 8: front matter, tags, cover, figure/photo/animation markup, local preview, PR and merge |
 | `references/announce.md` | Step 9: the LinkedIn and X posts and replies to comments |
+| `references/owner-feedback.md` | Steps 3 and 5 and the checklist: the owner's corrections as rules (confirmed and candidate); add new feedback there |
 
 The companion code repo (layout, measurement, results file, README, going public) is the
 `research-repo` skill; charts and covers are the `plotkit` skill.
@@ -42,7 +43,7 @@ needs; publishing (step 8) only when the user asks for it.
    - **Title candidates:** 3-4, with a recommendation.
    - **Cover idea:** the relation the cover draws and its message line (`site.md`).
    - **Leave out**, and **one post or a series**.
-3. **Draft** against the guideline and `style.md`. Mark numbers that aren't final with
+3. **Draft** against the guideline, `style.md` and the confirmed rules in `owner-feedback.md`. Mark numbers that aren't final with
    `<!-- FINAL -->` and list them for the user.
 4. **Figures.** One point per figure, light and dark PNGs, alt text that states the finding.
    Charts with plotkit in the companion repo's `analysis/plots.py`; a post with no companion repo
@@ -68,11 +69,14 @@ needs; publishing (step 8) only when the user asks for it.
       (c) where it got lost; (d) where it started skimming, and whether the story turned into a
       list of numbers or side checks there; (e) whether the cover carries the point it remembered.
       The *checker* gets the draft and the material and reports where the text says more than
-      the material shows. Fix what blocks the reader, overstates, or pulls the post off its
+      the material shows. Both also get the confirmed rules' checks from `owner-feedback.md`
+      ("What the reviewers check") and answer each. Fix what blocks the reader, overstates, or pulls the post off its
       promise (cut before adding); don't add sections or material because a reviewer asked a
       question. Then rebuild the preview and run a new *reader* (a fresh subagent, never the same
       one) on the revised page; repeat until a reader says it reads straight through and its
-      remembered point is the promise, at most 3 readers. Tell the user what you left and why.
+      remembered point is the promise, at most 3 readers. Tell the user what you left and why; a
+      finding is never dropped because the user approved that wording earlier: bring it to them
+      with a recommendation (`owner-feedback.md` F5).
 6. **Verify.** Run every code block, and the Try it yourself commands if there are any, as
    written (TPU commands on real hardware, or say in the post what wasn't run). Numbers match the
    results file; links resolve. When a `<!-- FINAL -->` number changes, recheck the claims on it.
@@ -86,7 +90,9 @@ needs; publishing (step 8) only when the user asks for it.
 
 ## Rules that cost a rewrite
 
-These came from the user's corrections.
+These came from the user's corrections. The full ledger, with newer rules (openings, motive,
+struggle story, endings, covers) and candidates, is `references/owner-feedback.md`; record new
+feedback there.
 
 - No "·" (middle dot) and no em dash (—) anywhere: posts, captions, PRs, READMEs.
 - A post is a story, not a changelog: lead with the question (and the surprise), explain the
