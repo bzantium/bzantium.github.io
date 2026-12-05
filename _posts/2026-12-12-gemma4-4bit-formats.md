@@ -7,8 +7,9 @@ image: /img/posts/20261212/cover.png
 image_alt: "Two rulers on blueprint paper over one doubling of scale values: the power-of-two ruler has ticks only at 1x and 2x, the E4M3 ruler a tick every eighth; a dashed line marks the scale one block needs, far from any power-of-two tick and next to an E4M3 tick"
 tags: [TPU, JAX, Quantization, Gemma]
 ---
-Gemma 4 12B's text weights take 22.2 GiB in bf16. The TPU v5e chip I get with Colab Pro has
-15.75 GiB of memory (HBM). So before I can serve the model at all, it has to shrink, and 4 bits per
+I wanted to run Gemma 4 12B on the hardware I actually have. That is a Colab Pro subscription, and
+the accelerator it gets me is a single TPU v5e chip with 15.75 GiB of memory (HBM). The model's
+text weights take 22.2 GiB in bf16. So before I can run it at all, it has to shrink, and 4 bits per
 weight is the obvious target: about 7 GiB.
 
 But "4-bit" is not one thing. MXFP4, NVFP4, the int4 group-128 recipes behind GPTQ and AWQ, and
@@ -119,6 +120,16 @@ starts with an empty thought block, and the chat template drops that block from 
 windows showed the model replies that never looked like its own. With the block put back, the
 reference fell to 1.55 nats per token and int8 to a KL of 0.0031, small enough to leave room for
 4-bit differences.
+
+Two more walls came with the real runs. The first reference pass ran out of HBM: the 2,500 MMLU-Pro
+questions are about 700,000 tokens, and keeping all their activations on the chip while each layer
+went through took more than the 15.75 GiB. Streaming the questions in chunks fixed it, at the cost
+of one extra pass over the weights per chunk. Then the FP4 and NF4 configurations crawled: about
+2 minutes for E2M1 and over 5 for NF4, against 18 seconds for int4. My quantizer looked up each
+weight's nearest level in a small table, a gather, and the TPU handles that badly. Rewriting the
+lookup as a few comparisons against the midpoints between levels gave identical output at int4
+speed. That is a fact about my simulation code, not about hardware that would store NF4 natively,
+but it is a reminder that a codebook is a lookup someone has to build.
 
 Configurations are compared on windows 16 to 63 with bootstrap confidence intervals over windows;
 windows 0 to 15 are held out to pick the frontier, so the same windows never both choose and score.
