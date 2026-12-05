@@ -7,18 +7,17 @@ image: /img/posts/20261209/cover.png
 image_alt: "A cardboard TPU chip with TPU written in marker, taped down at two corners and with a coin taped on as a heat sink, the Plane Strike board doodled on it; an orange paper plane takes off from one of the board's hits along a dashed path, on a green cutting mat with a ruler edge"
 tags: [TPU, JAX, Tunix, Reinforcement Learning]
 ---
-The recipe had 256 GB of TPU memory. I had 16, and the model wouldn't even load.
-
 In November, Google published a recipe that teaches Gemma 4 E2B to play a game with reinforcement
 learning: [multi-turn agentic RL with Tunix](https://developers.googleblog.com/multi-turn-agentic-reinforcement-learning-with-tunix-and-gemma-4-on-google-tpus/),
 Google's JAX library for post-training. The model plays Plane Strike, a small Battleship-like game,
 and learns from whole games with GRPO. The run used a TPU v6e-8: eight chips with 32 GB of memory
-each.
+each, 256 GB in all.
 
 I read it and wanted to reproduce it myself. Renting a v6e-8 on Google Cloud was too expensive for
 a side project. All I had was a Colab Pro subscription, the kind anyone can buy. Colab Pro lists
 v6e runtimes too, but whenever I tried, I never got one. So I settled on what I could get: a single
-v5e chip, a generation older, with 16 GB of memory.
+v5e chip, a generation older, with 16 GB of memory. The recipe had 256 GB to work with. I had 16,
+and the model wouldn't even load.
 
 This post follows the walls in the order I hit them, and
 what got me past each one, until the same game and reward trained for 100 steps on that one chip.
