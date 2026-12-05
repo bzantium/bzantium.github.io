@@ -201,10 +201,9 @@ didn't find them: both judges are about as honest, wrong in opposite directions.
 a verdict that comes back identical when I ask again and moves less when the order swaps, at a
 third of the price.
 
-I ran this test before I had a reason to. The next day I started a side project where one model
-writes short explainers and another grades them, and the grader was lenient. That's when the
-question stopped being academic. A steadier verdict is not a stricter one, and whether any of
-this carries over from chat answers to explainers is a test I haven't run.
+The next day I started a side project where one model grades another's writing, so this is now a
+question I have to answer for myself. Whether any of this carries over from chat answers to that
+kind of grading is a test I haven't run yet.
 
 ## Further reading
 
