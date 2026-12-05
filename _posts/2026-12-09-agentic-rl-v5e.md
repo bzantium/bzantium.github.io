@@ -128,17 +128,12 @@ tests new games, not new plane positions.
 
 <span class="only-light"><img src="/img/posts/20261209/heldout.png" alt="Held-out win rate on 128 games: base model 28.1% [21.1, 36.5], step-100 adapter 91.4% [85.3, 95.1]; the intervals do not overlap." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261209/heldout-dark.png" alt="Held-out win rate on 128 games: base model 28.1% [21.1, 36.5], step-100 adapter 91.4% [85.3, 95.1]; the intervals do not overlap." loading="lazy"></span>
 
-The adapter won 117 of 128 games, the base model 36, and the adapter did better on 29 of the 32
-boards. It also almost stopped making invalid strikes, and its games were shorter.
+The adapter won 117 of 128 games, the base model 36. It also almost stopped making invalid strikes, and its games were shorter.
 
 ## Five minutes a step
 
 Once the program was compiled, a training step took about five minutes on the v5e chip (median
 306 s), and less in the second half. The step times add up to about ten hours, compiles included.
-
-There is likely more speed in one setting: in short probes after the run, with 32 games in flight
-instead of 64, KV cache pages of 128 tokens instead of the default 16 took about 18% less time per
-generated token.
 
 ## Look for the copy, share the weights, keep the optimizer in fp32
 
