@@ -150,11 +150,11 @@ If three mantissa bits on the scale are enough to match bf16 and zero bits are n
 it take? I swept scales with one to three mantissa bits, keeping the exponent free and the scale
 search the same as E8M0's.
 
-<span class="only-light"><img src="/img/posts/20261212/p1_mantissa.png" alt="KL to bf16 against mantissa bits in an 8-bit block scale at block 16: with 0 bits (E8M0) KL is 0.188 for int4, 0.142 for E2M1 and 0.115 for NF4; two bits bring int4 and E2M1 to the E4M3 level (0.120 and 0.088), and NF4 reaches it with the third bit (0.070)." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261212/p1_mantissa-dark.png" alt="KL to bf16 against mantissa bits in an 8-bit block scale at block 16: with 0 bits (E8M0) KL is 0.188 for int4, 0.142 for E2M1 and 0.115 for NF4; two bits bring int4 and E2M1 to the E4M3 level (0.120 and 0.088), and NF4 reaches it with the third bit (0.070)." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261212/p1_mantissa.png" alt="KL to bf16 against mantissa bits in an 8-bit block scale at block 16: with 0 bits (E8M0) KL is 0.188 for int4, 0.142 for E2M1 and 0.115 for NF4; two bits bring int4 to the E4M3 level (0.120 against 0.122) and E2M1 close to it (0.088 against 0.085), and NF4 reaches it with the third bit (0.070)." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261212/p1_mantissa-dark.png" alt="KL to bf16 against mantissa bits in an 8-bit block scale at block 16: with 0 bits (E8M0) KL is 0.188 for int4, 0.142 for E2M1 and 0.115 for NF4; two bits bring int4 to the E4M3 level (0.120 against 0.122) and E2M1 close to it (0.088 against 0.085), and NF4 reaches it with the third bit (0.070)." loading="lazy"></span>
 
 For int4, one mantissa bit already closes about 70% of the gap between E8M0 and E4M3, and two bits
 close all of it. The FP4 and NF4 elements need more: one bit closes well under half, two bits most
-of it, and NF4 needs the third. The first two bits of mantissa are where the quality comes back.
+of it (79 to 95% for E2M1 and 69 to 81% for NF4 across blocks), and NF4 needs the third. The first two bits of mantissa are where the quality comes back.
 (The ranges per element and block are in the repo's results.)
 
 ## The element matters less on the task than on KL
@@ -248,8 +248,8 @@ Here is what the data argues for, with what I measured kept apart from what I in
   mantissa bits matches bf16; a power-of-two scale costs 30 to 66% more KL at the same bits, and swapping MXFP4's
   E8M0 rule for E4M3 gains 1.8 MMLU-Pro points.
 - Small blocks are worth their scale bits only with such a scale. NF4 at block 16 with E4M3
-  (4.5 bits) was the lowest-KL format under 5 bits, and E2M1 at block 16 with E4M3 scored highest
-  on MMLU-Pro.
+  (4.5 bits) was the lowest-KL format under 5 bits, and E2M1 at block 16 with E4M3 scored highest of the 12
+  configurations on MMLU-Pro, though not resolved from NF4.
 - The element is a smaller lever on the task: NF4 beats E2M1 on KL but not on MMLU-Pro.
 - On v5e, int4 storage is packed and makes a decode-shaped matmul 2.5x faster than bf16; int4
   arithmetic is no faster than int8; applying per-block scales in XLA gives back 30% or more of the saving.
@@ -270,8 +270,12 @@ Here is what the data argues for, with what I measured kept apart from what I in
 For serving on this v5e today, that leaves a plain recipe: int4 storage, which the chip packs
 natively, with small blocks and a scale that has mantissa bits (E4M3, or bf16 if the bits are
 there), applied to per-block partial sums rather than by dequantizing first. The small blocks are a
-quality argument: I timed blocks 32 and 128, not 16. Per-channel int4 is
-faster still in XLA, but I didn't measure its quality in this sweep.
+quality argument: I timed blocks 32 and 128, not 16, and I timed a bf16 scale and a one-byte
+exponent but not an E4M3 scale, so that part of the recipe is untimed. The element is the recipe's
+quality cost: int4 is the only 4-bit type v5e stores natively, and at block 32 with E4M3 it scores
+KL 0.165, the same as MXFP4; E2M1 or NF4 codes would need a lookup on this
+chip, which I did not time. Per-channel int4 is faster still in XLA, but I didn't measure its
+quality in this sweep.
 
 What this doesn't cover: 4-bit activations (W4A4) and 4-bit arithmetic, other models, decode cost
 at block 16, and methods beyond round-to-nearest.
