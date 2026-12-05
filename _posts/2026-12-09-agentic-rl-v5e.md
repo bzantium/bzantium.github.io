@@ -17,21 +17,24 @@ I read it and wanted to reproduce it myself. Renting a v6e-8 on Google Cloud was
 a side project. All I had was a Colab Pro subscription, the kind anyone can buy. Colab Pro lists
 v6e runtimes too, but whenever I tried, I never got one. So I settled on what I could get: a single
 v5e chip, a generation older, with 16 GB of memory. The recipe had 256 GB to work with. I had 16,
-and the model wouldn't even load.
+and the model wouldn't even load. (16 GB is the chip's rated size; JAX reports it as 15.75 GiB, and
+from here on every measured memory number is in GiB.)
 
 This post follows the walls in the order I hit them, and
-what got me past each one, until the same game and reward trained for 100 steps on that one chip.
-On 128 games it never trained on, the base model wins 28.1% and the trained adapter 91.4%.
+what got me past each one, until the same game and reward trained for 100 steps on that one chip
+and the model clearly learned to play.
 
-> **TL;DR: the Plane Strike recipe on one TPU v5e chip (15.75 GiB of memory)**
-> - **LoRA on a frozen bf16 base** instead of a full fp32 fine-tune.
-> - **Don't let the train step return the frozen base**, or it quietly writes a second copy of the model.
-> - **Don't move weights between trainer and rollout engine; share one copy.** Swapping them
->   through host memory ran the host out of RAM. The whole run peaked at 14.43 of 15.75 GiB.
-> - **Keep the adapter's optimizer in fp32.** In bf16, Adam's small updates to LoRA's A matrices
->   round to zero.
-> - **Result:** held-out win rate from 28% to 91%, about five minutes per step, on one Colab Pro
->   runtime at a time.
+> **TL;DR: the Plane Strike recipe on one 16 GB TPU v5e chip**
+> - **Train a small LoRA adapter on a frozen, half-precision (bf16) model** instead of fine-tuning
+>   every weight in full precision.
+> - **Make sure the training step doesn't copy the frozen model.** A common way of writing it
+>   quietly does, and that copy alone overflows the chip.
+> - **Let training and game play share one copy of the weights** instead of swapping copies through
+>   the host's RAM, which ran out. The whole run peaked at 14.43 of the chip's 15.75 GiB.
+> - **Keep the adapter's optimizer in full precision (fp32).** In bf16 the small updates round to
+>   zero and nothing is learned.
+> - **Result:** on 128 games it never trained on, the win rate went from 28.1% for the base model to
+>   91.4% for the trained adapter, at about five minutes per training step.
 
 ## 256 GB in the recipe, 16 on my chip
 
@@ -61,8 +64,8 @@ The first change was the standard one. I froze the model in bf16 (8.66 GiB) and 
 adapter of rank 16 on it: 23.8M parameters, 0.14 GiB with their optimizer state. The model fit.
 
 The rollout didn't. The recipe plays its games in vLLM, and vLLM loads its own copy of the weights.
-With the trainer holding its 8.66 GiB, vLLM's weight load stopped partway through the model with 22 MB of
-HBM left. Tunix has a flag that offloads the trainer's model to host memory for exactly this
+With the trainer holding its 8.66 GiB, vLLM's weight load stopped partway through the model with about
+0.02 GiB left. Tunix has a flag that offloads the trainer's model to host memory for exactly this
 situation. I turned it on, and the load failed at the same tensor: the flag's code skips vLLM
 rollouts (a TODO in `rl_cluster.py`).
 
@@ -72,35 +75,37 @@ So I made the two take turns. During the rollout, the trainer's frozen base wait
 and vLLM has the chip; for the update, vLLM's weights go to the host and the base comes back. In a
 two-game test the switch worked and took 6.3 s.
 
-The first update crashed. The train step asked XLA, the compiler underneath JAX, for more temporary
-buffers than the whole chip holds. I had seen that number before, in a probe of the step on its own: a LoRA train step written the usual Flax NNX way,
-`nnx.jit` over the whole module, needed 18.8 GiB of temporaries on top of the 8.8 GiB it already
-held (the chart's second bar, 27.6 GiB). The clue was that the temporaries barely changed between
-2,048 and 11,776 tokens. Memory that doesn't grow with the sequence isn't activations. `nnx.jit`
-returns every variable of the module as an output, the frozen part included, so the step wrote the 8.66 GiB frozen base into
-fresh buffers, next to the copy it already had.
+The first update crashed. JAX compiles each training step with XLA, its compiler, and XLA plans
+some scratch memory for the step, called temporaries. This step wanted more temporaries than the
+whole chip holds.
 
-The quick fix was to donate the module to the jitted step: that tells XLA it may overwrite the
-input buffers instead of allocating new ones. The gradient step at 2,048 tokens went from more temporaries than the chip
-holds to 3.25 GiB.
+I had seen that before. That morning, before trying vLLM at all, I had measured a LoRA training
+step on its own, written the usual way in Flax NNX: one `nnx.jit` call that compiles the step over
+the whole model. It needed 18.8 GiB of temporaries on top of the 8.8 GiB of model and adapter it
+already held: 27.6 GiB, the chart's second bar. The clue was that the temporaries barely changed
+between 2,048 and 11,776 tokens. Activations grow with the sequence, so this was something else.
+`nnx.jit` hands every part of the model back as an output of the step, the frozen part included, so
+the step wrote the 8.66 GiB frozen base into fresh memory, next to the copy it already had.
+
+The quick fix was donation: marking the model as donated tells XLA it may reuse the input's memory
+for the output instead of allocating new memory. With it, the step at 2,048 tokens needed 3.25 GiB
+of temporaries.
 
 ## Three runtimes in an hour, then the host ran out
 
-Around the same time, my Colab runtimes started to disappear: three in a little over an hour, each
-taking the installed environment and any logs I hadn't copied off with it.
+Within an hour of that fix, while the next probes ran, my Colab runtime disappeared. So did the next
+two, each about half an hour after I got it: three runtimes lost in a little over an hour, each
+taking the installed environment and any logs I hadn't copied off. Part of this was Colab itself,
+and I never solved that part: I kept a cell running in case idle runtimes were being reclaimed, and
+when a runtime was gone I asked for a new one until I got it.
 
-My first guess was that Colab reclaims a runtime whose notebook looks idle, so I kept a cell running
-the whole time. The third runtime died anyway, about 25 seconds after the trainer loaded its model, with the cell still
-running. The idle guess was wrong, and it took 23 requests over almost two hours before Colab gave me a
-fourth runtime.
-
-This time I added a guard script that watches host memory and kills the trainer before the
-operating system runs out. The next two-game test got through its first rollout and reached the
-first switch. The host has 47 GiB, and at that moment it held a copy of the model files that I
-kept in RAM so restarts load fast, the parked frozen base, vLLM's weights on their way out, and everything
-else the trainer process had allocated. The process grew from 37.0 to 45.6 GB, free memory fell to
-142 MiB, and the guard killed it. The runtime survived. That is very likely what took the third
-one, which vanished right after the same trainer loaded, with no guard.
+The third loss was different. It happened about 25 seconds after the trainer loaded its model, so
+on the next runtime I added a guard script that watches the host's RAM and kills the trainer before
+the operating system runs out. The next two-game test reached the first switch, and the guard fired.
+At that moment the host's 47 GiB held a copy of the model files that I kept in RAM so restarts load
+fast, the parked frozen base, vLLM's weights on their way out, and everything else the trainer had
+allocated. Free memory fell to 142 MiB before the guard killed the trainer. The runtime survived.
+That is very likely what took the third one.
 
 I could have freed the copy of the model files and tried again. But the guard had shown what the
 real problem was: every switch put another full copy of the weights in host memory.
@@ -119,31 +124,34 @@ there is nothing to copy, so I changed that decision to
 The engine then runs the trainer's own frozen weights with the adapter applied in the forward pass.
 Nothing is merged, and nothing moves when a step goes from rollout to update.
 
-Sharing undid the quick fix. The engine now reads the very arrays the trainer passes into its step,
-and a donated step gives those arrays' memory to XLA, so the engine would lose its weights. So I
-split the model into the adapter and the base, took the
-gradient over the adapter only, and passed the base in as an input that is never returned. The step
-then needs 3.25 GiB of temporaries at 2,048 tokens and 4.77 GiB at 11,776, on top of 8.67 GiB for
-the model and adapter (13.44 GiB, the chart's third bar). In Tunix this is
+Sharing meant the donation fix had to go. The rollout engine and the trainer now hold the same
+arrays. Donating them lets XLA reuse their memory, so the engine would lose its weights. So I split
+the model into the adapter and the base, took the gradient over the adapter only, and passed the
+base in as an input the step never returns. No copy, no donation: the step needs the same 3.25 GiB
+of temporaries at 2,048 tokens as the donated one, and 4.77 GiB at 11,776, which with the model
+and adapter is the chart's third bar. In Tunix this is
 [a small change to the PEFT trainer's jitted step](https://github.com/bzantium/agentic-rl-v5e/blob/main/patches/tunix/0002-peft_trainer-jit-LoRA-steps-with-the-frozen-base-as-.patch).
 
 The first full step still didn't run. Tunix's engine failed on its first step on the v5e, inside
 the logging of an attention kernel; a small patch fixed that. Then the first update at the recipe's
 size ran out of memory again, because Tunix trains on a whole group of 8 games at once. I changed it
 to train one game at a time and accumulate the gradients over all 64. With that, the model and the engine with its 5 GiB KV cache took 14.07 GiB, and the whole run, training
-and rollout together, peaked at 14.43 GiB: the chart's last bar. I have since filed versions of the
+and rollout together, peaked at 14.43 GiB. I have since filed versions of the
 Tunix fixes upstream, as google/tunix
 [#3601](https://github.com/google/tunix/pull/3601) to [#3605](https://github.com/google/tunix/pull/3605).
 
 ## Ten steps that went nowhere
 
-Everything fit. The first real training run used the recipe script's default learning rate, 3e-6,
-on this bf16 setup. Step 0, before any update, won 25% of its games. The first ten steps averaged
-21.6%. Nothing was being learned.
+Everything fit. The first real training run, with a bf16 adapter, used the recipe script's default
+learning rate, 3e-6. Its step 0, before any update, won 25% of its games, and its first ten steps
+averaged 21.6%. Nothing was being learned.
 
-The adapter's checkpoints showed why. Between steps 5 and 10, LoRA's A matrices changed by a norm of
-0.0016, against a norm of 78.0 for the matrices themselves. They had barely moved. The B matrices,
-which start at zero and are still tiny, did move (0.019).
+The adapter's checkpoints showed why. A LoRA adapter is two small matrices per layer, A and B.
+Between steps 5 and 10, the A matrices changed by about two hundred-thousandths of their size (a
+change with norm 0.0016 against a norm of 78.0). They had in effect not moved. The B matrices start
+at zero, so they were still tiny, and they did move: a change of 0.019, almost half of their size
+(0.029 growing to 0.042). That contrast was the clue, because only very small numbers can take very
+small steps in bf16.
 
 The LoRA library gives the adapter the dtype of the layer it wraps, so a bf16 base gets a bf16
 adapter. An Adam step changes each weight by about the learning rate, 3e-6 here. The entries of A
@@ -153,43 +161,44 @@ bf16 would round small Adam updates away. Moving to a bf16 base had quietly drop
 
 The fix keeps an fp32 master copy of the adapter and fp32 Adam moments in the optimizer state. Each
 update runs on the fp32 copy and writes its bf16 rounding into the model, so the forward pass and
-the shared rollout engine stay in bf16. It added 0.18 GiB of HBM. When I restarted with the fix, I
+the shared rollout engine stay in bf16. The fp32 copy and fp32 moments (in place of bf16 ones)
+added 0.18 GiB of HBM. When I restarted with the fix, I
 also raised the learning rate to 3e-5, ten times the script's default, for the first 40 steps and
-then let it decay, so the two changes were not tested apart. This time it moved: steps 10-19 won 40.2% of
-their games, against 23.0% for steps 0-9.
+then let it decay, so the two changes were not tested apart. This time it moved: in the fixed run, steps 10-19
+won 40.2% of their games, against 23.0% for its steps 0-9.
 
 ## 83% in training, 91% on games it never saw
 
 <span class="only-light"><img src="/img/posts/20261209/curve.png" alt="Training win rate per step over 100 steps on one v5e chip: the 10-step mean rises from 23% over steps 0-9 to 83% over steps 90-99." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261209/curve-dark.png" alt="Training win rate per step over 100 steps on one v5e chip: the 10-step mean rises from 23% over steps 0-9 to 83% over steps 90-99." loading="lazy"></span>
 
-The 10-step mean win rate rose from 23.0% over steps 0-9 to 83.0% over steps 90-99. The first thing
-the model learned was the rules: invalid strikes per game fell by more than four fifths within 20
+The first thing the model learned was the rules: invalid strikes per game fell by more than four fifths within 20
 steps. Games got shorter too, as more of them ended with all eight cells found.
 
 Google's run went further. Its post reports about 95% after 100 steps, with a full fp32 fine-tune
-on the v6e-8. Both training curves started in the low 20s (Google's text quotes 9.4% for its base
-model, measured on other games).
+on the v6e-8. Both training curves started in the low 20s. (Google's text gives its base model
+9.4%, but that is a separate 32-game test, not the start of its curve.)
 
 A training win rate is measured on the games the model is learning from. So the last check uses
 the recipe's evaluation seeds, which training never used: 32 boards, 4 games each, at the training
-temperature of 0.7, once with the base model and once with the step-100 adapter. (The game only
-has 45 plane layouts, all seen in training, so these are new games, not new plane positions.)
+temperature of 0.7, once with the base model and once with the step-100 adapter. These are new
+games, though not new plane positions: the game only has 45 layouts, and training saw them all.
 
 <span class="only-light"><img src="/img/posts/20261209/heldout.png" alt="Held-out win rate on 128 games: base model 28.1% [21.1, 36.5], step-100 adapter 91.4% [85.3, 95.1]; the intervals do not overlap." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261209/heldout-dark.png" alt="Held-out win rate on 128 games: base model 28.1% [21.1, 36.5], step-100 adapter 91.4% [85.3, 95.1]; the intervals do not overlap." loading="lazy"></span>
 
-The adapter won 117 of 128 games, the base model 36. It also almost stopped making invalid strikes,
+It also almost stopped making invalid strikes,
 and its games were shorter. For one chip and a 23.8M-parameter adapter on a frozen model, that is a
 result I am happy with.
 
 ## Ten hours, three restarts, and the last compute units
 
 Once compiled, a training step took about five minutes (median 310 s): about ten hours of steps,
-compiles included. They did not run in one go. I stopped and resumed the run twice by plan, at steps 5 and 63.
-Then, in step 95, the runtime disappeared after about a day of uptime, and the run
-moved to a new runtime from its step-90 checkpoint. The held-out test ran on that last runtime. A
+compiles included. They did not run in one go. I stopped and resumed the run twice by plan, at steps
+5 and 63. Then, in step 95, the runtime disappeared. It had been up for about a day, the first half
+of it spent on the probes and on the failed bf16 run, and the run moved to a new runtime from its
+step-90 checkpoint. The held-out test ran on that last runtime. A
 few hours later it was gone too, and the subscription's compute units were used up.
 
-## Eight chips are optional
+## One chip, most of the way
 
 What I would tell myself before starting:
 
@@ -200,10 +209,8 @@ What I would tell myself before starting:
 - **Give a low-precision adapter a high-precision optimizer, and check that it moves.** A flat run
   can be an adapter whose updates round to zero.
 
-When I started, a v6e-8 was too expensive and Colab would not give me even one v6e, so I settled
-for a v5e. The recipe said eight chips. One chip, a Colab Pro subscription and a few patches got
-most of the way there. If the hardware in a tutorial is out of reach, that is where the work starts,
-not where it ends.
+The recipe said eight chips. I had one, a Colab Pro subscription and a few patches, and it got most
+of the way there. Not having the hardware a tutorial uses is a reason to try, not a reason to skip it.
 
 The code, the Tunix patches and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/agentic-rl-v5e#reproduce).
