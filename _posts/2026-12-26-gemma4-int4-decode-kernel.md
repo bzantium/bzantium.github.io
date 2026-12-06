@@ -81,7 +81,7 @@ loads one block of words, unpacks it in VMEM into bf16 numbers, and feeds it to 
 and zero point apply to each 128-row block's partial sum instead of to every weight: for a block,
 the output gains s × dot(x, q) minus s × z × sum(x), where q are the codes, s the scale, z the zero
 point and sum(x) the sum of the input over the block's 128 rows. The input is padded from 1 to 8
-rows, the smallest row count a TPU vector register holds.
+rows, the smallest row block Pallas accepts here.
 
 The first version unpacked the obvious way: shift and mask each code out of its word, convert it
 to a float, then to bf16. The Pallas TPU documentation is plain that "the hardware generally only
@@ -202,7 +202,7 @@ batch 8, as fast as my kernel with blocks. So I ran Part 2's method, GPTQ with t
 rotation, at per-channel scales and measured it the way Part 2 did, by the KL divergence of the
 model's next-token distribution from bf16 on chat text: 0.064, against 0.046 at group 128, 40%
 further from bf16 and outside the 95% interval of the recipe's KL. Through the kernel, per channel is
-only 1.5% faster than group 128 (12.12 vs 12.31 ms at batch 1). The blocks cost almost nothing once
+only 1.5% less time per token than group 128 (12.12 vs 12.31 ms at batch 1). The blocks cost almost nothing once
 the kernel handles them, and they keep Part 2's quality.
 
 ## What int4 buys on a v5e
