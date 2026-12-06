@@ -110,8 +110,10 @@ the outlier rows are still rounded on the 4-bit grid.
 Before running it I wrote down the order I expected: the targeted fix, then Hadamard rotation,
 then AWQ, then keeping whole tensors in bf16. The rotation (a block Hadamard matrix applied to the
 weights along the input dimension, and its transpose to the activations at run time) is the
-generic answer to outliers: it mixes every channel in a block with every other, so no single one
-stands out. Each fix got the same budget of knobs, picked on the 16 pick windows.
+generic answer to outliers, established by [QuIP](https://arxiv.org/abs/2307.13304),
+[QuaRot](https://arxiv.org/abs/2404.00456) and [SpinQuant](https://arxiv.org/abs/2405.16406): it
+mixes every channel in a block with every other, so no single one stands out. Each fix got the
+same budget of knobs, picked on the 16 pick windows.
 
 | fix, RTN underneath | int4 group 128 | MXFP4 |
 |---|---:|---:|
@@ -145,8 +147,12 @@ temporaries passed 47 GB. The quantized weights now go to a packed 4-bit store i
 byte per weight.
 
 Then the obvious question: do the fixes stack with GPTQ? The targeted fix stacks (GPTQ plus exact
-rows for the top 1%). So does the rotation, QuaRot style: rotate the weights, rotate the Hessian
-the same way (RᵀHR), and run GPTQ in the rotated basis. The first GPTQ plus rotation run came out
+rows for the top 1%). So does the rotation: rotate the weights, rotate the Hessian the same way
+(RᵀHR), and run GPTQ in the rotated basis. That pairing is not mine. QuIP introduced rotation
+before GPTQ-style rounding, QuaRot made it a Hadamard rotation, and for MXFP4,
+[MR-GPTQ](https://arxiv.org/abs/2509.23202) pairs GPTQ with block-wise Hadamard transforms. What I
+wanted to know was whether it beats a fix aimed at the measured cause, in both formats, on this
+model. The first GPTQ plus rotation run came out
 NaN. On a TPU, a float32 matmul runs by default as passes in bf16, and the rotated 15,360 x 15,360
 Hessian lost the positive definiteness the Cholesky needs. The same default touched every float32
 matmul in the quantization code, so I set the quantization math to full precision and reran every
@@ -195,8 +201,9 @@ loudest). With
 GPTQ, the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the
 gain grows with how uneven the inputs are (rank correlation 0.71 and 0.67). It is largest on
 down_proj, whose inputs are the most uneven: its int4 local error drops about fourfold. A 32-wide
-rotation, matched to MXFP4's scale block, does no better under RTN, so the MXFP4 loss is not about
-mixing across scale blocks.
+rotation, matched to MXFP4's scale block, does no better under RTN, so here the MXFP4 loss is not
+about mixing across scale blocks; [BRQ](https://arxiv.org/abs/2511.04214) reports that block-wise
+rotation rescues MXFP4 in a setting that also quantizes activations, which this post does not.
 
 My reading of these numbers: GPTQ cancels each row's rounding error through the Hessian, and with
 a few loud channels the Hessian is dominated by them, so the error that matters most sits in rows
@@ -230,8 +237,13 @@ follows the outliers.
 - **Diagnose before picking the fix, and check the diagnosis end to end.** Local error found the
   cause, but it also ranked the query projection first, and restoring q did almost nothing.
 
-What is measured and what is inferred: the localization, the cause and every KL and MMLU-Pro row
-are measured end to end; why the rotation needs GPTQ is read from local errors. What this does not
+Rotation plus GPTQ is known; what this post adds is the chain on one model and one harness: where
+Gemma 4 12B loses its 4-bit points (the key and value projections, a few loud input channels), that
+rotation alone hurts while rotation plus GPTQ is the best row in both int4 group 128 and MXFP4,
+per-tensor evidence for why, and that the result beats Google's own QAT checkpoint re-quantized to
+the same bits, all on one TPU v5e in JAX. What is measured and what is inferred: the localization,
+the cause and every KL and MMLU-Pro row are measured end to end; why the rotation needs GPTQ is
+read from local errors. What this does not
 cover: other models, 4-bit activations, and AWQ or GPTQ variants beyond the ones here.
 
 The rotation is not free at serving time. Its transpose has to be applied to the activations of
@@ -246,6 +258,9 @@ The code and the commands to rerun every number are in
 
 - [GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323)
 - [AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978)
+- [QuIP: 2-Bit Quantization of Large Language Models With Guarantees](https://arxiv.org/abs/2307.13304)
 - [QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs](https://arxiv.org/abs/2404.00456)
+- [SpinQuant: LLM Quantization with Learned Rotations](https://arxiv.org/abs/2405.16406)
+- [Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization](https://arxiv.org/abs/2509.23202) (MR-GPTQ)
+- [Block Rotation is All You Need for MXFP4 Quantization](https://arxiv.org/abs/2511.04214)
 - [EfficientQAT: Efficient Quantization-Aware Training for Large Language Models](https://arxiv.org/abs/2407.11062) (Block-AP)
-- [OCP Microscaling Formats (MX) v1.0 specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)
