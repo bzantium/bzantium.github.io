@@ -2,7 +2,7 @@
 title: "A Few Loud Channels: Why Rotation Helps 4-bit Gemma 4 Only With GPTQ"
 subtitle: "Holding int4 group 128 and MXFP4 fixed on Gemma 4 12B: where the 4-bit loss sits, why, and which fix wins it back, measured on one TPU v5e"
 description: "On Gemma 4 12B, a few input channels with huge activations cause most 4-bit error. Rotation plus GPTQ beats a fix aimed straight at them, and the cause explains why."
-date: 2026-12-19 15:00:00 +0900 <!-- FINAL: date -->
+date: 2026-12-19 15:00:00 +0900   # FINAL date
 image: /img/posts/20261219/cover.png
 image_alt: "Two rows of the same studio meter bridge: above, two of sixteen meters peak into the red while the rest sit low; below, all sixteen sit at the same level. AI-generated photo; meter lights drawn in code."
 tags: [TPU, JAX, Quantization, Gemma]
@@ -36,8 +36,9 @@ generic rotation wins in both formats, and the cause I found is what explains it
 >   against 57.9 for bf16, where the 4-bit fixes are mostly within noise of each other.
 > - **Why:** rotation alone makes rounding error worse; it helps GPTQ most on exactly the tensors
 >   with the loudest channels, because it spreads them so GPTQ's error compensation can work.
-> - **Light training on top hurt, at the setting I ran.** Block-AP, started from GPTQ plus rotation,
->   lowered its own per-layer loss and tripled the KL (0.046 to 0.154).
+> - **Light training on top hurt.** Block-AP, started from GPTQ plus rotation, lowered every
+>   layer's own loss and still raised the KL, from 0.046 to 0.072 at the gentler of two learning
+>   rates.
 
 ## Two formats you can't change, five and six points lost
 
@@ -212,23 +213,25 @@ not trace it through the model.
 
 ## Training on top made it worse
 
-<!-- FINAL: rewrite if the W 2e-6 / S 1e-6 rerun is approved -->
 GPTQ plus rotation already beats the QAT checkpoint at int4 group 128, so the training question
 became how much of the remaining gap to bf16 a light method closes. I used Block-AP: layer by
 layer, starting from the GPTQ plus rotation weights and scales, train both through the 4-bit
-quantizer so the layer's output matches the bf16 layer, keeping the result a plain int4 group-128
-model at the same size. Each layer keeps its starting weights if the loss on held-out calibration
-windows never improves.
+quantizer so the layer's output matches the bf16 layer on calibration text, keeping the result a
+plain int4 group-128 model at the same size. Each layer keeps its starting weights if the loss on
+held-out calibration windows never improves.
 
-It made the model worse. KL went from 0.046 to 0.154 and MMLU-Pro from 56.4 to 54.6, a drop of 1.8
-points, outside the noise. All but one of the first 20 layers kept their GPTQ weights; layers 20
-to 47, whose summed residual-stream error is largest, lowered their held-out loss and moved the
-predictions further from bf16.
+At the planned learning rates it made the model clearly worse: KL 0.046 to 0.154, MMLU-Pro 56.4
+to 54.6. Only the second half of the network trained; the first 20 layers could not lower their
+held-out loss at all. A short sweep on the first three layers showed why: the scale learning rate
+was too high, and at a tenth of the weight rate and a hundredth of the scale rate they do train.
 
-I ran one learning-rate setting, and a short sweep on the first three layers afterwards showed it
-was too high for the scales: at a tenth of the weight rate and a hundredth of the scale rate those
-layers do train. So this result says Block-AP at the planned setting hurts, not that Block-AP
-cannot help here; whether a lower rate fixes the later layers too is untested.
+So I ran it once more at those rates. Every one of the 48 layers now trained, lowering its
+held-out loss by 1 to 19%, and the KL still went up, from 0.046 to 0.072 (95% interval for the
+difference 0.021 to 0.033); MMLU-Pro moved from 56.4 to 56.0, within the noise. The learning rate
+decided which layers trained, not whether training helped. Matching each layer's output on
+calibration text is not the same goal as matching the model's predictions, and here the two pull
+apart. One more thing moved: the tuned model's loss on the chat text itself fell below bf16's, so
+it drifted away from bf16's predictions while fitting the text better. I did not chase why.
 
 ## What the diagnosis bought
 
