@@ -1,8 +1,8 @@
 ---
 title: "A Few Loud Channels: Why Rotation Alone Isn't Enough for 4-bit Gemma 4"
 subtitle: "Holding int4 group 128 and MXFP4 fixed on Gemma 4 12B: where the 4-bit loss sits, why, and which fix wins it back, measured on one TPU v5e"
-description: "On Gemma 4 12B, a few input channels with huge activations cause most 4-bit error. Rotation plus GPTQ beats a fix aimed straight at them, and the cause explains why."
-date: 2026-12-19 15:00:00 +0900   # FINAL date
+description: "On Gemma 4 12B, a few loud input channels cause most 4-bit error. Rotation alone barely helps; rotation plus GPTQ wins in int4 and MXFP4."
+date: 2026-12-19 15:00:00 +0900
 image: /img/posts/20261219/cover.png
 image_alt: "Two rows of the same studio meter bridge: above, two of sixteen meters peak into the red while the rest sit low; below, all sixteen sit at the same level. AI-generated photo; meter lights drawn in code."
 tags: [TPU, JAX, Quantization, Gemma]
