@@ -157,7 +157,7 @@ Then I put the kernel into the whole model.
 <span class="only-light"><img src="/img/posts/20261226/p3_decode.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with Part 2's online rotation." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261226/p3_decode-dark.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with Part 2's online rotation." loading="lazy"></span>
 
 12.31 ms per token at batch 1, 1.68x int8: the bytes ratio of 1.67, within half a percent. Both models
-read about 626 GB/s of weights in a decode step, 77% of the chip's 819, so the kernel was not
+read about 626 GB/s of weights in a decode step, 76% of the chip's 819, so the kernel was not
 stuck on the MXU at all; it was reading HBM as fast as XLA's int8 matmul does. The microbenchmark
 had priced both too slow, the kernel far more so: its sum for the kernel's matmuls alone (21.0 ms)
 was 70% above the kernel's whole decode step, attention and output head included. The gain over
