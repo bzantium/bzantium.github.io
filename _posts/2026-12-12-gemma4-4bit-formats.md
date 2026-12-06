@@ -73,37 +73,14 @@ the format; the methods come in the next post.
 
 ## Measuring a model that doesn't fit
 
-My test machine is a single TPU v5e chip from Colab Pro, with 15.75 GiB of memory (HBM). Getting
-the reference was the first problem. Judging a 4-bit model needs the bf16 model's outputs, and Gemma 4
-12B's text weights take 22.2 GiB in bf16, more than the chip holds. So I kept the weights in host RAM and streamed them through the TPU
-one layer at a time, quantizing each layer's weights on the way in. Loading the checkpoint into
-host RAM took 10 to 13 minutes per process, bound by the runtime's disk and the loader, so one
-long-lived process loads it once and takes configurations from a queue. The weights are quantized
-and dequantized in place (fake quantization), so the quality numbers hold for any hardware that
-stores the same format; v5e has no native type for E2M1 or NF4 anyway.
-
-The quality measure is the KL divergence from the bf16 model's next-token distribution to the
-quantized model's, averaged over tokens: zero when nothing changed, larger as the 4-bit model drifts.
-It moves before benchmark accuracy does, and it needs only forward passes. I paired it with
-MMLU-Pro (a fixed, subject-stratified subset of 2,500 questions, zero-shot, scored by the
-log-probability of each answer letter) on 12 configurations (int8 and 11 four-bit ones) and the bf16 reference as a
-task check.
-
-Getting the text right took two tries. On WikiText, the usual choice, the bf16 model's own loss
-(cross-entropy on the next token) came out at 6.6 and 7.5 nats per token, far too high for a 12B
-model; Hugging Face transformers on CPU gave the same 6.59 and 7.52, so the pipeline was right and
-the instruction-tuned model was simply a poor fit for encyclopedia text. Chat text (64 conversations from
-UltraChat in Gemma 4's chat template, 512 tokens each, the windows used below) got the loss only to 3.40, until I found that the template drops the empty
-thought block that starts every reply Gemma 4 writes with thinking off. With the block put back,
-the bf16 loss fell to 1.55 nats per token and int8 moved KL by only 0.0031, leaving room to see
-4-bit differences.
-
-Configurations are compared on windows 16 to 63 with bootstrap confidence intervals over windows;
-windows 0 to 15 are held out to pick the frontier (the lowest KL at each bit budget), so the same windows never both choose and score.
-KL ranks configurations roughly the way MMLU-Pro does: over the 11 four-bit configurations with
-both, the rank correlation with MMLU-Pro errors is 0.92 (95% interval 0.70 to 0.96).
-The code, raw results and the full table of every configuration are in the
-[companion repo](https://github.com/bzantium/gemma-qwix-v5e).
+Gemma 4 12B's bf16 weights (22.2 GiB) do not fit the chip's 15.75 GiB, so I kept them in host RAM
+and streamed them through the TPU one layer at a time, quantizing each layer on the way in. Quality
+is the KL divergence from the bf16 model's next-token distribution to the quantized model's, on 64
+chat conversations in Gemma 4's chat template (settings are picked on 16 of them and scored on the other 48); it
+moves before accuracy does and ranks configurations the way MMLU-Pro does. MMLU-Pro is a fixed
+2,500-question subset, scored zero-shot by answer-letter log-probability, which resolves gaps of
+about 1.5 points. The full method, including why chat text and not WikiText, is in
+[the repo](https://github.com/bzantium/gemma-qwix-v5e/blob/main/docs/results.md#setup).
 
 ## E4M3 scales are as good as bf16; power-of-two scales are not
 
@@ -243,12 +220,12 @@ per-block partial sums inside the matmul, without ever writing out the dequantiz
 
 For serving on this v5e today, that leaves a plain recipe: int4 storage at block 32, with a scale
 that has mantissa bits, applied to per-block partial sums rather than by dequantizing first. It
-pays for what the chip runs: int4 is the only 4-bit type v5e stores natively, and its element costs
-enough quality that this recipe lands at MXFP4's KL, where E2M1 or NF4 codes at the same bits would
-come closer to bf16. What this doesn't cover: 4-bit activations and arithmetic, other models, and
-methods beyond round-to-nearest.
+pays for what the chip runs: int4 is the only 4-bit type v5e stores natively, and the int4 element, not the
+scale, costs enough quality that this recipe lands at MXFP4's KL, where E2M1 or NF4 codes at the
+same bits would come closer to bf16.
 
-So the format alone does not close the gap to bf16. The next post holds the format fixed and looks
+This covers weights only, with round-to-nearest, on one model. The format alone does not close the
+gap to bf16; the next post holds the format fixed and looks
 inside the model, at where the lost points go and whether a fix aimed there wins them back.
 
 The code and the commands to rerun every number are in
