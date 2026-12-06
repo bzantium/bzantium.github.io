@@ -212,8 +212,7 @@ memory saved doubles the batch at 8k. Three things I would do again:
 - **On a 32-bit vector unit, build the float from bits.** OR the code into the mantissa of a
   constant and subtract the constant later, where it is free.
 
-Every decode time, memory figure and KL value here is measured on the whole model. What this does
-not cover: prefill speed, other models and other TPU generations.
+Every decode time, memory figure and KL value here is measured on the whole model.
 
 Looking back over the three posts, the scale kept deciding the outcome. In the first post, the
 format of the scale decided much of the quality. In the previous post, a few loud channels decided
