@@ -182,8 +182,8 @@ format of the first post on KL (0.085 at 4.5 bits), though on MMLU-Pro that row 
 ahead. I wrote the rule for this comparison before the
 MXFP4 run, and I expected the opposite for MXFP4, since rotation under RTN had made it so much
 worse. MMLU-Pro is coarser: GPTQ plus rotation is 1.5 points under bf16 for int4 group
-128, and among the 4-bit rows only AWQ, over plain GPTQ and over the re-quantized QAT checkpoint,
-is resolved; the
+128, and apart from the gains over RTN, only AWQ's lead over plain GPTQ and over the re-quantized
+QAT checkpoint is resolved; the
 rotation's gain over GPTQ (1.2 points for int4, 0.2 for MXFP4) and its gap to AWQ and to the QAT
 checkpoint are not.
 
@@ -240,12 +240,12 @@ the cause and every KL and MMLU-Pro row are measured end to end; why the rotatio
 read from local errors. What this does not cover: other models, 4-bit activations, and AWQ or
 GPTQ variants beyond the ones here.
 
-The best recipe keeps every weight in 4 bits, but it is not free at serving time: the rotation's
-transpose has to be applied to the activations of every rotated layer at every decode step. And a
-TPU v5e runs int4 matmuls no faster than int8; with bf16 activations, the 4-bit weights are
-unpacked before every matmul anyway. What int4
-actually buys on a v5e in decode speed and memory, and how much of that the rotation gives back,
-is the next post's question.
+The best recipe keeps every weight in 4 bits, but it is not free at serving time. In this recipe
+the rotation's transpose is applied to the input of every rotated tensor at every decode step. And
+the first post timed one decode-shaped matmul at int4 group 128 at 0.161 ms against 0.209 ms for
+bf16, with the per-block scales giving back much of int4's saving as XLA compiles them. How much of
+that a hand-written kernel wins back across the whole model, and what the online rotation costs on
+top, is the next post's question.
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemma-qwix-v5e#part-2-outliers-gptq-and-rotation).
