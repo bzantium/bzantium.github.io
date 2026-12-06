@@ -125,9 +125,8 @@ per-matmul benchmark this took the model sum from about 29 to 24.4 ms.
 
 **Fewer, larger grid steps.** Each grid step loads one block of the weight, and every step costs
 its own loads and bookkeeping, so fewer, larger blocks are better. The scales limited how large.
-Pallas wants each block of an array to have a multiple of 8 rows (or all of them), and with one
-scale row per 128 weight rows, only blocks of a multiple of 1,024 weight rows, or the whole input,
-were legal. The MLP's down projection, 15,360 rows deep, went through in 15 steps of 1,024. I
+Pallas blocks need a multiple of 8 rows, and with one scale row per 128 weight rows, a weight
+block had to be a multiple of 1,024 rows (or the whole input). The MLP's down projection, 15,360 rows deep, went through in 15 steps of 1,024. I
 stored the scales as one separate slab per grid step instead (an extra leading dimension, so a step
 loads its scales as a whole array of its own, which is always legal), and any block size fit. Then
 each step could take 3,840 or 4,096 input rows: the whole input for the attention layers (the
@@ -195,9 +194,9 @@ and decodes 494 tokens/s.
 With one scale per output column and no blocks, XLA alone already decodes int4 in 16.47 ms at
 batch 8, as fast as my kernel with blocks. So I ran the same GPTQ with the Hadamard
 rotation at per-channel scales and measured it by the KL divergence of the model's next-token
-distribution from bf16 on chat text: 0.064, against 0.046 at group 128, outside the 95% interval
-of the recipe's KL. Through the kernel, per channel takes only 1.5% less time per token than group
-128. The blocks cost almost nothing once the kernel handles them, and they keep the recipe's
+distribution from bf16 on chat text: 0.064, against 0.046 at group 128, a gap well beyond the
+measurement's noise. Through the kernel, per channel takes only 1.5% less time per token than
+group-128 blocks. The blocks cost almost nothing once the kernel handles them, and they keep the recipe's
 quality.
 
 ## What int4 buys on a v5e
