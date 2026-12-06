@@ -36,6 +36,8 @@ generic rotation wins in both formats, and the cause I found is what explains it
 >   against 57.9 for bf16.
 > - **Why:** rotation alone makes rounding error worse; it helps GPTQ most on exactly the tensors
 >   with the loudest channels, because it spreads them so GPTQ's error compensation can work.
+>- **Light training on top hurt.** Block-AP, started from GPTQ plus rotation, lowered its own
+>   per-layer loss and tripled the KL (0.044 to 0.149).
 
 ## Two formats you can't change, five and six points lost
 
@@ -215,12 +217,25 @@ not trace it through the model.
 
 ## A little training on top
 
-<!-- FINAL: H8 Block-AP section, waiting for the gptq+had+bap row -->
 GPTQ plus rotation already beats the QAT checkpoint at int4 group 128, so the training question
 became how much of the remaining gap to bf16 a light method closes. I used Block-AP: layer by
 layer, starting from the GPTQ plus rotation weights and scales, train both through the 4-bit
-quantizer so the layer's output matches the bf16 layer on the bf16 input stream, keeping the
-result a plain int4 group-128 model at the same bits. RESULT PENDING.
+quantizer so the layer's output matches the bf16 layer, keeping the result a plain int4 group-128
+model at the same size. Each layer stops when the loss on held-out calibration windows stops
+improving, and keeps its starting weights if training never helps.
+
+It made the model worse. KL went from 0.044 to 0.149 and MMLU-Pro from 56.4 to 54.6. Training only
+took hold in the second half of the network: the first 20 layers kept their GPTQ weights, and
+layers 20 to 46 cut their held-out loss by 2 to 32%. Those are the layers whose output error is in
+the hundreds, because the loss sums squared error over the whole residual stream, and the residual
+stream grows large in the second half. A smaller error by that measure did not mean a better model:
+the stop rule saw the local loss go down while the predictions moved further from bf16.
+
+Before believing that, I checked that the training was not a no-op or a write-back bug, on a tiny
+model: with both learning rates at zero the build stores exactly the GPTQ plus rotation codes, and
+after training the layer that is served gives the same loss as the one that was trained. So this
+is what Block-AP does here with this objective. A loss normalized per token is the obvious next
+thing to try; I did not run it in this part.
 
 ## What the diagnosis bought
 
@@ -236,6 +251,8 @@ follows the outliers.
   tensor costs 0.06 bits and beats AWQ and rotation under RTN.
 - **Diagnose before picking the fix, and check the diagnosis end to end.** Local error found the
   cause, but it also ranked the query projection first, and restoring q did almost nothing.
+  The same goes for a training objective: Block-AP lowered its per-layer loss on held-out windows
+  and made the model worse.
 
 Rotation plus GPTQ is known; what this post adds is the chain on one model and one harness: where
 Gemma 4 12B loses its 4-bit points (the key and value projections, a few loud input channels), that
@@ -243,7 +260,7 @@ rotation alone hurts while rotation plus GPTQ is the best row in both int4 group
 per-tensor evidence for why, and that the result beats Google's own QAT checkpoint re-quantized to
 the same bits, all on one TPU v5e in JAX. What is measured and what is inferred: the localization,
 the cause and every KL and MMLU-Pro row are measured end to end; why the rotation needs GPTQ is
-read from local errors. What this does not
+read from local errors, and so is why Block-AP's loss misled it. What this does not
 cover: other models, 4-bit activations, and AWQ or GPTQ variants beyond the ones here.
 
 The rotation is not free at serving time. Its transpose has to be applied to the activations of
