@@ -228,9 +228,6 @@ Power-of-two scales bought nothing measurable here: a one-byte exponent instead 
 changed the time by 2% or less, and adding the exponent to the weight's exponent bits, the software
 version of a shift, was slower than a plain multiply.
 
-These are XLA-level measurements; a hand-written kernel that applies the scales inside the matmul
-could change them.
-
 ## If I could add one 4-bit format to an accelerator
 
 The data argues for one thing above the rest: at the same bits, the scale decides most of the
@@ -239,15 +236,16 @@ earn their extra bits; a power-of-two scale throws much of that away. The elemen
 the task than on KL. On v5e, int4 storage is packed and makes decode faster, int4 arithmetic is no
 faster than int8, and how the scales are applied decides how much of the saving survives.
 
-Two things here are inference rather than measurement. A power-of-two scale replaces a multiply
-with a shift; whether that saves area or power is a question for hardware data I don't have, and
-XLA on v5e does not turn it into speed. And the hardware part that matters as much as the format is
-the one that applies the scale: a path that multiplies per-block partial sums inside the matmul,
-without ever writing out the dequantized weight.
+A power-of-two scale replaces a multiply with a shift, but XLA on v5e does not turn that into
+speed, and whatever it saves in silicon is not worth the quality it costs here. The hardware part
+that matters as much as the format is the one that applies the scale: a path that multiplies
+per-block partial sums inside the matmul, without ever writing out the dequantized weight.
 
 For serving on this v5e today, that leaves a plain recipe: int4 storage, small blocks, a scale with
-mantissa bits, applied to per-block partial sums rather than by dequantizing first. What this
-doesn't cover: 4-bit activations and arithmetic, other models, and methods beyond round-to-nearest.
+mantissa bits, applied to per-block partial sums rather than by dequantizing first. It trades some
+quality for what the chip runs: int4 is the only 4-bit type v5e stores natively, while E2M1 or NF4
+codes, closer to bf16 at the same bits, would need a lookup. What this doesn't cover: 4-bit
+activations and arithmetic, other models, and methods beyond round-to-nearest.
 
 This post changed the format around a fixed model, and the format alone does not close the gap:
 even the recipe shaped for v5e, int4 at block 32 with an E4M3 scale, lands at MXFP4's KL of 0.165.
