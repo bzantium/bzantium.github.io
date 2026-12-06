@@ -45,7 +45,7 @@ The measurement is the first post's ([how it was measured](/posts/gemma4-4bit-fo
 the KL divergence from the bf16 model's next-token distribution on chat windows (settings are
 picked on 16 windows and scored on 48 others), and MMLU-Pro on 2,500 questions. KL decides the comparisons here, because MMLU-Pro at 2,500
 questions cannot resolve gaps under about 1.5 points, and most of the fixes below differ by about
-one. Plain round-to-nearest (RTN) costs about six MMLU-Pro points for int4 group 128 and five for
+one. (A difference is "resolved" when its 95% paired bootstrap interval excludes zero.) Plain round-to-nearest (RTN) costs about six MMLU-Pro points for int4 group 128 and five for
 MXFP4 (51.9 and 52.8 against 57.9), at KL 0.181 and 0.165. Every fix
 below that needs data calibrates on 128 windows of 2,048 tokens from C4, a web-text corpus that
 shares one 13-gram with the chat windows and none with MMLU-Pro. Everything ran on one Colab TPU
@@ -123,7 +123,7 @@ tensors in bf16 at the same bits by a wide margin. The rotation, the one I had p
 only a sliver and makes MXFP4 worse, even in its best setting on the pick windows.
 On MMLU-Pro, AWQ scores highest of the rows I ran there, within noise of the exact-rows fix.
 
-## GPTQ turns the contest around
+## With GPTQ underneath, the order changes
 
 The table leaves out the baseline most people actually use. GPTQ quantizes a tensor one input row
 at a time and, after each row, adjusts the rows not yet quantized to cancel the error it just made,
@@ -210,6 +210,8 @@ rotation comes out closest on KL, because it turns a few loud channels into many
   fixes, and AWQ scores slightly higher on int4. Without GPTQ it barely helps int4 and hurts MXFP4.
 - **If you can't run GPTQ, keep the outlier rows exact.** The top 0.5% of input channels per
   tensor costs 0.06 bits and comes closer to bf16 than AWQ or rotation.
+- **On a TPU, run GPTQ's math at full precision.** The default float32 matmul runs as bf16 passes,
+  enough to turn the rotated Hessian indefinite and the whole run into NaN.
 
 Rotation plus GPTQ is known; what this post adds is the chain on one model, on one TPU v5e in
 JAX: where Gemma 4 12B loses its 4-bit points, why, and why the rotation needs GPTQ to pay off.
