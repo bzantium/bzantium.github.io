@@ -1,5 +1,5 @@
 ---
-title: "The Cause Was a Few Loud Channels; the Cure Was a Rotation"
+title: "A Few Loud Channels: Why Rotation Fixes 4-bit Gemma 4 Only With GPTQ"
 subtitle: "Holding int4 group 128 and MXFP4 fixed on Gemma 4 12B: where the 4-bit loss sits, why, and which fix wins it back, measured on one TPU v5e"
 description: "On Gemma 4 12B, a few input channels with huge activations cause most 4-bit error. Rotation plus GPTQ beats a fix aimed straight at them, and the cause explains why."
 date: 2026-12-19 15:00:00 +0900 <!-- FINAL: date -->
