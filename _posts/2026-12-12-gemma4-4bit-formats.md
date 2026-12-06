@@ -29,7 +29,7 @@ So I took the bundles apart. On Gemma 4 12B-it, I swept the three choices one at
 the bits each one costs, and placed the named formats on one chart. Then I measured what a TPU v5e
 runs natively and what applying the scales costs there. That answers the question I started with,
 and the one behind it: if you could build one 4-bit weight format into an accelerator, what should
-it look like?
+it look like? This is the first post in a series on running Gemma 4 at 4 bits on one TPU v5e.
 
 > **TL;DR: what separates MXFP4 from NVFP4, and what 4-bit weights should look like**
 > - **MXFP4 vs NVFP4:** on Gemma 4 12B-it, NVFP4-like weights lose 1.2 points on MMLU-Pro against
@@ -69,7 +69,7 @@ largest weight with no search, and asymmetric int4 with a zero point for the gro
 
 Every configuration is plain round-to-nearest with the same per-block search over clipping
 factors, picking the lowest squared error. No calibration data, no GPTQ or AWQ: this post is about
-the format, and Part 2 of this series brings in the methods.
+the format; the methods come in the next post.
 
 ## Measuring a model that doesn't fit
 
@@ -160,14 +160,9 @@ of it (79 to 95% for E2M1 and 69 to 81% for NF4 across blocks), and NF4 needs th
 
 ## The element matters less on the task than on KL
 
-Among elements, NF4 has the lowest KL at every block and scale format, then E2M1, then symmetric
-int4. At block 32 with E4M3 scales: 0.084, 0.100 and 0.165. NF4's lead is not just its 16th level:
-an int4 with 16 evenly spaced levels closes only a small part of the gap. The shape of the levels
-matters.
-
-On MMLU-Pro, though, NF4 and E2M1 do not separate. At blocks 16, 32 and 128 with E4M3 scales the
-paired differences are -1.0, +0.7 and -0.1 points, none of them resolved by 2,500 questions. The
-scale results above hold on both measures; the element ranking is a KL result.
+On KL, NF4 beats E2M1 and E2M1 beats symmetric int4 at every block and scale format (0.084, 0.100
+and 0.165 at block 32 with E4M3 scales). On MMLU-Pro, NF4 and E2M1 do not separate at blocks 16, 32
+and 128, so the element ranking is a KL result, while the scale results above hold on both measures.
 
 ## MXFP4 and NVFP4, taken apart
 
@@ -196,16 +191,14 @@ depends on the scale too: at matched bits, the smaller block wins only with the 
 
 Quality is half of the accelerator question; the other half is what the hardware does with the
 format. I started with what the v5e runs natively. Google documents
-bf16 and int8 for v5e. For int4 and fp8 the docs say nothing, and JAX's own table of TPU
-capabilities lists int4 matmuls at twice the int8 rate and fp8 at a rate of zero while listing fp8 types as
-supported. So I measured each mode on the chip.
+bf16 and int8 for v5e. For int4 the docs say nothing, and JAX's own table of TPU capabilities
+lists int4 matmuls at twice the int8 rate. So I measured each mode on the chip.
 
 | mode | measured on v5e |
 |---|---|
 | int4 storage in HBM | 0.50 bytes per element: packed |
 | int8 x int8 matmul | 350 TOPS |
 | int4 x int4 matmul | 350 TOPS: the int8 rate, not twice it |
-| fp8 x fp8 matmul | 171 to 185 TFLOP/s: the bf16 rate (178) |
 | decode-shaped matmul, one 8192 x 8192 weight, 8 tokens | bf16 0.209 ms, int4 with one scale per output channel 0.085 ms |
 
 So on this chip, 4 bits saves bytes, not arithmetic. Decode is bound by reading weights from HBM, and int4
@@ -281,11 +274,10 @@ quality in this sweep.
 What this doesn't cover: 4-bit activations (W4A4) and 4-bit arithmetic, other models, decode cost
 at block 16, and methods beyond round-to-nearest.
 
-This post changed the format around a fixed model. Part 2 holds the format fixed at the two
-coarse-scale formats that kernels and silicon already ship, int4 with group-128 scales and MXFP4,
-and asks where inside Gemma 4 their lost points go. Then it tests whether a fix aimed at that place
-beats generic ones, such as keeping a few tensors in higher precision or a Hadamard rotation, with
-GPTQ, AWQ and Google's QAT checkpoint as baselines.
+This post changed the format around a fixed model, and the format alone does not close the gap:
+even the recipe shaped for v5e, int4 at block 32 with an E4M3 scale, lands at MXFP4's KL of 0.165.
+The next post holds the format fixed and looks inside the model, at where the lost points go and
+whether a fix aimed there wins them back.
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemma-qwix-v5e#reproduce).
