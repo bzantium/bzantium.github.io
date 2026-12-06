@@ -1,5 +1,5 @@
 ---
-title: "A Few Loud Channels: Why Rotation Helps 4-bit Gemma 4 Most With GPTQ"
+title: "A Few Loud Channels: Why Rotation Alone Isn't Enough for 4-bit Gemma 4"
 subtitle: "Holding int4 group 128 and MXFP4 fixed on Gemma 4 12B: where the 4-bit loss sits, why, and which fix wins it back, measured on one TPU v5e"
 description: "On Gemma 4 12B, a few input channels with huge activations cause most 4-bit error. Rotation plus GPTQ beats a fix aimed straight at them, and the cause explains why."
 date: 2026-12-19 15:00:00 +0900   # FINAL date
@@ -8,8 +8,8 @@ image_alt: "Two rows of the same studio meter bridge: above, two of sixteen mete
 tags: [TPU, JAX, Quantization, Gemma]
 ---
 In [the first post](/posts/gemma4-4bit-formats/) I changed the 4-bit format around a fixed model,
-Gemma 4 12B-it, and measured how far each format pulls the model's predictions away from bf16. No
-format closed the gap. Even the recipe shaped for a TPU v5e, int4 at block 32 with an FP8 scale,
+Gemma 4 12B-it, and measured how far each format pulls the model's predictions away from bf16 (the KL divergence
+between their next-token distributions). No format closed the gap. Even the recipe shaped for a TPU v5e, int4 at block 32 with an FP8 scale,
 landed at the same KL as MXFP4. That left me with a question the format sweep could not answer:
 the model loses those points somewhere inside, so where, and would a fix aimed at that place win
 them back?
@@ -19,8 +19,9 @@ already ship, int4 with one scale per 128 weights (group 128, the layout GPTQ an
 use) and MXFP4 (one power-of-two scale per 32 weights), and leave them alone. On Gemma 4 12B-it,
 plain round-to-nearest (RTN) into either format costs about six and five points on MMLU-Pro: 51.9
 and 52.8 against 57.9 for bf16. I trace where those points go, find why, and test whether a fix
-aimed at the cause beats the generic ones at the same bits. It does, until GPTQ enters; then a
-generic rotation wins in both formats, and the cause I found is what explains it.
+aimed at the cause beats the generic ones at the same bits. It does, and the generic rotation that
+is supposed to tame outliers barely helps on its own. Then GPTQ enters, and the same rotation wins
+in both formats; the cause I found is what explains it.
 
 > **TL;DR: where Gemma 4 12B loses its 4-bit points, and what wins them back**
 > - **The cause:** a few input channels carry activations tens to thousands of times larger than
@@ -48,8 +49,8 @@ scale, 4.25 bits. If you serve on hardware or kernels built for one of them, the
 yours to change. What you can change is how the weights get onto it.
 
 The measurement is the first post's ([how it was measured](/posts/gemma4-4bit-formats/#measuring-a-model-that-doesnt-fit)):
-the KL divergence from the bf16 model's next-token distribution on chat windows (16 windows pick
-any setting, 48 others score it), and MMLU-Pro on 2,500 questions, where a difference under about
+the KL divergence from the bf16 model's next-token distribution on chat windows (settings are
+picked on 16 windows and scored on 48 others), and MMLU-Pro on 2,500 questions, where a difference under about
 1.5 points is not resolved. RTN gives KL 0.181 for int4 group 128 and 0.165 for MXFP4. Every fix
 below that needs data calibrates on 128 windows of 2,048 tokens from C4, a web-text corpus that
 shares one 13-gram with the chat windows and none with MMLU-Pro. Everything ran on one Colab TPU
@@ -127,9 +128,9 @@ same budget of knobs, picked on the 16 pick windows.
 
 The table uses the smallest size, the one closest to equal bits. Under RTN the targeted fix beats
 AWQ and rotation in both formats with resolved paired differences, and it beats keeping whole
-tensors in bf16 at the same bits by a wide margin. The rotation (picked on the pick windows: all
-inputs for int4, only the query, key and value inputs for MXFP4) helps int4 a little (0.010 KL) and
-makes MXFP4 worse. My prediction had rotation second; it came last for MXFP4 and third for int4.
+tensors in bf16 at the same bits by a wide margin. The rotation helps int4 a little (0.010 KL) and
+makes MXFP4 worse, even in its best setting on the pick windows (all inputs rotated for int4; for
+MXFP4, only the query, key and value inputs). My prediction had rotation second; it came last for MXFP4 and third for int4.
 Of the rows with an MMLU-Pro run, AWQ scores highest (56.7 for int4 group 128 and 54.2 for MXFP4,
 against 51.9 and 52.8 under RTN), within noise of the 1% exact-rows rows (55.9 and 53.9).
 
@@ -177,15 +178,15 @@ already sits at KL 0.027 from the base model, and that drift is part of its row)
 With GPTQ underneath, the rotation wins in both formats, at fewer bits than the targeted fix:
 0.009 KL better for int4 (95% interval 0.006 to 0.013) and 0.009 for MXFP4 (0.005 to 0.012). For
 int4 it halves GPTQ's KL and beats the QAT checkpoint re-quantized to the same bits (at its own
-block-32 grid, 4.5 bits, the checkpoint scores 0.039); for MXFP4 it passes RTN into the NVFP4-like
-format of the first post on KL (0.085 at 4.5 bits), though on MMLU-Pro that row is still 1.9 points
-ahead. I wrote the rule for this comparison before the
-MXFP4 run, and I expected the opposite for MXFP4, since rotation under RTN had made it so much
-worse. MMLU-Pro is coarser: GPTQ plus rotation is 1.5 points under bf16 for int4 group
-128, and apart from the gains over RTN, only AWQ's lead over plain GPTQ and over the re-quantized
-QAT checkpoint is resolved; the
-rotation's gain over GPTQ (1.2 points for int4, 0.2 for MXFP4) and its gap to AWQ and to the QAT
-checkpoint are not.
+block-32 grid, 4.5 bits, the checkpoint scores 0.039). I wrote the rule for this comparison before
+the MXFP4 run, and I expected the opposite for MXFP4, since rotation under RTN had made it so much
+worse.
+
+MMLU-Pro is coarser. Every GPTQ row beats RTN, and GPTQ plus rotation is 1.5 points under bf16
+for int4 group 128. Among the 4-bit fixes, though, most differences are within noise: the
+rotation's gain over GPTQ (1.2 points for int4, 0.2 for MXFP4) is not resolved, and the only
+resolved lead is AWQ's, over plain GPTQ and over the re-quantized QAT checkpoint. So the
+recommendation below rests on KL.
 
 ## Why the rotation works best with GPTQ
 
@@ -225,17 +226,17 @@ turns a few loud channels into many quiet ones that GPTQ can work with, and the 
 follows the outliers.
 
 - **If you quantize Gemma 4 with GPTQ into int4 group 128 or MXFP4, rotate first.** It costs no
-  stored bits and halves int4's KL. Rotating without GPTQ barely helps int4 and hurts MXFP4.
+  stored bits and halves int4's KL (its MMLU-Pro gain is within noise). Rotating without GPTQ barely helps int4 and hurts MXFP4.
 - **If you can't run GPTQ, keep the outlier rows exact.** The top 0.5% of input channels per
   tensor costs 0.06 bits and beats AWQ and rotation under RTN.
-- **Diagnose before picking the fix, and check the diagnosis end to end.** Local error found the
-  cause, but it also ranked the query projection first, and restoring q did almost nothing.
+- **Check a diagnosis end to end before acting on it.** Local error found the cause, but it also
+  ranked the query projection first, and restoring q did almost nothing.
 
 Rotation plus GPTQ is known; what this post adds is the chain on one model and one harness: where
 Gemma 4 12B loses its 4-bit points (the key and value projections, a few loud input channels), that
 rotation alone barely helps int4 and hurts MXFP4 while rotation plus GPTQ is the lowest-KL row in
 both formats, per-tensor evidence for why, and that on KL the result beats Google's own QAT
-checkpoint re-quantized to the same bits, all on one TPU v5e in JAX. What is measured and what is inferred: the localization,
+checkpoint re-quantized to the same bits (though not the checkpoint at its own block-32 grid), all on one TPU v5e in JAX. What is measured and what is inferred: the localization,
 the cause and every KL and MMLU-Pro row are measured end to end; why the rotation helps so much more with GPTQ is
 read from local errors. What this does not cover: other models, 4-bit activations, and AWQ or
 GPTQ variants beyond the ones here.
