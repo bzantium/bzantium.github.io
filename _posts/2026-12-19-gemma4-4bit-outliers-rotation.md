@@ -112,8 +112,7 @@ the outlier rows are still rounded on the 4-bit grid.
 Before running it I wrote down the order I expected: the targeted fix, then Hadamard rotation,
 then AWQ, then keeping whole tensors in bf16. The rotation (a block Hadamard matrix applied to the
 weights along the input dimension, in blocks of 256 to 1,024 channels, and its transpose to the
-activations at run time) is the
-generic answer to outliers, established by [QuIP](https://arxiv.org/abs/2307.13304),
+activations at run time) is the generic answer to outliers, established by [QuIP](https://arxiv.org/abs/2307.13304),
 [QuaRot](https://arxiv.org/abs/2404.00456) and [SpinQuant](https://arxiv.org/abs/2405.16406): it
 mixes every channel in a block with every other, so no single one stands out. Each fix got the
 same budget of knobs, picked on the 16 pick windows.
@@ -161,33 +160,32 @@ already sits at KL 0.027 from the base model, and that drift is part of its row)
 |---|---:|---:|
 | RTN | 0.181 | 51.92 |
 | GPTQ | 0.087 | 55.16 |
+| AWQ | 0.098 | 56.72 |
 | Google's QAT checkpoint, re-quantized | 0.074 | 55.08 |
 | GPTQ + exact rows, top 1% (4.27 bits) | 0.055 | 55.52 |
-| AWQ | 0.098 | 56.72 |
 | GPTQ + Hadamard rotation | **0.046** | 56.40 |
 
 | MXFP4 (4.25 bits) | KL | MMLU-Pro |
 |---|---:|---:|
 | RTN | 0.165 | 52.84 |
 | GPTQ | 0.101 | 54.60 |
-| GPTQ + exact rows, top 1% (4.37 bits) | 0.083 | |
 | AWQ | 0.126 | 54.24 |
+| GPTQ + exact rows, top 1% (4.37 bits) | 0.083 | not run |
 | GPTQ + Hadamard rotation | **0.074** | 54.76 |
 
 With GPTQ underneath, the rotation wins in both formats, at fewer bits than the targeted fix:
 0.009 KL better for int4 (95% interval 0.006 to 0.013) and 0.009 for MXFP4 (0.005 to 0.012). For
 int4 it halves GPTQ's KL and beats the QAT checkpoint re-quantized to the same bits (at its own
 block-32 grid, 4.5 bits, the checkpoint scores 0.039); for MXFP4 it passes RTN into the NVFP4-like
-format of the first post (0.085 at 4.5 bits). I
-wrote the rule for this comparison before the MXFP4 run, and I expected the opposite for MXFP4,
-since rotation under RTN had made it so much worse. MMLU-Pro is coarser: GPTQ plus rotation is 1.5 points
-under bf16 for int4 group 128, and among the 4-bit fixes only AWQ over plain GPTQ is resolved; the
+format of the first post (0.085 at 4.5 bits). I wrote the rule for this comparison before the
+MXFP4 run, and I expected the opposite for MXFP4, since rotation under RTN had made it so much
+worse. MMLU-Pro is coarser: GPTQ plus rotation is 1.5 points under bf16 for int4 group 128, and among the 4-bit fixes only AWQ over plain GPTQ is resolved; the
 rotation's gain over GPTQ (1.2 points for int4, 0.2 for MXFP4) and its gap to AWQ and to the QAT
 checkpoint are not.
 
 ## Why the rotation works only with GPTQ
 
-A fix that does nothing (int4) or harm (MXFP4) under RTN, and is the best row under GPTQ, needs an
+A fix that does nothing (int4) or harm (MXFP4) under RTN, and the lowest-KL row under GPTQ, needs an
 explanation, and "outliers" alone is not one. So I measured it per tensor: on 12 of the 48 layers
 (72 tensors per format), the local output error of RTN and GPTQ, each with and without the
 rotation, next to how uneven each tensor's input channels are (the largest channel's magnitude
@@ -197,12 +195,10 @@ over the median's).
 
 Rotation alone raises the summed rounding error, by about a quarter for int4 and more than double
 for MXFP4, and its effect does not follow the outliers (for MXFP4 it hurts most where they are
-loudest). With
-GPTQ, the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the
+loudest). With GPTQ, the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the
 gain grows with how uneven the inputs are (rank correlation 0.71 and 0.67). Summed over
 tensors, the largest drop is on down_proj, whose inputs are the most uneven: about fourfold for
-int4. A 32-wide
-rotation, matched to MXFP4's scale block, does no better under RTN, so here the MXFP4 loss is not
+int4. A 32-wide rotation, matched to MXFP4's scale block, does no better under RTN, so here the MXFP4 loss is not
 about mixing across scale blocks; [BRQ](https://arxiv.org/abs/2511.04214) reports that block-wise
 rotation rescues MXFP4 in a setting that also quantizes activations, which this post does not.
 
@@ -253,12 +249,11 @@ follows the outliers.
 
 Rotation plus GPTQ is known; what this post adds is the chain on one model and one harness: where
 Gemma 4 12B loses its 4-bit points (the key and value projections, a few loud input channels), that
-rotation alone hurts while rotation plus GPTQ is the best row in both int4 group 128 and MXFP4,
+rotation alone hurts while rotation plus GPTQ is the lowest-KL row in both int4 group 128 and MXFP4,
 per-tensor evidence for why, and that on KL the result beats Google's own QAT checkpoint re-quantized to
 the same bits, all on one TPU v5e in JAX. What is measured and what is inferred: the localization,
 the cause and every KL and MMLU-Pro row are measured end to end; why the rotation needs GPTQ is
-read from local errors. What this does not
-cover: other models, 4-bit activations, and AWQ or GPTQ variants beyond the ones here.
+read from local errors. What this does not cover: other models, 4-bit activations, and AWQ or GPTQ variants beyond the ones here.
 
 The rotation is not free at serving time. Its transpose has to be applied to the activations of
 every rotated layer at every decode step, unless it can be folded into the previous layer. On a
