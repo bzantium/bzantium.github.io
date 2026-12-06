@@ -76,7 +76,7 @@ the format; the methods come in the next post.
 Gemma 4 12B's bf16 weights (22.2 GiB) do not fit the chip's 15.75 GiB, so I kept them in host RAM
 and streamed them through the TPU one layer at a time, quantizing each layer on the way in. Quality
 is the KL divergence from the bf16 model's next-token distribution to the quantized model's, on 64
-chat conversations in Gemma 4's chat template (16 pick the frontier, the other 48 score it); it
+chat conversations in Gemma 4's chat template (settings are picked on 16 of them and scored on the other 48); it
 moves before accuracy does and ranks configurations the way MMLU-Pro does. MMLU-Pro is a fixed
 2,500-question subset, scored zero-shot by answer-letter log-probability, which resolves gaps of
 about 1.5 points. The full method, including why chat text and not WikiText, is in
@@ -220,12 +220,12 @@ per-block partial sums inside the matmul, without ever writing out the dequantiz
 
 For serving on this v5e today, that leaves a plain recipe: int4 storage at block 32, with a scale
 that has mantissa bits, applied to per-block partial sums rather than by dequantizing first. It
-pays for what the chip runs: int4 is the only 4-bit type v5e stores natively, and its element costs
-enough quality that this recipe lands at MXFP4's KL, where E2M1 or NF4 codes at the same bits would
-come closer to bf16. What this doesn't cover: 4-bit activations and arithmetic, other models, and
-methods beyond round-to-nearest.
+pays for what the chip runs: int4 is the only 4-bit type v5e stores natively, and the int4 element, not the
+scale, costs enough quality that this recipe lands at MXFP4's KL, where E2M1 or NF4 codes at the
+same bits would come closer to bf16.
 
-So the format alone does not close the gap to bf16. The next post holds the format fixed and looks
+This covers weights only, with round-to-nearest, on one model. The format alone does not close the
+gap to bf16; the next post holds the format fixed and looks
 inside the model, at where the lost points go and whether a fix aimed there wins them back.
 
 The code and the commands to rerun every number are in
