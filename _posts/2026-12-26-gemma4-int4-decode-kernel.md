@@ -63,10 +63,9 @@ How I measured: Gemma 4 12B-it in Tunix (Google's JAX library for LLM post-train
 includes Gemma 4) with its sliding-window KV cache, the whole model resident on one v5e, every linear layer in one format, a 256-token prompt and 128 greedy tokens,
 median of 3 runs after a warm-up (spread under 0.2%), jax 0.11.2. Speed depends on the format and
 shapes, not on the code values, so the speed runs use round-to-nearest codes of the real weights.
-The kernel reproduces the XLA path's outputs on the same codes: in full-sequence passes over
-24,954 tokens of chat text, KL 0.0021 and 98.8% identical greedy tokens, about as close as the XLA
-path is to a rebuild of itself (0.0018, 98.7%). The rotation's timing pairs, the per-shape tables,
-the 8k runs and the checks are in the repo.
+On the same codes, the kernel's outputs are as close to the XLA path's as XLA's are to a rebuild
+of itself. That check, the rotation's timing pairs, the per-shape tables and the 8k runs are in the
+repo.
 
 ## A kernel that unpacks where the weights land
 
@@ -132,19 +131,20 @@ per-matmul benchmark this took the model sum from about 29 to 24.4 ms.
 a layer took several grid steps along its input dimension, each with its own loads and bookkeeping.
 Larger blocks were held back by the scales: Pallas wants each block of an array to have a multiple
 of 8 rows (or all of them), and with one scale row per 128 weight rows, a block of 3,840 weight rows
-needs 30 scale rows, which is neither. I reshaped the scale array so that each grid step's scales
-form their own slab, loaded whole, so the rule no longer applies to them and any block size fits.
+needs 30 scale rows, which is neither. I stored the scales as one separate slab per grid step;
+a block that is a whole slab is always legal, so any block size fits.
 Then each step could take 3,840 or 4,096 input rows: the whole input for the attention layers
-(the model's hidden size is 3,840), a half or a quarter for the two widest (8,192 and 15,360). The benchmark sum fell to 21.0 ms, 1.12x int8.
+(the model's hidden size is 3,840), a half or a quarter for the two widest (8,192 and 15,360).
+The benchmark sum fell to 21.0 ms, now ahead of int8.
 
 ## A benchmark that saw a wall
 
-Then the gains stopped. Swapping the operands, so the weight block streams through the MXU as the
-left side, was slower on every shape. Storing the zero point in 8 bits, as Part 2's recipe does,
+Then the gains stopped. Putting the weight on the other side of the matmul (computing the
+transposed product) was slower on every shape. Storing the zero point in 8 bits, as Part 2's recipe does,
 and forming s × (z + 128) in the kernel gained less than the 8% by which timings of one version
 vary from process to process; I kept it. I had set a stop rule before starting: two steps in a row
-with no measurable gain end the search. It ended there, with the final kernel at 1.10x int8 on the
-benchmark.
+with no measurable gain end the search. It ended there. Timed again in three separate processes,
+the final kernel stood at 1.10x int8 on the benchmark.
 
 At that point the benchmark told a discouraging story: 1.10x int8, against an ideal of 1.67x. A
 diagnostic run that timed the unpack alone and, separately, the matmuls on an already unpacked
@@ -201,7 +201,7 @@ With one scale per output column and no blocks, XLA alone already decodes int4 i
 batch 8, as fast as my kernel with blocks. So I ran Part 2's method, GPTQ with the Hadamard
 rotation, at per-channel scales and measured it the way Part 2 did, by the KL divergence of the
 model's next-token distribution from bf16 on chat text: 0.064, against 0.046 at group 128, 40%
-further from bf16 and outside the recipe's confidence interval. Through the kernel, per channel is
+further from bf16 and outside the 95% interval of the recipe's KL. Through the kernel, per channel is
 only 1.5% faster than group 128 (12.12 vs 12.31 ms at batch 1). The blocks cost almost nothing once
 the kernel handles them, and they keep Part 2's quality.
 
