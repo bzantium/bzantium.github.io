@@ -37,7 +37,7 @@ generic rotation wins in both formats, and the cause I found is what explains it
 > - **Why:** rotation alone makes rounding error worse; it helps GPTQ most on exactly the tensors
 >   with the loudest channels, because it spreads them so GPTQ's error compensation can work.
 >- **Light training on top hurt.** Block-AP, started from GPTQ plus rotation, lowered its own
->   per-layer loss and tripled the KL (0.044 to 0.149).
+>   per-layer loss and tripled the KL (0.046 to 0.154).
 
 ## Two formats you can't change, five and six points lost
 
@@ -224,7 +224,8 @@ quantizer so the layer's output matches the bf16 layer, keeping the result a pla
 model at the same size. Each layer stops when the loss on held-out calibration windows stops
 improving, and keeps its starting weights if training never helps.
 
-It made the model worse. KL went from 0.044 to 0.149 and MMLU-Pro from 56.4 to 54.6. Training only
+It made the model worse. KL went from 0.046 to 0.154 and MMLU-Pro from 56.4 to 54.6 (a drop of 1.8 points, outside the
+noise). Training only
 took hold in the second half of the network: the first 20 layers kept their GPTQ weights, and
 layers 20 to 46 cut their held-out loss by 2 to 32%. Those are the layers whose output error is in
 the hundreds, because the loss sums squared error over the whole residual stream, and the residual
