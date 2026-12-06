@@ -4,7 +4,7 @@ subtitle: "Part 2's int4 group-128 recipe for Gemma 4 12B through XLA and throug
 description: "On a TPU v5e, int4 Gemma 4 12B decodes slower than int8 through XLA. A fused Pallas kernel makes it 1.68x faster than int8 and doubles the batch at 8k."
 date: 2026-12-26 15:00:00 +0900
 image: /img/posts/20261226/cover.png
-image_alt: "Two conveyor belts carry the same small packed parcels. On the upper belt they pile up before an unpacking station and only a few large boxes leave it; on the lower belt they flow evenly into a compute block that unpacks them inside, and full-size boxes leave at an even pace."
+image_alt: "Two conveyor belts carry the same small packed parcels. On the upper belt a separate unpack station turns them into big boxes that crowd the belt before a compute block; on the lower belt the parcels go straight into one compute block with the unpack inside it, and finished boxes leave at an even pace."
 tags: [TPU, JAX, Pallas, Quantization, Gemma]
 ---
 [Part 2](/posts/gemma4-4bit-outliers-rotation/) ended with a recipe for 4-bit Gemma 4 12B-it:
@@ -22,17 +22,17 @@ token at batch 1. int8 with one scale per output channel took 20.66 ms. The 4-bi
 half of int8's weight bytes, decoded at 0.58x int8's speed.
 
 This post is how I got it to 12.31 ms: a Pallas kernel that unpacks the 4-bit codes and applies
-the block scales inside the chip's on-chip scratch memory, two changes that made it fast, the dead ends,
-and the measurement that misled me on the way. Then what the online rotation costs on top, what
+the block scales inside the chip's on-chip scratch memory, the two changes that sped it up, and the
+benchmark that misled me on the way. Then what the online rotation costs on top, what
 half the bytes buy in memory, and whether the group-128 blocks were worth keeping at all.
 
 > **TL;DR: int4 group 128 for Gemma 4 12B on one TPU v5e, decode**
-> - **Through XLA, Part 2's format is slower than int8:** 35.54 vs 20.66 ms per token at batch 1.
->   The per-block scale and zero point are the cost, not the 4-bit bytes.
+> - **Through XLA, Part 2's format is slower than int8:** 35.54 vs 20.66 ms per token at batch 1,
+>   mostly because of the per-block scale and zero point.
 > - **A fused Pallas kernel makes it 1.68x faster than int8** at batch 1 (12.31 ms) and 1.47x at
->   batch 8. 1.68x is the ratio of the bytes each step reads: the kernel reads HBM as fast as int8 does.
-> - **Unpack with the exponent trick.** OR each 4-bit code into the low bits of the bfloat16 number
->   128.0 and the result is 128 + code, with no conversion instruction. The 128 folds into the zero point.
+>   batch 8. That is the ratio of the bytes each step reads: the kernel reads HBM as fast as int8 does.
+> - **Unpack with the exponent trick:** OR each 4-bit code into the bits of the bfloat16 number 128.0
+>   and the result is 128 + code, with no conversion instruction.
 > - **The online rotation costs 1.1%** of a decode step at batch 1 and nothing measurable at batch 8.
 > - **Half the bytes double the batch:** 4.8 GiB more HBM for the KV cache, 16 sequences at 8k
 >   context instead of 8, 494 tokens/s instead of 258.
@@ -44,17 +44,18 @@ per weight. A v5e moves 819 GB/s from HBM and multiplies at 197 TFLOP/s in bf16,
 bound by memory by a wide margin: the time is about the bytes read divided by the bandwidth. I
 counted those bytes for Gemma 4 12B. The linear layers hold 10.9 billion weights; the embedding,
 which doubles as the output head, holds another 1.0 billion and stays in bf16 in every format here.
-With int8 per channel a step reads 12.03 GiB. With int4 group 128 (a bf16 scale and a 4-bit zero
-point per block) it reads 7.15 GiB, a quarter of that the bf16 head. The ratio is 1.68. That is
-the most int4 can gain over int8 at equal bandwidth, and the number the rest of the post measures
-against.
+With int8 per channel a step reads 12.03 GiB. With int4 group 128, stored as my kernel stores it
+(a bf16 scale and an 8-bit zero point per block), it reads 7.19 GiB. Both totals include the same
+1.88 GiB bf16 head, which is why the ratio is 1.67 and not 2. That is the most int4 can gain over
+int8 at equal bandwidth, and the number the rest of the post measures against.
 
-XLA, the compiler behind JAX, gets nowhere near it. Its trouble is the block. With one scale per
-output channel, the scale multiplies the finished output column and costs almost nothing. With a
-scale and zero point every 128 rows, XLA either dequantizes the weight to bf16 first and then
-multiplies, or runs one small matmul per block and scales each partial result. I timed both, with
-the batch-1 input as is and padded to 8 rows, and kept the fastest per layer shape. That best
-case is the 35.54 ms above.
+XLA, the compiler behind JAX, gets nowhere near it, and most of its trouble is the block. With one
+scale per output channel, the scale multiplies the finished output column and costs almost nothing:
+the same int4 weights with per-channel scales decode in 16.47 ms at batch 8 through XLA, against
+35.21 ms with group-128 blocks. With a scale and zero point every 128 rows, XLA either dequantizes
+the weight to bf16 first and then multiplies, or runs one small matmul per block and scales each
+partial result. I timed both on each layer shape, with the batch-1 input as is and padded to 8 rows,
+and used the fastest per shape in the model. That is the 35.54 ms above.
 
 ## A kernel that unpacks where the weights land
 
@@ -76,17 +77,19 @@ The first version unpacked the obvious way: shift and mask each code out of its 
 to a float, then to bf16. The Pallas TPU documentation is plain that "the hardware generally only
 supports elementwise computation using 32-bit types", so every code went through 32-bit integer
 and float instructions before reaching the MXU. To compare versions quickly I timed each layer
-shape alone, summed over the model's 48 layers. On that per-matmul benchmark the first version
-took about 29 ms per token: faster than XLA's best group-128 path (42 ms) and slower than int8
+shape alone, summed over the model's 48 layers. These sums run higher than the real decode step,
+and I took them only as a way to rank versions. On that per-matmul benchmark the first version
+took about 29 ms per token: faster than XLA's fastest group-128 path (42 ms) and slower than int8
 (23 ms).
 
-## Two changes that made it fast
+## Build the float from bits, load whole inputs
 
 **Unpack with the exponent trick.** A bfloat16 number has 7 mantissa bits. Between 128 and 256 its
 spacing is exactly 1, so the bit pattern 0x4300 is 128.0 and 0x4300 OR q is 128 + q for any q from 0
 to 15. A 32-bit word holds two bf16 values, so one AND, one OR and one shift pull two codes into
 two finished bf16 numbers, read as bf16 with a bitcast that costs nothing. The extra 128 joins the
-zero point: the kernel subtracts s × (z + 128) instead of s × z, computed once per block.
+zero point: the kernel subtracts s × (z + 128) instead of s × z, computed once per block from the
+stored 8-bit zero point.
 
 <span class="only-light"><img src="/img/posts/20261226/p3_unpack.png" alt="A 32-bit word holds eight 4-bit codes, four in each 16-bit half. Masking the low 4 bits of each half and ORing in 0x4300 gives two bfloat16 numbers whose bits read 128.0 plus the code, so a bitcast turns two codes into 128 + code 0 and 128 + code 1 without any conversion instruction." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261226/p3_unpack-dark.png" alt="A 32-bit word holds eight 4-bit codes, four in each 16-bit half. Masking the low 4 bits of each half and ORing in 0x4300 gives two bfloat16 numbers whose bits read 128.0 plus the code, so a bitcast turns two codes into 128 + code 0 and 128 + code 1 without any conversion instruction." loading="lazy"></span>
 
@@ -122,16 +125,14 @@ block sizes legal. I stored the scales split by grid step instead, one slab per 
 size fits. Then each step could take 3,840 or 4,096 input rows: the whole input for most layers, a
 half or a quarter for the two widest. The benchmark sum fell to 21.0 ms, 1.12x int8.
 
-## The dead ends, and a benchmark that misled me
+## A benchmark that saw a wall at 1.12x
 
-Then the gains stopped. Storing the zero point as 8 bits and forming s × (z + 128) in the kernel
-gained 3 to 5% on some shapes, inside the 8% spread between processes. A third weight buffer, so
-the next block loads while two are in use, does not exist in this version of Pallas for TPU: only
-one or two buffers are supported. Feeding the weight as the streamed side of the matmul (computing
-the transpose) was slower on every shape. I had set a stop rule before starting: two changes in a
-row under the run-to-run spread end the search. It ended there.
+Then the gains stopped. Computing the transposed product was slower on every shape, and storing
+the zero point as 8 bits, which I kept because it costs nothing, gained less than the 8% spread
+between processes. I had set a stop rule before starting: two steps in a row with no measurable
+gain end the search. It ended there.
 
-At that point the benchmark told a discouraging story. 1.12x int8, against an ideal of 1.68x. A
+At that point the benchmark told a discouraging story. 1.12x int8, against an ideal of 1.67x. A
 diagnostic run that timed the unpack alone and the matmuls alone on a constant block said the
 matmul itself took longer than reading the 4-bit bytes would. I wrote in my notes that the MXU was
 the wall at batch 1 to 8, and that only a different kind of kernel, one that skips the matrix unit,
@@ -139,22 +140,18 @@ could go further.
 
 Then I put the kernel into the whole model.
 
-<span class="only-light"><img src="/img/posts/20261226/p3_decode.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, the ratio of the bytes each reads), and 12.45 ms with Part 2's online rotation." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261226/p3_decode-dark.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, the ratio of the bytes each reads), and 12.45 ms with Part 2's online rotation." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261226/p3_decode.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with Part 2's online rotation." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261226/p3_decode-dark.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with Part 2's online rotation." loading="lazy"></span>
 
-12.31 ms per token at batch 1, 1.68x int8: the bytes ratio, to the second decimal. Both models
+12.31 ms per token at batch 1, 1.68x int8: the bytes ratio of 1.67, within half a percent. Both models
 read about 626 GB/s of weights in a decode step, 77% of the chip's 819, so the kernel was not
 stuck on the MXU at all; it was reading HBM as fast as XLA's int8 matmul does. The microbenchmark
 had priced both too slow, the kernel far more so: its sum for the kernel's matmuls alone (21.0 ms)
 was 70% above the kernel's whole decode step, attention and output head included. The gain over
 int8 it projected, 12%, was a sixth of the real 68%.
 
-I checked the harness rather than the kernel. The benchmark stacked one shape's weights and ran
-them in a loop; timed instead as separate arrays one after another, the same matmuls gave 1.51x.
-Each standalone call also carries a fixed cost of 0.02 to 0.04 ms that a fused decode step does not
-pay, and taking it out does not fix the ranking. I don't yet know why the standalone timings are
-so far off for the kernel. What I know is which number to trust: the two changes above won on the
-benchmark, but how much each was worth in the model I can only say for the end point. The "MXU
-wall" went out of my notes.
+Why the standalone timings are so far off for the kernel is still an open question in the repo.
+What I know is which number to trust: the two changes above won on the benchmark, but how much each
+was worth in the model I can only say for the end point. The "MXU wall" went out of my notes.
 
 The full results, at batch 1 and 8, with the HBM each model occupies after loading:
 
@@ -165,17 +162,15 @@ The full results, at batch 1 and 8, with the HBM each model occupies after loadi
 | int4 group 128, kernel | 12.31 | 16.75 | 7.21 |
 | int4 group 128, kernel + rotation (Part 2's recipe) | 12.45 | 16.69 | 7.22 |
 
-At batch 8 the kernel is 1.47x int8. Per token of output it is cheaper still: 8 tokens in 16.75 ms
-is 2.1 ms each.
+At batch 8 the kernel is 1.47x int8.
 
 ## The rotation's bill
 
 Part 2's recipe rotates four inputs per layer at every step (the attention input, the attention
 output projection's input, the MLP input and the down projection's input), each with a block
 Hadamard transform. I had planned to fuse the rotation into the kernel's first step if it cost
-more than 5% of a decode step. Run as its own operation, in three paired rebuilds of the same
-model with and without it, it cost 1.1% at batch 1 (12.33 to 12.47 ms) and nothing measurable at
-batch 8. It stays a separate op. The recipe from Part 2 runs at 12.45 ms per token, 1.66x int8.
+more than 5% of a decode step. Run as its own operation, it cost 1.1% at batch 1 and nothing
+measurable at batch 8. It stays a separate op. The recipe from Part 2 runs at 12.45 ms per token, 1.66x int8.
 
 ## What half the bytes buy in memory
 
@@ -187,24 +182,26 @@ and decodes 494 tokens/s, 1.9x.
 
 ## Were the blocks worth keeping?
 
-There is a simpler 4-bit format: one scale per output channel, no blocks, which XLA already
-handles well. At batch 8 it decodes in 16.47 ms through plain XLA, as fast as my kernel with
-blocks. If quality were free, plain XLA would do at that batch.
+There is a simpler 4-bit format: one scale per output channel, no blocks. At batch 8 it decodes in
+16.47 ms through plain XLA, as fast as my kernel with blocks; at batch 1 XLA compiles it to 21.19 ms,
+no faster than int8, where the kernel takes 12.31. If quality were free, plain XLA would do at
+batch 8.
 
-It isn't free. I ran Part 2's best method, GPTQ with the Hadamard rotation, at per-channel scales
+It isn't free. I ran Part 2's method, GPTQ with the Hadamard rotation, at per-channel scales
 and measured it the way Part 2 did, by the KL divergence of the model's next-token distribution
 from bf16 on chat text: 0.064, against 0.046 for the same method at group 128, 40% further from
 bf16 and outside the recipe's confidence interval. Through the kernel, per channel is only 1.5%
 faster than group 128 (12.12 vs 12.31 ms). So the blocks cost almost nothing once the kernel
 handles them, and what the kernel buys at batch 8 is Part 2's quality at per-channel speed.
 
-How it was measured: Gemma 4 12B-it in Tunix with its sliding-window KV cache, the whole model
+How it was measured: Gemma 4 12B-it in Tunix (Google's JAX library for LLM post-training, which includes Gemma 4) with its sliding-window KV cache, the whole model
 resident on one v5e, every linear layer in one format, a 256-token prompt and 128 greedy tokens,
 median of 3 runs after a warm-up (spread under 0.2%), jax 0.11.2. Speed depends on the format and
 shapes, not on the code values, so the speed runs use round-to-nearest codes of the real weights.
 The kernel reproduces the XLA path's outputs on the same codes: in full-sequence passes over
 24,954 tokens of chat text, KL 0.0021 and 98.8% identical greedy tokens, about as close as the XLA
-path is to a rebuild of itself (0.0018, 98.7%). The per-shape tables, the 8k runs and the checks are in the repo.
+path is to a rebuild of itself (0.0018, 98.7%). The rotation's timing pairs, the per-shape tables,
+the 8k runs and the checks are in the repo.
 
 ## What int4 buys on a v5e
 
