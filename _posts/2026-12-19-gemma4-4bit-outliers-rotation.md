@@ -89,7 +89,7 @@ dominates the layer's output error.
 
 <span class="only-light"><img src="/img/posts/20261219/p2_mechanism.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the one channel with large activations carries most of the output error." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_mechanism-dark.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the one channel with large activations carries most of the output error." loading="lazy"></span>
 
-I tested three causes the same way on every tensor, on cached calibration inputs, protecting the
+I tested three causes on every tensor, on cached calibration inputs, protecting the
 same number of weights each time: (a) keep the weight rows of the top 1% of input channels by
 activation size exact, (b) keep the same number of weights exact in the blocks with the largest
 weights, (c) for MXFP4, replace the power-of-two scale with an exact one. For int4, (a) removes 56%
@@ -147,18 +147,18 @@ temporaries passed 47 GB. The quantized weights now go to a packed 4-bit store i
 byte per weight.
 
 Then the obvious question: do the fixes stack with GPTQ? The targeted fix stacks (GPTQ plus exact
-rows for the top 1%). So does the rotation: rotate the weights, rotate the Hessian the same way
+rows for the top 1%). So does the rotation: rotate the weights, rotate the Hessian to match
 (RᵀHR), and run GPTQ in the rotated basis. That pairing is not mine. QuIP introduced rotation
 before GPTQ-style rounding, QuaRot made it a Hadamard rotation, and for MXFP4,
 [MR-GPTQ](https://arxiv.org/abs/2509.23202) pairs GPTQ with block-wise Hadamard transforms. What I
 wanted to know was whether it beats a fix aimed at the measured cause, in both formats, on this
 model. The first GPTQ plus rotation run came out
 NaN. On a TPU, a float32 matmul runs by default as passes in bf16, and the rotated 15,360 x 15,360
-Hessian lost the positive definiteness the Cholesky needs. The same default touched every float32
+Hessian lost the positive definiteness the Cholesky needs. That default touched every float32
 matmul in the quantization code, so I set the quantization math to full precision and reran every
 GPTQ and AWQ row. GPTQ moved by under 0.003 KL; the numbers above are the reruns.
 
-Here are the stacked rows. The int4 table also has Google's QAT checkpoint of the same model,
+Here are the stacked rows. The int4 table also has Google's QAT checkpoint of this model,
 trained for int4 at block 32 and re-quantized here to int4 group 128 with RTN:
 
 | int4 group 128 (4.156 bits) | KL | MMLU-Pro |
@@ -260,7 +260,5 @@ The code and the commands to rerun every number are in
 - [AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978)
 - [QuIP: 2-Bit Quantization of Large Language Models With Guarantees](https://arxiv.org/abs/2307.13304)
 - [QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs](https://arxiv.org/abs/2404.00456)
-- [SpinQuant: LLM Quantization with Learned Rotations](https://arxiv.org/abs/2405.16406)
 - [Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization](https://arxiv.org/abs/2509.23202) (MR-GPTQ)
-- [Block Rotation is All You Need for MXFP4 Quantization](https://arxiv.org/abs/2511.04214)
 - [EfficientQAT: Efficient Quantization-Aware Training for Large Language Models](https://arxiv.org/abs/2407.11062) (Block-AP)
