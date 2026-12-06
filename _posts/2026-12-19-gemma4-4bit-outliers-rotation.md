@@ -17,8 +17,9 @@ It lives in a few input channels whose activations are far larger than the rest.
 a direct fix, keep the weights that meet those channels exact, and under plain rounding it beat
 the generic fixes. The textbook answer to outliers, a Hadamard rotation that spreads them out, did
 surprisingly little on its own: a sliver better for int4, worse for MXFP4. Then I put GPTQ
-underneath, and the same rotation became the fix that keeps the model closest to the original in
-both formats. The cause I had found is what explains that turn.
+underneath, and the same rotation became the fix that keeps the model's predictions closest to the
+original in both formats, though on a benchmark all the 4-bit fixes land within noise of each other.
+The cause I had found is what explains that turn.
 
 > **TL;DR: where Gemma 4 12B loses its 4-bit points, and what brings it closest back**
 > - **The cause:** a few input channels carry activations tens to thousands of times the median,
@@ -137,7 +138,7 @@ rotated Hessian indefinite, so every GPTQ and AWQ row here was rerun with the qu
 math at full precision (`precision=HIGHEST`).
 
 Then the obvious question: do the fixes stack with GPTQ? The targeted fix stacks (GPTQ plus exact
-rows for the top 1%, the middle size). So does the rotation: rotate the weights, rotate the Hessian to match
+rows for the top 1%, the middle size, which costs a little more than the format's bits). So does the rotation: rotate the weights, rotate the Hessian to match
 (RᵀHR), and run GPTQ in the rotated basis. That pairing is not mine. QuIP introduced rotation
 before GPTQ-style rounding, QuaRot made it a Hadamard rotation, and for MXFP4,
 [MR-GPTQ](https://arxiv.org/abs/2509.23202) pairs GPTQ with block-wise Hadamard transforms. What I
@@ -177,7 +178,7 @@ the MXFP4 targeted stack sits a little above the rotation without a resolved lea
 resolved lead is AWQ's over plain GPTQ and over the re-quantized QAT checkpoint. So what the
 rotation buys is a model closer to the original, not a measurably better score.
 
-## Why GPTQ makes the rotation pay off
+## Why GPTQ changes what the rotation does
 
 Picture one block of weights fed by a few loud channels. GPTQ rounds the block one row at a time
 and pushes each row's rounding error onto the rows not yet rounded, so the errors cancel in the
@@ -204,13 +205,11 @@ Aimed straight at the loud channels, the targeted fix beats every generic one as
 weights are rounded independently. Once GPTQ cancels rounding error across rows, the generic
 rotation comes out closest on KL, because it turns a few loud channels into many quiet ones.
 
-- **If you quantize Gemma 4 with GPTQ into int4 group 128 or MXFP4, rotate first.** It costs no
-  stored bits and roughly halves int4's KL, though on MMLU-Pro it is within noise of the other
-  fixes. Without GPTQ it barely helps int4 and hurts MXFP4.
+- **If you quantize Gemma 4 with GPTQ and want the model closest to the original, rotate first.**
+  It costs no stored bits and roughly halves int4's KL. On MMLU-Pro it is within noise of the other
+  fixes, and AWQ scores slightly higher on int4. Without GPTQ it barely helps int4 and hurts MXFP4.
 - **If you can't run GPTQ, keep the outlier rows exact.** The top 0.5% of input channels per
-  tensor costs 0.06 bits and beats AWQ and rotation without GPTQ.
-- **Check a diagnosis end to end before acting on it.** Local error found the cause, but it also
-  ranked the query projection first, and restoring q did almost nothing.
+  tensor costs 0.06 bits and comes closer to bf16 than AWQ or rotation.
 
 Rotation plus GPTQ is known; what this post adds is the chain on one model, on one TPU v5e in
 JAX: where Gemma 4 12B loses its 4-bit points, why, and why the rotation needs GPTQ to pay off.
