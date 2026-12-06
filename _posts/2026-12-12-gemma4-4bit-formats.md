@@ -241,17 +241,15 @@ speed, and whatever it saves in silicon is not worth the quality it costs here. 
 that matters as much as the format is the one that applies the scale: a path that multiplies
 per-block partial sums inside the matmul, without ever writing out the dequantized weight.
 
-For serving on this v5e today, that leaves a plain recipe: int4 storage, small blocks, a scale with
-mantissa bits, applied to per-block partial sums rather than by dequantizing first. It trades some
-quality for what the chip runs: int4 is the only 4-bit type v5e stores natively, while E2M1 or NF4
-codes, closer to bf16 at the same bits, would need a lookup. What this doesn't cover: 4-bit
-activations and arithmetic, other models, and methods beyond round-to-nearest.
+For serving on this v5e today, that leaves a plain recipe: int4 storage at block 32, with a scale
+that has mantissa bits, applied to per-block partial sums rather than by dequantizing first. It
+pays for what the chip runs: int4 is the only 4-bit type v5e stores natively, and its element costs
+enough quality that this recipe lands at MXFP4's KL, where E2M1 or NF4 codes at the same bits would
+come closer to bf16. What this doesn't cover: 4-bit activations and arithmetic, other models, and
+methods beyond round-to-nearest.
 
-So the answer for a v5e today is that recipe: the format the chip can store and apply cheaply,
-with a precise scale. What the format alone cannot do is close the gap to bf16; even the v5e
-recipe, int4 at block 32 with an E4M3 scale, sits at MXFP4's KL. The next post holds the format
-fixed and looks inside the model, at where the lost points go and whether a fix aimed there wins
-them back.
+So the format alone does not close the gap to bf16. The next post holds the format fixed and looks
+inside the model, at where the lost points go and whether a fix aimed there wins them back.
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemma-qwix-v5e#reproduce).
