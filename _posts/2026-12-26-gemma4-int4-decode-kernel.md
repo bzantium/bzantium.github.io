@@ -127,20 +127,20 @@ It prints `[135 131] [7 3]`, then 15 and 0, 9 and 1, 4 and 12: the codes back, w
 instruction. In the kernel the same lines run on whole blocks with `pltpu.bitcast`. On the
 per-matmul benchmark this took the model sum from about 29 to 24.4 ms.
 
-**Fewer, larger grid steps.** The first version cut every weight into blocks of 1024 by 2048, so
-a layer took several grid steps along its input dimension, each with its own loads and bookkeeping.
-Larger blocks were held back by the scales: Pallas wants each block of an array to have a multiple
-of 8 rows (or all of them), and with one scale row per 128 weight rows, a block of 3,840 weight rows
-needs 30 scale rows, which is neither. I stored the scales as one separate slab per grid step;
-a block that is a whole slab is always legal, so any block size fits.
-Then each step could take 3,840 or 4,096 input rows: the whole input for the attention layers
-(the model's hidden size is 3,840), a half or a quarter for the two widest (8,192 and 15,360).
+**Fewer, larger grid steps.** Each grid step loads one block of the weight, and every step costs
+its own loads and bookkeeping, so fewer, larger blocks are better. The scales limited how large.
+Pallas wants each block of an array to have a multiple of 8 rows (or all of them), and with one
+scale row per 128 weight rows, only blocks of a multiple of 1,024 weight rows, or the whole input,
+were legal. The MLP's down projection, 15,360 rows deep, went through in 15 steps of 1,024. I
+stored the scales as one separate slab per grid step instead (an extra leading dimension, so a step
+loads its scales as a whole array of its own, which is always legal), and any block size fit. Then
+each step could take 3,840 or 4,096 input rows: the whole input for the attention layers (the
+model's hidden size is 3,840), a half or a quarter for the two widest (8,192 and 15,360).
 The benchmark sum fell to 21.0 ms, now ahead of int8.
 
 ## A benchmark that saw a wall
 
-Then the gains stopped. Putting the weight on the other side of the matmul (computing the
-transposed product) was slower on every shape. Storing the zero point in 8 bits, as Part 2's recipe does,
+Then the gains stopped. Storing the zero point in 8 bits, as Part 2's recipe does,
 and forming s × (z + 128) in the kernel gained less than the 8% by which timings of one version
 vary from process to process; I kept it. I had set a stop rule before starting: two steps in a row
 with no measurable gain end the search. It ended there. Timed again in three separate processes,
