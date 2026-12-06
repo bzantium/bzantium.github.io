@@ -88,7 +88,7 @@ mean magnitude is 44 times the median channel's, and in the worst tensors 884 to
 rounding error on the weights that meet those channels gets multiplied by a large number, and it
 dominates the layer's output error.
 
-<span class="only-light"><img src="/img/posts/20261219/p2_mechanism.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the one channel with large activations carries most of the output error." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_mechanism-dark.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the one channel with large activations carries most of the output error." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261219/p2_mechanism.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_mechanism-dark.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span>
 
 I tested three causes on every tensor, on cached calibration inputs, protecting the
 same number of weights each time: (a) keep the weight rows of the top 1% of input channels by
