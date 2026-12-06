@@ -17,8 +17,9 @@ It lives in a few input channels whose activations are far larger than the rest.
 a direct fix, keep the weights that meet those channels exact, and under plain rounding it beat
 the generic fixes. The textbook answer to outliers, a Hadamard rotation that spreads them out, did
 surprisingly little on its own: a sliver better for int4, worse for MXFP4. Then I put GPTQ
-underneath, and the same rotation became the fix that keeps the model closest to the original in
-both formats. The cause I had found is what explains that turn.
+underneath, and the same rotation became the fix that keeps the model's predictions closest to the
+original in both formats, though on a benchmark all the 4-bit fixes land within noise of each other.
+The cause I had found is what explains that turn.
 
 > **TL;DR: where Gemma 4 12B loses its 4-bit points, and what brings it closest back**
 > - **The cause:** a few input channels carry activations tens to thousands of times the median,
@@ -44,7 +45,7 @@ The measurement is the first post's ([how it was measured](/posts/gemma4-4bit-fo
 the KL divergence from the bf16 model's next-token distribution on chat windows (settings are
 picked on 16 windows and scored on 48 others), and MMLU-Pro on 2,500 questions. KL decides the comparisons here, because MMLU-Pro at 2,500
 questions cannot resolve gaps under about 1.5 points, and most of the fixes below differ by about
-one. Plain round-to-nearest (RTN) costs about six MMLU-Pro points for int4 group 128 and five for
+one. (A difference is "resolved" when its 95% paired bootstrap interval excludes zero.) Plain round-to-nearest (RTN) costs about six MMLU-Pro points for int4 group 128 and five for
 MXFP4 (51.9 and 52.8 against 57.9), at KL 0.181 and 0.165. Every fix
 below that needs data calibrates on 128 windows of 2,048 tokens from C4, a web-text corpus that
 shares one 13-gram with the chat windows and none with MMLU-Pro. Everything ran on one Colab TPU
@@ -66,12 +67,10 @@ linear weights) recovers 37% of the int4 KL and 25% of MXFP4's, about six and fo
 byte share. The attention output projection (o) recovers about 2.5 times its share. down_proj, a
 quarter of the weights, recovers its share and no more.
 
-The query projection is the warning. I had first ranked the 288 linear tensors by local error
-(quantize only that tensor and measure its output error on calibration inputs), and by that
-measure q carries 36% of the int4 error from 8% of the weights. Restoring all of q end to end buys
-back under 5% of the KL, no more than its size. Local error still picks well enough to beat
-chance (the worst 2% of tensors recover 6.2 times their share for int4, 3.1 for MXFP4, against
-about 1 for random picks), but the map above comes from the end-to-end rows, not from local error.
+One detour is worth keeping. I had first ranked the tensors by local error (quantize one tensor,
+measure its own output error), and by that measure the query projection looked like the biggest
+culprit. Restoring it end to end bought back almost nothing. Local error is a good way to find
+candidates, but the map above comes from restoring tensors end to end.
 
 ## Why there: a few input channels with huge activations
 
@@ -84,14 +83,13 @@ dominates the layer's output error.
 
 <span class="only-light"><img src="/img/posts/20261219/p2_mechanism.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_mechanism-dark.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span>
 
-I tested three causes on every tensor, on cached calibration inputs, protecting the
-same number of weights each time: (a) keep the weight rows of the top 1% of input channels by
-activation size exact, (b) keep the same number of weights exact in the blocks with the largest
-weights, (c) for MXFP4, replace the power-of-two scale with an exact one. For int4, (a) removes 56%
-of the summed local error and (b) 11%; (a) wins on 287 of 288 tensors. For MXFP4, (a) removes 53%,
-(c) 41% and (b) 15%. Large weights are not the problem. Large activations are, and MXFP4 adds its
-scale rounding on top. Why the loss per byte then lands on the key and value projections rather
-than on down_proj, whose inputs are the most uneven, I did not pin down.
+To check that it is the activations and not the weights, I protected the same number of weights
+in two ways on every tensor: the rows that meet the loudest 1% of input channels, or the blocks
+with the largest weights. Protecting the loud-channel rows removed over half of the local error in
+both formats; protecting the largest weights removed a tenth to a sixth. Large weights are not the
+problem; large activations are, and MXFP4 adds the rounding of its power-of-two scale on top. Why
+the loss per byte then lands on the key and value projections rather than on down_proj, whose
+inputs are the most uneven, I did not pin down.
 
 ## Aim at the channels, and it beats the generic fixes
 
@@ -114,7 +112,7 @@ same budget of knobs, picked on the 16 pick windows.
 | fix, RTN underneath | int4 group 128 | MXFP4 |
 |---|---:|---:|
 | RTN alone | 0.181 | 0.165 |
-| keep whole tensors in bf16, at the same bits | 0.175 | 0.163 |
+| keep the most sensitive whole tensors in bf16, same bits | 0.175 | 0.163 |
 | Hadamard rotation | 0.171 | 0.226 |
 | AWQ | 0.098 | 0.126 |
 | exact rows, top 0.5% of channels (+0.06 bits) | **0.077** | **0.110** |
@@ -125,7 +123,7 @@ tensors in bf16 at the same bits by a wide margin. The rotation, the one I had p
 only a sliver and makes MXFP4 worse, even in its best setting on the pick windows.
 On MMLU-Pro, AWQ scores highest of the rows I ran there, within noise of the exact-rows fix.
 
-## GPTQ turns the contest around
+## With GPTQ underneath, the order changes
 
 The table leaves out the baseline most people actually use. GPTQ quantizes a tensor one input row
 at a time and, after each row, adjusts the rows not yet quantized to cancel the error it just made,
@@ -140,7 +138,7 @@ rotated Hessian indefinite, so every GPTQ and AWQ row here was rerun with the qu
 math at full precision (`precision=HIGHEST`).
 
 Then the obvious question: do the fixes stack with GPTQ? The targeted fix stacks (GPTQ plus exact
-rows for the top 1%, the middle size). So does the rotation: rotate the weights, rotate the Hessian to match
+rows for the top 1%, the middle size, which costs a little more than the format's bits). So does the rotation: rotate the weights, rotate the Hessian to match
 (RᵀHR), and run GPTQ in the rotated basis. That pairing is not mine. QuIP introduced rotation
 before GPTQ-style rounding, QuaRot made it a Hadamard rotation, and for MXFP4,
 [MR-GPTQ](https://arxiv.org/abs/2509.23202) pairs GPTQ with block-wise Hadamard transforms. What I
@@ -180,7 +178,7 @@ the MXFP4 targeted stack sits a little above the rotation without a resolved lea
 resolved lead is AWQ's over plain GPTQ and over the re-quantized QAT checkpoint. So what the
 rotation buys is a model closer to the original, not a measurably better score.
 
-## Why GPTQ makes the rotation pay off
+## Why GPTQ changes what the rotation does
 
 Picture one block of weights fed by a few loud channels. GPTQ rounds the block one row at a time
 and pushes each row's rounding error onto the rows not yet rounded, so the errors cancel in the
@@ -205,25 +203,23 @@ a setting that also quantizes activations, which this post does not.)
 The diagnosis did not pick the fix that ended up closest to the original model; it explained it.
 Aimed straight at the loud channels, the targeted fix beats every generic one as long as the
 weights are rounded independently. Once GPTQ cancels rounding error across rows, the generic
-rotation comes out ahead, because it turns a few loud channels into many quiet ones.
+rotation comes out closest on KL, because it turns a few loud channels into many quiet ones.
 
-- **If you quantize Gemma 4 with GPTQ into int4 group 128 or MXFP4, rotate first.** It costs no
-  stored bits and roughly halves int4's KL, though on MMLU-Pro it is within noise of the other
-  fixes. Without GPTQ it barely helps int4 and hurts MXFP4.
+- **If you quantize Gemma 4 with GPTQ and want the model closest to the original, rotate first.**
+  It costs no stored bits and roughly halves int4's KL. On MMLU-Pro it is within noise of the other
+  fixes, and AWQ scores slightly higher on int4. Without GPTQ it barely helps int4 and hurts MXFP4.
 - **If you can't run GPTQ, keep the outlier rows exact.** The top 0.5% of input channels per
-  tensor costs 0.06 bits and beats AWQ and rotation without GPTQ.
-- **Check a diagnosis end to end before acting on it.** Local error found the cause, but it also
-  ranked the query projection first, and restoring q did almost nothing.
+  tensor costs 0.06 bits and comes closer to bf16 than AWQ or rotation.
+- **On a TPU, run GPTQ's math at full precision.** The default float32 matmul runs as bf16 passes,
+  enough to turn the rotated Hessian indefinite and the whole run into NaN.
 
 Rotation plus GPTQ is known; what this post adds is the chain on one model, on one TPU v5e in
 JAX: where Gemma 4 12B loses its 4-bit points, why, and why the rotation needs GPTQ to pay off.
 
-Rotation plus GPTQ keeps every weight in 4 bits, but it is not free at serving time. In this recipe
-the rotation's transpose is applied to the input of every rotated tensor at every decode step. And
-the first post timed one decode-shaped matmul at int4 group 128 at 0.161 ms against 0.209 ms for
-bf16, with the per-block scales giving back much of int4's saving as XLA compiles them. How much of
-that a hand-written kernel wins back across the whole model, and what the online rotation costs on
-top, is the next post's question.
+Rotation plus GPTQ keeps every weight in 4 bits, but it is not free at serving time: the
+rotation's transpose has to be applied to the activations at every decode step, and the first post
+found int4 group 128 only a little faster than bf16 as XLA compiles it. What a hand-written kernel
+wins back, and what the online rotation costs on top, is the next post's question.
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemma-qwix-v5e#part-2-outliers-gptq-and-rotation).
