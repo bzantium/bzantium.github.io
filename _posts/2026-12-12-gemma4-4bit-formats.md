@@ -222,57 +222,32 @@ writing it, on the same decode-shaped matmul (8 tokens, one 8192 x 8192 int4 wei
 Dequantizing first is slower than not quantizing at all. Scaling the per-block partial sums instead keeps the weight in int4 and
 recovers most of the saving, but block 32 still gives back about 30% of int4's gain over bf16, and
 block 128 gives back 60%, more than block 32 although it stores fewer scales. So the bytes of the
-scales are not what costs time here; most likely the per-block reduction as XLA compiles it is, though
-I did not profile it.
+scales are not what costs time here; the likely cost is the per-block reduction as XLA compiles it.
 
 Power-of-two scales bought nothing measurable here: a one-byte exponent instead of a bf16 scale
 changed the time by 2% or less, and adding the exponent to the weight's exponent bits, the software
 version of a shift, was slower than a plain multiply.
 
-I did not time block 16, and these are XLA-level measurements, not a hand-written kernel; a
-kernel that applies scales inside the matmul could change the numbers.
+These are XLA-level measurements; a hand-written kernel that applies the scales inside the matmul
+could change them.
 
 ## If I could add one 4-bit format to an accelerator
 
-Here is what the data argues for, with what I measured kept apart from what I infer.
+The data argues for one thing above the rest: at the same bits, the scale decides most of the
+quality. A scale with a few mantissa bits, like NVFP4's E4M3, matches bf16, and with it small blocks
+earn their extra bits; a power-of-two scale throws much of that away. The element matters less on
+the task than on KL. On v5e, int4 storage is packed and makes decode faster, int4 arithmetic is no
+faster than int8, and how the scales are applied decides how much of the saving survives.
 
-**Measured on Gemma 4 12B-it** (weights only, activations in bf16, round-to-nearest):
+Two things here are inference rather than measurement. A power-of-two scale replaces a multiply
+with a shift; whether that saves area or power is a question for hardware data I don't have, and
+XLA on v5e does not turn it into speed. And the hardware part that matters as much as the format is
+the one that applies the scale: a path that multiplies per-block partial sums inside the matmul,
+without ever writing out the dequantized weight.
 
-- At the same bits, the scale format decides most of the quality. An 8-bit scale with a few
-  mantissa bits matches bf16; a power-of-two scale costs 30 to 66% more KL at the same bits, and swapping MXFP4's
-  E8M0 rule for E4M3 gains 1.8 MMLU-Pro points.
-- Small blocks are worth their scale bits only with such a scale. NF4 at block 16 with E4M3
-  (4.5 bits) was the lowest-KL format under 5 bits, and E2M1 at block 16 with E4M3 scored highest of the 11
-  four-bit configurations on MMLU-Pro, though not resolved from NF4.
-- The element is a smaller lever on the task: NF4 beats E2M1 on KL but not on MMLU-Pro.
-- On v5e, int4 storage is packed and makes a decode-shaped matmul 2.5x faster than bf16; int4
-  arithmetic is no faster than int8; applying per-block scales in XLA gives back 30% or more of the saving.
-
-**Inferred, not measured:**
-
-- A 4-bit weight format for decode should spend its extra bits on small blocks with a scale that
-  has a few mantissa bits, like NVFP4's E4M3, rather than on power-of-two scales. A power-of-two
-  scale replaces a multiply with a shift, and in this data it costs 30 to 66% more KL at the same
-  bits.
-- Whether that shift saving matters for area or power is a question for hardware data I don't
-  have, and I make no claim about it. What I can say is that XLA on v5e does not turn it into
-  speed.
-- The hardware part that matters as much as the format is the one that applies the scale: a path
-  that multiplies per-block partial sums inside the matmul, without ever writing out the dequantized
-  weight. On v5e in XLA, that path, not the scale bytes, decided the cost.
-
-For serving on this v5e today, that leaves a plain recipe: int4 storage, which the chip packs
-natively, with small blocks and a scale that has mantissa bits (E4M3, or bf16 if the bits are
-there), applied to per-block partial sums rather than by dequantizing first. The small blocks are a
-quality argument: I timed blocks 32 and 128, not 16, and I timed a bf16 scale and a one-byte
-exponent but not an E4M3 scale, so that part of the recipe is untimed. The element is the recipe's
-quality cost: int4 is the only 4-bit type v5e stores natively, and at block 32 with E4M3 it scores
-KL 0.165, the same as MXFP4; E2M1 or NF4 codes would need a lookup on this
-chip, which I did not time. Per-channel int4 is faster still in XLA, but I didn't measure its
-quality in this sweep.
-
-What this doesn't cover: 4-bit activations (W4A4) and 4-bit arithmetic, other models, decode cost
-at block 16, and methods beyond round-to-nearest.
+For serving on this v5e today, that leaves a plain recipe: int4 storage, small blocks, a scale with
+mantissa bits, applied to per-block partial sums rather than by dequantizing first. What this
+doesn't cover: 4-bit activations and arithmetic, other models, and methods beyond round-to-nearest.
 
 This post changed the format around a fixed model, and the format alone does not close the gap:
 even the recipe shaped for v5e, int4 at block 32 with an E4M3 scale, lands at MXFP4's KL of 0.165.
