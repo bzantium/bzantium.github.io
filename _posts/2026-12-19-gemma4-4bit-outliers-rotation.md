@@ -33,12 +33,10 @@ generic rotation wins in both formats, and the cause I found is what explains it
 > - **With GPTQ, rotate.** A block Hadamard rotation plus GPTQ has the lowest KL at the format's own
 >   bits in both formats: KL 0.046 for int4 group 128 (GPTQ alone 0.087) and 0.074 for MXFP4 (0.101),
 >   better than GPTQ plus the targeted fix, which also costs more bits. MMLU-Pro 56.4 and 54.8
->   against 57.9 for bf16, where the 4-bit fixes are mostly within noise of each other.
-> - **Why:** rotation alone makes rounding error worse; it helps GPTQ most on exactly the tensors
+>   against 57.9 for bf16, where the 4-bit fixes are mostly within noise of each other (AWQ scores
+>   slightly higher on int4).
+> - **Why:** rotation alone barely helps int4 and hurts MXFP4; it helps GPTQ most on exactly the tensors
 >   with the loudest channels, because it spreads them so GPTQ's error compensation can work.
-> - **Light training on top hurt.** Block-AP, started from GPTQ plus rotation, lowered every
->   layer's own loss and still raised the KL, from 0.046 to 0.072 at the gentler of two learning
->   rates.
 
 ## Two formats you can't change, five and six points lost
 
@@ -98,13 +96,14 @@ activation size exact, (b) keep the same number of weights exact in the blocks w
 weights, (c) for MXFP4, replace the power-of-two scale with an exact one. For int4, (a) removes 56%
 of the summed local error and (b) 11%; (a) wins on 287 of 288 tensors. For MXFP4, (a) removes 53%,
 (c) 41% and (b) 15%. Large weights are not the problem. Large activations are, and MXFP4 adds its
-scale rounding on top.
+scale rounding on top. Why the loss per byte then lands on the key and value projections rather
+than on down_proj, whose inputs are the most uneven, I did not pin down.
 
 ## Aim at the channels, and it beats the generic fixes
 
 That diagnosis suggests a direct fix: store the weight rows that meet the loudest input channels
-exactly, in bf16, and quantize the rest of the block without them, so they no longer set its scale
-or eat its rounding error. It costs bits (a kept weight takes 16 bits instead of 4), so I ran it
+exactly, in bf16, and quantize the rest of the block without them, so their rounding error is no longer
+multiplied by the loud activations. It costs bits (a kept weight takes 16 bits instead of 4), so I ran it
 at three sizes, the top 0.5%, 1% and 2% of input channels per tensor. It differs from AWQ, which
 also looks at activation sizes, in what it does with them: AWQ multiplies each weight row by a
 searched power of its channel's activation size before rounding and divides it back out after, so
@@ -129,9 +128,10 @@ same budget of knobs, picked on the 16 pick windows.
 The table uses the smallest size, the one closest to equal bits. Under RTN the targeted fix beats
 AWQ and rotation in both formats with resolved paired differences, and it beats keeping whole
 tensors in bf16 at the same bits by a wide margin. The rotation (picked on the pick windows: all
-inputs for int4, only the query, key and value inputs for MXFP4) does almost nothing for int4 and
-makes MXFP4 worse. My prediction had rotation second; it came last. On MMLU-Pro, AWQ is the
-strongest of these (56.7 for int4 group 128 and 54.2 for MXFP4, against 51.9 and 52.8 under RTN).
+inputs for int4, only the query, key and value inputs for MXFP4) helps int4 a little (0.010 KL) and
+makes MXFP4 worse. My prediction had rotation second; it came last for MXFP4 and third for int4.
+Of the rows with an MMLU-Pro run, AWQ scores highest (56.7 for int4 group 128 and 54.2 for MXFP4,
+against 51.9 and 52.8 under RTN), within noise of the 1% exact-rows rows (55.9 and 53.9).
 
 ## GPTQ turns the contest around
 
@@ -145,7 +145,7 @@ Getting GPTQ to fit a 12B model on this machine took two memory fixes (the large
 on the host CPU, a packed 4-bit store); the repo has the details.
 
 Then the obvious question: do the fixes stack with GPTQ? The targeted fix stacks (GPTQ plus exact
-rows for the top 1%). So does the rotation: rotate the weights, rotate the Hessian to match
+rows for the top 1%, the middle size; GPTQ with 0.5% was not run). So does the rotation: rotate the weights, rotate the Hessian to match
 (RᵀHR), and run GPTQ in the rotated basis. That pairing is not mine. QuIP introduced rotation
 before GPTQ-style rounding, QuaRot made it a Hadamard rotation, and for MXFP4,
 [MR-GPTQ](https://arxiv.org/abs/2509.23202) pairs GPTQ with block-wise Hadamard transforms. What I
@@ -154,7 +154,7 @@ model. (The first GPTQ plus rotation run came out NaN: a TPU runs float32 matmul
 by default, so every GPTQ and AWQ row here was rerun with the quantization math at full precision.)
 
 Here are the stacked rows. The int4 table also has Google's QAT checkpoint of this model,
-trained for int4 at block 32 and re-quantized here to int4 group 128 with RTN (as stored it
+built for int4 at block 32 and re-quantized here to int4 group 128 with RTN (as stored it
 already sits at KL 0.027 from the base model, and that drift is part of its row):
 
 | int4 group 128 (4.156 bits) | KL | MMLU-Pro |
@@ -178,15 +178,17 @@ With GPTQ underneath, the rotation wins in both formats, at fewer bits than the 
 0.009 KL better for int4 (95% interval 0.006 to 0.013) and 0.009 for MXFP4 (0.005 to 0.012). For
 int4 it halves GPTQ's KL and beats the QAT checkpoint re-quantized to the same bits (at its own
 block-32 grid, 4.5 bits, the checkpoint scores 0.039); for MXFP4 it passes RTN into the NVFP4-like
-format of the first post (0.085 at 4.5 bits). I wrote the rule for this comparison before the
+format of the first post on KL (0.085 at 4.5 bits), though on MMLU-Pro that row is still 1.9 points
+ahead. I wrote the rule for this comparison before the
 MXFP4 run, and I expected the opposite for MXFP4, since rotation under RTN had made it so much
-worse. MMLU-Pro is coarser: GPTQ plus rotation is 1.5 points under bf16 for int4 group 128, and among the 4-bit fixes only AWQ over plain GPTQ is resolved; the
+worse. MMLU-Pro is coarser: GPTQ plus rotation is 1.5 points under bf16 for int4 group 128, and among the 4-bit rows only AWQ, over plain GPTQ and over the re-quantized QAT checkpoint, is
+resolved; the
 rotation's gain over GPTQ (1.2 points for int4, 0.2 for MXFP4) and its gap to AWQ and to the QAT
 checkpoint are not.
 
 ## Why the rotation works only with GPTQ
 
-A fix that does nothing (int4) or harm (MXFP4) under RTN, and the lowest-KL row under GPTQ, needs an
+A fix that helps little (int4) or harms (MXFP4) under RTN, and the lowest-KL row under GPTQ, needs an
 explanation, and "outliers" alone is not one. So I measured it per tensor: on 12 of the 48 layers
 (72 tensors per format), the local output error of RTN and GPTQ, each with and without the
 rotation, next to how uneven each tensor's input channels are (the largest channel's magnitude
@@ -194,8 +196,8 @@ over the median's).
 
 <span class="only-light"><img src="/img/posts/20261219/p2_rotation.png" alt="For each of 72 tensors per format, GPTQ's local error divided by GPTQ + Hadamard's against the input's largest-to-median channel ratio: almost every point is above 1x, and the ratio grows with the outlier strength (rank correlation 0.71 for int4 group 128, 0.67 for MXFP4)." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_rotation-dark.png" alt="For each of 72 tensors per format, GPTQ's local error divided by GPTQ + Hadamard's against the input's largest-to-median channel ratio: almost every point is above 1x, and the ratio grows with the outlier strength (rank correlation 0.71 for int4 group 128, 0.67 for MXFP4)." loading="lazy"></span>
 
-Rotation alone raises the summed rounding error, by about a quarter for int4 and more than double
-for MXFP4, and its effect does not follow the outliers (for MXFP4 it hurts most where they are
+Rotation alone raises the summed rounding error, by about a quarter for int4 (all of it on the
+query and key projections; it lowers the error on the other types) and more than double for MXFP4, and its effect does not follow the outliers (for MXFP4 it hurts most where they are
 loudest). With GPTQ, the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the
 gain grows with how uneven the inputs are (rank correlation 0.71 and 0.67). Summed over
 tensors, the largest drop is on down_proj, whose inputs are the most uneven: about fourfold for
@@ -208,30 +210,9 @@ a few loud channels the Hessian is dominated by them, so the error that matters 
 GPTQ has little room to compensate. Rotation spreads each loud channel across its whole block,
 and GPTQ can then absorb the error in many rows instead of a few. Rotation on its own only changes
 which weights get rounded, and for MXFP4's coarse grid it rounds them worse. This is an inference
-from local errors on a quarter of the layers, consistent in sign with the end-to-end rows; I did
-not trace it through the model.
-
-## Training on top made it worse
-
-GPTQ plus rotation already beats the QAT checkpoint at int4 group 128, so the training question
-became how much of the remaining gap to bf16 a light method closes. I used Block-AP: layer by
-layer, starting from the GPTQ plus rotation weights and scales, train both through the 4-bit
-quantizer so the layer's output matches the bf16 layer on calibration text, keeping the result a
-plain int4 group-128 model at the same size. Each layer keeps its starting weights if the loss on
-held-out calibration windows never improves.
-
-At the planned learning rates it made the model clearly worse: KL 0.046 to 0.154, MMLU-Pro 56.4
-to 54.6. Only the second half of the network trained; the first 20 layers could not lower their
-held-out loss at all. A short sweep on the first three layers showed why: the scale learning rate
-was too high, and at a tenth of the weight rate and a hundredth of the scale rate they do train.
-
-So I ran it once more at those rates. Every one of the 48 layers now trained, lowering its
-held-out loss by 1 to 19%, and the KL still went up, from 0.046 to 0.072 (95% interval for the
-difference 0.021 to 0.033); MMLU-Pro moved from 56.4 to 56.0, within the noise. The learning rate
-decided which layers trained, not whether training helped. Matching each layer's output on
-calibration text is not the same goal as matching the model's predictions, and here the two pull
-apart. One more thing moved: the tuned model's loss on the chat text itself fell below bf16's, so
-it drifted away from bf16's predictions while fitting the text better. I did not chase why.
+from local errors on a quarter of the layers; it agrees with the end-to-end rows for GPTQ and for
+MXFP4, while for int4 under RTN the summed local error rises and the KL falls slightly. I did not
+trace it through the model.
 
 ## What the diagnosis bought
 
@@ -242,26 +223,27 @@ turns a few loud channels into many quiet ones that GPTQ can work with, and the 
 follows the outliers.
 
 - **If you quantize Gemma 4 with GPTQ into int4 group 128 or MXFP4, rotate first.** It costs no
-  stored bits and halves int4's KL. Rotating without GPTQ does not help, and for MXFP4 it hurts.
+  stored bits and halves int4's KL. Rotating without GPTQ barely helps int4 and hurts MXFP4.
 - **If you can't run GPTQ, keep the outlier rows exact.** The top 0.5% of input channels per
   tensor costs 0.06 bits and beats AWQ and rotation under RTN.
 - **Diagnose before picking the fix, and check the diagnosis end to end.** Local error found the
   cause, but it also ranked the query projection first, and restoring q did almost nothing.
-  The same goes for a training objective: Block-AP lowered its per-layer loss on held-out windows
-  and made the model worse.
 
 Rotation plus GPTQ is known; what this post adds is the chain on one model and one harness: where
 Gemma 4 12B loses its 4-bit points (the key and value projections, a few loud input channels), that
-rotation alone hurts while rotation plus GPTQ is the lowest-KL row in both int4 group 128 and MXFP4,
-per-tensor evidence for why, and that on KL the result beats Google's own QAT checkpoint re-quantized to
-the same bits, all on one TPU v5e in JAX. What is measured and what is inferred: the localization,
+rotation alone barely helps int4 and hurts MXFP4 while rotation plus GPTQ is the lowest-KL row in
+both formats, per-tensor evidence for why, and that on KL the result beats Google's own QAT
+checkpoint re-quantized to the same bits, all on one TPU v5e in JAX. What is measured and what is inferred: the localization,
 the cause and every KL and MMLU-Pro row are measured end to end; why the rotation needs GPTQ is
-read from local errors. What this does not cover: other models, 4-bit activations, and AWQ or GPTQ variants beyond the ones here.
+read from local errors. What this does not cover: other models, 4-bit activations, and AWQ or
+GPTQ variants beyond the ones here.
 
-The rotation is not free at serving time. Its transpose has to be applied to the activations of
-every rotated layer at every decode step, unless it can be folded into the previous layer. On a
-TPU v5e, where none of these formats has a native kernel, what that costs, and how much of int4's
-decode speed and memory saving survives the best recipe, is the next post's question.
+The best recipe keeps every weight in 4 bits, but it is not free at serving time: the rotation's
+transpose has to be applied to the activations of every rotated layer at every decode step. And a
+TPU v5e runs int4 matmuls no faster than int8; with bf16 activations, the 4-bit weights are
+unpacked before every matmul anyway. What int4
+actually buys on a v5e in decode speed and memory, and how much of that the rotation gives back,
+is the next post's question.
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemma-qwix-v5e#part-2-outliers-gptq-and-rotation).
@@ -273,4 +255,3 @@ The code and the commands to rerun every number are in
 - [QuIP: 2-Bit Quantization of Large Language Models With Guarantees](https://arxiv.org/abs/2307.13304)
 - [QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs](https://arxiv.org/abs/2404.00456)
 - [Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization](https://arxiv.org/abs/2509.23202) (MR-GPTQ)
-- [EfficientQAT: Efficient Quantization-Aware Training for Large Language Models](https://arxiv.org/abs/2407.11062) (Block-AP)
