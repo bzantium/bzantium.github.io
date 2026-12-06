@@ -35,7 +35,7 @@ in both formats; the cause I found is what explains it.
 >   bits in both formats: KL 0.046 for int4 group 128 (GPTQ alone 0.087) and 0.074 for MXFP4 (0.101),
 >   better than GPTQ plus the targeted fix, which also costs more bits. MMLU-Pro 56.4 and 54.8
 >   against 57.9 for bf16, where the 4-bit fixes are mostly within noise of each other (AWQ scores
->   slightly higher on int4).
+>   slightly higher on int4, GPTQ plus the targeted fix on MXFP4).
 > - **Why:** rotation alone barely helps int4 and hurts MXFP4; it helps GPTQ most on exactly the tensors
 >   with the loudest channels, because it spreads them so GPTQ's error compensation can work.
 
@@ -148,7 +148,7 @@ rotated Hessian indefinite, so every GPTQ and AWQ row here was rerun with the qu
 math at full precision (`precision=HIGHEST`).
 
 Then the obvious question: do the fixes stack with GPTQ? The targeted fix stacks (GPTQ plus exact
-rows for the top 1%, the middle size; GPTQ with 0.5% was not run). So does the rotation: rotate the weights, rotate the Hessian to match
+rows for the top 1%, the middle size). So does the rotation: rotate the weights, rotate the Hessian to match
 (RᵀHR), and run GPTQ in the rotated basis. That pairing is not mine. QuIP introduced rotation
 before GPTQ-style rounding, QuaRot made it a Hadamard rotation, and for MXFP4,
 [MR-GPTQ](https://arxiv.org/abs/2509.23202) pairs GPTQ with block-wise Hadamard transforms. What I
@@ -173,7 +173,7 @@ already sits at KL 0.027 from the base model, and that drift is part of its row)
 | RTN | 0.165 | 52.84 |
 | GPTQ | 0.101 | 54.60 |
 | AWQ | 0.126 | 54.24 |
-| GPTQ + exact rows, top 1% (4.37 bits) | 0.083 | not run |
+| GPTQ + exact rows, top 1% (4.37 bits) | 0.083 | 55.56 |
 | GPTQ + Hadamard rotation | **0.074** | 54.76 |
 
 With GPTQ underneath, the rotation wins in both formats, at fewer bits than the targeted fix:
@@ -185,8 +185,8 @@ worse.
 
 MMLU-Pro is coarser. Every GPTQ row beats RTN, and GPTQ plus rotation is 1.5 points under bf16
 for int4 group 128. Among the 4-bit fixes, though, most differences are within noise: the
-rotation's gain over GPTQ (1.2 points for int4, 0.2 for MXFP4) is not resolved, and the only
-resolved lead is AWQ's, over plain GPTQ and over the re-quantized QAT checkpoint. So the
+rotation's gain over GPTQ (1.2 points for int4, 0.2 for MXFP4) is not resolved, nor is the
+MXFP4 targeted stack's 0.8-point lead over the rotation, and the only resolved lead is AWQ's, over plain GPTQ and over the re-quantized QAT checkpoint. So the
 recommendation below rests on KL.
 
 ## Why the rotation works best with GPTQ
