@@ -1,0 +1,17 @@
+{%- comment -%}
+One row of the /posts and /tags lists: the cover thumbnail (front matter `thumb:`, made by
+scripts/thumbs.py, falling back to `image:`), the title and the date. No thumbnail when the
+post has no cover of its own. Pass date_format to change how the date reads.
+{%- endcomment -%}
+{%- assign p = include.post -%}
+{%- assign thumb = p.thumb | default: p.image -%}
+{%- assign date_format = include.date_format | default: "%b %-d" -%}
+<li>
+  <a href="{{ p.url | relative_url }}"{% if thumb and thumb != site.og_default %} class="has-thumb"{% endif %}>
+    {%- if thumb and thumb != site.og_default -%}
+    <img class="archive-thumb" src="{{ thumb | relative_url }}" alt="" aria-hidden="true" width="320" height="180" loading="lazy" decoding="async">
+    {%- endif -%}
+    <span class="archive-title">{{ p.title }}</span>
+    <time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: date_format }}</time>
+  </a>
+</li>

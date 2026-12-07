@@ -4,6 +4,7 @@ subtitle: "I wanted a judge with honest probabilities. On 1,000 HelpSteer3 prefe
 description: "Gemini Decision 1 judges human preference pairs as accurately as a prompted Flash-Lite, but holds steadier when the responses swap, at a third of the cost."
 date: 2026-12-05 15:00:00 +0900
 image: /img/posts/20261206/cover-dials.png
+thumb: /img/posts/20261206/thumb.jpg
 image_alt: "Two gauges reading one real preference pair asked in both orders, A first and B first: prompted Flash-Lite's needle swings from one end of the dial to the other, while Decision 1's two needles sit almost on top of each other"
 tags: [Gemini, LLM Judge, Calibration]
 ---
