@@ -2,9 +2,9 @@
 title: "Slower Than int8: Making 4-bit Gemma 4 Pay Off on TPU v5e"
 subtitle: "int4 group 128 with GPTQ and an online Hadamard rotation for Gemma 4 12B, through XLA and through a hand-written Pallas kernel: decode speed, memory and the cost of the online rotation, measured on one TPU v5e"
 description: "On a TPU v5e, int4 Gemma 4 12B decodes slower than int8 through XLA. A fused Pallas kernel makes it 1.68x faster than int8 and doubles the batch at 8k."
-date: 2026-12-26 15:00:00 +0900
-image: /img/posts/20261226/cover.jpg
-thumb: /img/posts/20261226/thumb.jpg
+date: 2026-12-18 15:00:00 +0900
+image: /img/posts/20261218/cover.jpg
+thumb: /img/posts/20261218/thumb.jpg
 image_alt: "A single glowing thread runs across a dark room to a wooden loom and becomes patterned indigo cloth only at the weaving line. AI-generated photo; thread and pattern drawn in code."
 tags: [TPU, JAX, Pallas, Quantization, Gemma]
 ---
@@ -98,7 +98,7 @@ two finished bf16 numbers, read as bf16 with a bitcast that costs nothing. The e
 zero point: the kernel subtracts s × (z + 128) instead of s × z, computed once per block from the
 stored 8-bit zero point.
 
-<span class="only-light"><img src="/img/posts/20261226/p3_unpack.png" alt="A 32-bit word holds eight 4-bit codes, four in each 16-bit half. Masking the low 4 bits of each half and ORing in 0x4300 gives two bfloat16 numbers whose bits read 128.0 plus the code, so a bitcast turns two codes into 128 + code 0 and 128 + code 1 without any conversion instruction." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261226/p3_unpack-dark.png" alt="A 32-bit word holds eight 4-bit codes, four in each 16-bit half. Masking the low 4 bits of each half and ORing in 0x4300 gives two bfloat16 numbers whose bits read 128.0 plus the code, so a bitcast turns two codes into 128 + code 0 and 128 + code 1 without any conversion instruction." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261218/p3_unpack.png" alt="A 32-bit word holds eight 4-bit codes, four in each 16-bit half. Masking the low 4 bits of each half and ORing in 0x4300 gives two bfloat16 numbers whose bits read 128.0 plus the code, so a bitcast turns two codes into 128 + code 0 and 128 + code 1 without any conversion instruction." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261218/p3_unpack-dark.png" alt="A 32-bit word holds eight 4-bit codes, four in each 16-bit half. Masking the low 4 bits of each half and ORing in 0x4300 gives two bfloat16 numbers whose bits read 128.0 plus the code, so a bitcast turns two codes into 128 + code 0 and 128 + code 1 without any conversion instruction." loading="lazy"></span>
 
 The trick is old (GPU int4 kernels build fp16 values the same way). Here is the unpack on its own;
 it runs on a CPU (I ran it with JAX 0.11.2):
@@ -149,7 +149,7 @@ could go further.
 
 Then I put the kernel into the whole model.
 
-<span class="only-light"><img src="/img/posts/20261226/p3_decode.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with the online rotation." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261226/p3_decode-dark.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with the online rotation." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261218/p3_decode.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with the online rotation." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261218/p3_decode-dark.png" alt="Decode time per token at batch 1 for Gemma 4 12B on one TPU v5e: int4 group 128 through XLA 35.54 ms (0.58x int8), int8 per channel 20.66 ms, int4 group 128 through the Pallas kernel 12.31 ms (1.68x int8, about the ratio of the bytes each reads), and 12.45 ms with the online rotation." loading="lazy"></span>
 
 12.31 ms per token at batch 1, 1.68x int8: the bytes ratio of 1.67, within half a percent. Both models
 read about 626 GB/s of weights in a decode step, 76% of the chip's 819, so the kernel was not
