@@ -4,6 +4,7 @@ subtitle: "Holding int4 group 128 and MXFP4 fixed on Gemma 4 12B: where the 4-bi
 description: "On Gemma 4 12B, a few loud input channels cause most 4-bit error. Rotation alone barely helps; with GPTQ it keeps the model closest to bf16."
 date: 2026-12-19 15:00:00 +0900
 image: /img/posts/20261219/cover.png
+thumb: /img/posts/20261219/thumb.jpg
 image_alt: "Two rows of the same studio meter bridge: above, two of sixteen meters peak into the red while the rest sit low; below, all sixteen sit at the same level. AI-generated photo; meter lights drawn in code."
 tags: [TPU, JAX, Quantization, Gemma]
 ---
