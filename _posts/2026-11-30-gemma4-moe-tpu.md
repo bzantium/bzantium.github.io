@@ -4,6 +4,7 @@ subtitle: "Serving Gemma 4 MoE on TPU v6e with vLLM-TorchTPU"
 description: "Serving Gemma 4 26B-A4B on a TPU v6e-4: FP8 was the slowest weight format, and half of each decode step went to masked attention."
 date: 2026-11-29 15:00:00 +0900
 image: /img/posts/20261130/cover-blocks.png
+thumb: /img/posts/20261130/thumb.jpg
 image_alt: "Attention took 52% of a decode step: one 8,192-token block computed for 300 real tokens, against 512-token blocks that compute 512 and stop"
 tags: [TPU, vLLM, MoE, Speculative Decoding, TorchTPU]
 ---
