@@ -8,6 +8,9 @@
   {%- if site.author.scholar -%}
   <li><a href="{{ site.author.scholar }}" target="_blank" rel="noopener" aria-label="Google Scholar">{% include icon.html name="scholar" %}</a></li>
   {%- endif -%}
+  {%- if site.author.instagram -%}
+  <li><a href="https://www.instagram.com/{{ site.author.instagram }}/" target="_blank" rel="noopener" aria-label="Instagram">{% include icon.html name="instagram" %}</a></li>
+  {%- endif -%}
   {%- if site.author.twitter -%}
   <li><a href="https://x.com/{{ site.author.twitter }}" target="_blank" rel="noopener" aria-label="X">{% include icon.html name="x" %}</a></li>
   {%- endif -%}

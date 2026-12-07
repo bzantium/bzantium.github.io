@@ -21,6 +21,7 @@ author:
   linkedin:   minhoryu
   scholar:    "https://scholar.google.com/citations?user=MHNVvuUAAAAJ"
   twitter:
+  instagram:  latent.kr   # AI news cards (newsdesk)
 
 # Default social card. Layouts never show this image as a post cover.
 og_default: /img/og-default.png
