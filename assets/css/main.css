@@ -295,6 +295,18 @@ button { font: inherit; color: inherit; }
 .archive-list a:hover .archive-title { color: var(--accent-text); }
 .archive-title { font-weight: 600; transition: color .15s; }
 .archive-list time { flex-shrink: 0; color: var(--text-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* Rows with a cover thumbnail (_includes/archive-item.html): thumbnail, title, date. */
+.archive-list a.has-thumb { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 12px 0; }
+.archive-thumb {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-soft);
+}
+@media (max-width: 560px) {
+  .archive-list a.has-thumb { grid-template-columns: 88px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; }
+  .archive-list a.has-thumb .archive-thumb { grid-row: 1 / span 2; align-self: center; }
+  .archive-list a.has-thumb .archive-title { align-self: end; }
+  .archive-list a.has-thumb time { align-self: start; font-size: 13px; }
+}
 .tag-cloud { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 48px; }
 .prose .tag-cloud li { margin: 0; padding: 0; }
 .prose .tag-cloud li::before { display: none; }
