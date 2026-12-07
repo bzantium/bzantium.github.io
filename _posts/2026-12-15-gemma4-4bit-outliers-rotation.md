@@ -5,7 +5,7 @@ description: "On Gemma 4 12B, a few loud input channels cause most 4-bit error. 
 date: 2026-12-15 15:00:00 +0900
 image: /img/posts/20261215/cover.png
 thumb: /img/posts/20261215/thumb.jpg
-image_alt: "Two rows of the same studio meter bridge: above, two of sixteen meters peak into the red while the rest sit low; below, all sixteen sit at the same level. AI-generated photo; meter lights drawn in code."
+image_alt: "A sheet of handmade washi paper on a pale wood table, marked with a regular grid of small ink dots; in two columns every dot has bled into a large ragged blot, while all the other dots stay small. AI-generated photo; ink drawn in code."
 tags: [TPU, JAX, Quantization, Gemma]
 ---
 In [the first post](/posts/gemma4-4bit-formats/) I changed the 4-bit format around a fixed model,
