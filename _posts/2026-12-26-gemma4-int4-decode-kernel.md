@@ -3,8 +3,8 @@ title: "Slower Than int8: Making 4-bit Gemma 4 Pay Off on a TPU v5e"
 subtitle: "int4 group 128 with GPTQ and an online Hadamard rotation for Gemma 4 12B, through XLA and through a hand-written Pallas kernel: decode speed, memory and the cost of the online rotation, measured on one TPU v5e"
 description: "On a TPU v5e, int4 Gemma 4 12B decodes slower than int8 through XLA. A fused Pallas kernel makes it 1.68x faster than int8 and doubles the batch at 8k."
 date: 2026-12-26 15:00:00 +0900
-image: /img/posts/20261226/cover.png
-image_alt: "Two conveyor belts carry the same small packed parcels. On the upper belt a separate unpack station turns them into big boxes that crowd the belt before a compute block; on the lower belt the parcels go straight into one compute block with the unpack inside it, and finished boxes leave at an even pace. Message: unpacked inside the compute, not before it."
+image: /img/posts/20261226/cover.jpg
+image_alt: "A single glowing thread runs across a dark room to a wooden loom and becomes patterned indigo cloth only at the weaving line. AI-generated photo; thread and pattern drawn in code."
 tags: [TPU, JAX, Pallas, Quantization, Gemma]
 ---
 [The previous post](/posts/gemma4-4bit-outliers-rotation/) ended with a recipe for 4-bit Gemma 4
