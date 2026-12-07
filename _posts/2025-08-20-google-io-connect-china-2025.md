@@ -4,6 +4,7 @@ subtitle: "Keras 3, modern JAX parallelism, and agents built with ADK, as seen b
 description: "My recap of Google I/O Connect China 2025 as a first-time AI GDE: the JAX-on-TPU stack behind Gemini is being handed to application developers through Keras 3 and sharding-first JAX, while ADK makes the agents built on top of it composable."
 date: 2025-08-20 09:00:00 +0900
 image: /img/posts/20250820/google_io_connect_cover.jpg
+thumb: /img/posts/20250820/thumb.jpg
 image_alt: "Group photo of attendees at Google I/O Connect China 2025"
 tags: [Google I/O, JAX, Keras, AI Agent]
 redirect_from:
