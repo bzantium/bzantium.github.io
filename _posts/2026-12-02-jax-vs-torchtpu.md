@@ -4,6 +4,7 @@ subtitle: "What one training step turns into on a TPU v5e chip in each execution
 description: "On one TPU v5e chip, JAX and TorchTPU 0.3.0 compute the same math. Speed comes from how many XLA programs a step becomes, then from attention and defaults."
 date: 2026-12-02 20:00:00 +0900
 image: /img/posts/20261202/cover-programs.png
+thumb: /img/posts/20261202/thumb.jpg
 image_alt: "Five stacks of the same height, the same training step, cut into 1 XLA program for jax.jit (12.7 ms per step) and SingleTraceTrainer (14.7 ms), 6 for torch.compile (46.9 ms), 169 for DeferAndFuse (23.4 ms) and 444 for strict eager (39.3 ms): the 6-program stack is the slowest"
 tags: [TPU, JAX, TorchTPU, XLA]
 ---

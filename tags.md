@@ -18,12 +18,7 @@ permalink: /tags/
     <ul class="archive-list">
     {%- assign tag_posts = tag[1] | sort: "date" | reverse -%}
     {%- for post in tag_posts -%}
-      <li>
-        <a href="{{ post.url | relative_url }}">
-          <span class="archive-title">{{ post.title }}</span>
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-        </a>
-      </li>
+      {% include archive-item.html post=post date_format="%b %-d, %Y" %}
     {%- endfor -%}
     </ul>
   </section>

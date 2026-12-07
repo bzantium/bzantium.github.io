@@ -26,12 +26,7 @@ redirect_from:
     <h2 class="archive-year-title">{{ year.name }} <span class="count">{{ year.items.size }}</span></h2>
     <ul class="archive-list">
     {%- for post in year.items -%}
-      <li>
-        <a href="{{ post.url | relative_url }}">
-          <span class="archive-title">{{ post.title }}</span>
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d" }}</time>
-        </a>
-      </li>
+      {% include archive-item.html post=post %}
     {%- endfor -%}
     </ul>
   </section>
