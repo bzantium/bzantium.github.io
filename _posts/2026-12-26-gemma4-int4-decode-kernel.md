@@ -4,6 +4,7 @@ subtitle: "int4 group 128 with GPTQ and an online Hadamard rotation for Gemma 4 
 description: "On a TPU v5e, int4 Gemma 4 12B decodes slower than int8 through XLA. A fused Pallas kernel makes it 1.68x faster than int8 and doubles the batch at 8k."
 date: 2026-12-26 15:00:00 +0900
 image: /img/posts/20261226/cover.jpg
+thumb: /img/posts/20261226/thumb.jpg
 image_alt: "A single glowing thread runs across a dark room to a wooden loom and becomes patterned indigo cloth only at the weaving line. AI-generated photo; thread and pattern drawn in code."
 tags: [TPU, JAX, Pallas, Quantization, Gemma]
 ---
