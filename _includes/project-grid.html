@@ -11,14 +11,6 @@
           <p class="project-meta"><span class="project-role">{{ p.role }}</span><span class="project-year">{{ p.year }}</span></p>
         </div>
       </header>
-      {%- if p.links and include.compact != true -%}
-      <ul class="project-links">
-        {%- for l in p.links -%}
-        {%- assign external = l.url | slice: 0, 4 -%}
-        <li><a href="{% if external == 'http' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}"{% if external == 'http' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a></li>
-        {%- endfor -%}
-      </ul>
-      {%- endif -%}
     </div>
     <div class="project-body">
       {%- if p.highlight -%}<p class="project-highlight">{{ p.highlight }}</p>{%- endif -%}
