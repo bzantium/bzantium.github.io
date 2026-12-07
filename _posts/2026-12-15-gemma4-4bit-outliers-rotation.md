@@ -2,9 +2,9 @@
 title: "A Few Loud Channels: Why Rotation Alone Isn't Enough for 4-bit Gemma 4"
 subtitle: "Holding int4 group 128 and MXFP4 fixed on Gemma 4 12B: where the 4-bit loss sits, why, and which fix brings the model closest back, on one TPU v5e"
 description: "On Gemma 4 12B, a few loud input channels cause most 4-bit error. Rotation alone barely helps; with GPTQ it keeps the model closest to bf16."
-date: 2026-12-19 15:00:00 +0900
-image: /img/posts/20261219/cover.png
-thumb: /img/posts/20261219/thumb.jpg
+date: 2026-12-15 15:00:00 +0900
+image: /img/posts/20261215/cover.png
+thumb: /img/posts/20261215/thumb.jpg
 image_alt: "Two rows of the same studio meter bridge: above, two of sixteen meters peak into the red while the rest sit low; below, all sixteen sit at the same level. AI-generated photo; meter lights drawn in code."
 tags: [TPU, JAX, Quantization, Gemma]
 ---
@@ -61,7 +61,7 @@ parts of the RTN model to bf16 and watched the KL. If the loss lives in a few pl
 them should buy back several times their share of the bytes; random tensors at the same bytes are
 the control.
 
-<span class="only-light"><img src="/img/posts/20261219/p2_restore.png" alt="Recovery of the RTN KL per unit of bytes restored to bf16. All key and value projections: 6.2x (int4 group 128) and 4.3x (MXFP4); all o: 2.7x and 2.4x; all q and all down about 1x or less; the worst 2% of tensors by local error 6.2x and 3.1x; random 2% picks about 1x." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_restore-dark.png" alt="Recovery of the RTN KL per unit of bytes restored to bf16. All key and value projections: 6.2x (int4 group 128) and 4.3x (MXFP4); all o: 2.7x and 2.4x; all q and all down about 1x or less; the worst 2% of tensors by local error 6.2x and 3.1x; random 2% picks about 1x." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261215/p2_restore.png" alt="Recovery of the RTN KL per unit of bytes restored to bf16. All key and value projections: 6.2x (int4 group 128) and 4.3x (MXFP4); all o: 2.7x and 2.4x; all q and all down about 1x or less; the worst 2% of tensors by local error 6.2x and 3.1x; random 2% picks about 1x." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261215/p2_restore-dark.png" alt="Recovery of the RTN KL per unit of bytes restored to bf16. All key and value projections: 6.2x (int4 group 128) and 4.3x (MXFP4); all o: 2.7x and 2.4x; all q and all down about 1x or less; the worst 2% of tensors by local error 6.2x and 3.1x; random 2% picks about 1x." loading="lazy"></span>
 
 The clearest place is a tensor type. Restoring every key and value projection (5.9% of the
 linear weights) recovers 37% of the int4 KL and 25% of MXFP4's, about six and four times their
@@ -82,7 +82,7 @@ mean magnitude is 44 times the median channel's, and in the worst tensors 884 to
 rounding error on the weights that meet those channels gets multiplied by a large number, and it
 dominates the layer's output error.
 
-<span class="only-light"><img src="/img/posts/20261219/p2_mechanism.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_mechanism-dark.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261215/p2_mechanism.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261215/p2_mechanism-dark.png" alt="Example with made-up values: rounding error is about even across the weight rows of a block, but multiplied by each input channel's activation size, the two channels with large activations carry most of the output error." loading="lazy"></span>
 
 To check that it is the activations and not the weights, I protected the same number of weights
 in two ways on every tensor: the rows that meet the loudest 1% of input channels, or the blocks
@@ -192,7 +192,7 @@ rounded, which for int4 is a small net gain and for MXFP4's coarse grid a loss.
 I checked that picture per tensor, on a quarter of the layers: with GPTQ, the rotation lowers the
 local error on almost every tensor, and the gain grows with how uneven the tensor's inputs are.
 
-<span class="only-light"><img src="/img/posts/20261219/p2_rotation.png" alt="For each of 72 tensors per format (12 of 48 layers), GPTQ's local error divided by GPTQ + Hadamard's against the input's largest-to-median channel ratio: the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the gain grows with the outlier strength (rank correlation 0.71 for int4 group 128, 0.67 for MXFP4)." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261219/p2_rotation-dark.png" alt="For each of 72 tensors per format (12 of 48 layers), GPTQ's local error divided by GPTQ + Hadamard's against the input's largest-to-median channel ratio: the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the gain grows with the outlier strength (rank correlation 0.71 for int4 group 128, 0.67 for MXFP4)." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261215/p2_rotation.png" alt="For each of 72 tensors per format (12 of 48 layers), GPTQ's local error divided by GPTQ + Hadamard's against the input's largest-to-median channel ratio: the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the gain grows with the outlier strength (rank correlation 0.71 for int4 group 128, 0.67 for MXFP4)." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261215/p2_rotation-dark.png" alt="For each of 72 tensors per format (12 of 48 layers), GPTQ's local error divided by GPTQ + Hadamard's against the input's largest-to-median channel ratio: the rotation lowers the error on 72 of 72 int4 tensors and 71 of 72 MXFP4 tensors, and the gain grows with the outlier strength (rank correlation 0.71 for int4 group 128, 0.67 for MXFP4)." loading="lazy"></span>
 
 Without GPTQ the rotation's effect does not follow the outliers at all. This is a reading of local
 errors, not a trace through the model, but it agrees with the end-to-end rows.
