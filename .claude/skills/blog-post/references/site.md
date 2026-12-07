@@ -15,6 +15,7 @@ subtitle: "The specifics: model, hardware, software"
 description: "One sentence with the one or two concrete findings, for cards and link previews."
 date: 2026-12-01 15:00:00 +0900
 image: /img/posts/20261201/cover.png
+thumb: /img/posts/20261201/thumb.jpg   # written by scripts/thumbs.py (see Cover image)
 image_alt: "What the cover shows"
 hide_cover: true      # optional: keep the cover for cards and previews but not above the post
 tags: [TPU, JAX]
@@ -67,6 +68,12 @@ Draw one for a new post, or for an existing post only when the user asks.
 - The same cover shows above the post and on cards. `hide_cover: true` only when the user asks.
   Older covers with titles on them stay unless the user asks for a new one.
 - `image_alt` describes what is drawn.
+- **Thumbnail.** Once the cover is set in `image:` (and again whenever it changes), run
+  `uv run scripts/thumbs.py _posts/<file>.md`. It writes `thumb.jpg` (320x180, about 20 KB) next
+  to the cover and adds `thumb:` to the front matter; the /posts and /tags lists show it. Commit
+  both. A post without `thumb:` falls back to the full cover there, so a missing thumbnail only
+  costs page weight. One cover folder per post, or the script stops (both would want the same
+  `thumb.jpg`).
 
 ## Photos
 
