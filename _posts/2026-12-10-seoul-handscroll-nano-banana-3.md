@@ -17,9 +17,9 @@ a bakery at dawn, there is a poster for a lost cat named Cheese (치즈); near t
 at night, a girl has found him. [Open the showcase](https://bzantium.github.io/seoul-nano-banana-3/),
 a deep-zoom viewer you can pan and zoom on a phone, and go looking.
 
-<figure>
-  <video class="anim" data-anim muted loop playsinline preload="none" poster="/img/posts/20261210/unroll.jpg" aria-label="The scroll unrolls from its title at the left edge to reveal the dawn end: misty peaks, the palace, a hanok village, the bakery and a bus stop."><source src="/img/posts/20261210/unroll.webm" type="video/webm"><source src="/img/posts/20261210/unroll.mp4" type="video/mp4"></video>
-  <figcaption>The showcase opens by unrolling the scroll at dawn.</figcaption>
+<figure class="photo">
+  <img src="/img/posts/20261210/scroll.jpg" alt="The whole painting in one strip, read left to right: misty peaks and the palace at dawn, office towers and a stream in the morning, a rainy market at noon, the Han River in the afternoon, Namsan Tower at sunset and a moonlit river at night." width="3200" height="400" loading="lazy">
+  <figcaption>The whole scroll, dawn on the left, night on the right.</figcaption>
 </figure>
 
 I wanted a city scroll in the spirit of *Along the River During the Qingming Festival*

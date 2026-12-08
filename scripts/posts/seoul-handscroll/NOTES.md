@@ -110,8 +110,8 @@ The slug stays `seoul-handscroll-nano-banana-3` (the permalink comes from the fi
 
 ## Assets to refresh before publishing
 
-- `img/posts/20261210/unroll.{webm,mp4,jpg}`: copied from seoul-scroll `out/video/unroll_1080p.*`
-  (poster = frame at 1.7 s, about two thirds unrolled with the roll in view: ffmpeg -ss 1.7 -frames:v 1). The unroll may be re-rendered with a new roll design; re-copy and
-  re-extract the poster if so.
+- The unroll clip is not in the post (owner: the unrolling belongs only on the showcase page).
+  The post opens with `scroll.jpg`, a still of the whole painting already open, resized from
+  `.cache/scroll8k.tif` to 3200 px wide; re-render it if the stitch changes.
 - The post links `docs/checks.md` in the companion repo for the seam and sign checks; check it
   exists (200) along with the viewer and repo URLs.
