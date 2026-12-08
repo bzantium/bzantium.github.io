@@ -1,6 +1,6 @@
 ---
 title: "Too Big to Paint at Once: A Gigapixel Seoul Handscroll with Nano Banana 3"
-subtitle: "One master painting, 19 overlapping windows refined with hard masks, a 4x upscale and a deep-zoom viewer: a whole day in Seoul you can zoom down to a single poster."
+subtitle: "Paint the layout once, then refine it in overlapping windows that keep their neighbours' edges: a whole day in Seoul you can zoom down to a single poster."
 description: "One 8:1 master, 19 mask-chained windows and a 4x upscale made a 0.95-gigapixel Seoul handscroll with no visible seams. How it was built, and what broke."
 date: 2026-12-09 09:00:00 +0900
 image: /img/posts/20261208/cover.jpg
@@ -96,7 +96,8 @@ rider eats cup ramen on the curb outside.
 
 Each story was written into the prompt of the window it lives in, and then checked by cropping
 its box out of the result. Three didn't come out as written on the first try: the hotteok scene,
-the tteokbokki stall, which had no grandmother, and the reunion poster, which read as nonsense.
+the tteokbokki stall, which had no grandmother, and the poster on the pole at the night reunion,
+which read as nonsense.
 Each was fixed with a small masked edit of just that spot instead of repainting the window.
 
 ## Seams, garbled signs and a tea house on a palace gate
@@ -104,18 +105,21 @@ Each was fixed with a small masked edit of just that spot instead of repainting 
 From far away the scroll looked right. Up close, four things were wrong, and each needed its own
 fix.
 
-**Seams in four windows.** In windows 1, 2, 7 and 8, the model left the area right next to the
-kept strip almost as it was, so the inner edge of the strip survived as a vertical line. A
-mountain ridge and a building broke along it; a rainy sky changed tone there.
+**Seams in four windows.** Before the model sees a window, its base is two images butted together:
+the neighbour's strip and the master crop, with a straight cut between them. The model is supposed
+to repaint across that cut. In windows 1, 2, 7 and 8 it left the area next to the strip almost as
+it was, so the cut survived as a vertical line. A mountain ridge and a building broke along it; a
+rainy sky changed tone there.
 
 <figure class="photo"><span class="only-light"><img src="/img/posts/20261208/seams.jpg" alt="Four window boundaries before and after the redo: on the first try a mountain ridge and a building break along a vertical line, and a cloud and a rainy sky change tone there; redone with both edges kept, the line is gone." width="1800" height="1410" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261208/seams-dark.jpg" alt="Four window boundaries before and after the redo: on the first try a mountain ridge and a building break along a vertical line, and a cloud and a rainy sky change tone there; redone with both edges kept, the line is gone." width="1800" height="1410" loading="lazy"></span></figure>
 
 Redoing a window the obvious way would have forced a redo of every window to its right, since each
 one starts from its left neighbour. Instead, the four windows were repainted with two-sided masks:
 both the left strip and the right strip came from the finished neighbours and stayed fixed, so only
-the middle changed and nothing else in the chain had to move. From window 9 on, the base also fades
-the copied strip into the master crop before the model sees it, so there is no hard line for the
-model to preserve in the first place.
+the middle changed and nothing else in the chain had to move. The problem showed up while the
+windows were still being painted, so from window 9 on, the base also fades the strip into the
+master crop instead of butting them together, and there is no hard line left for the model to
+preserve.
 
 **Garbled Hangul signs.** When I looked at the scroll at full size, the shop signs were garbled:
 letters that look like Hangul but spell nothing. The upscaler was not the cause. The 2K windows
@@ -163,22 +167,16 @@ until I close it; a look at museum handscroll viewers, map apps and platform gui
 the rest. Five changes made the biggest difference:
 
 - **Open at dawn, at full height, and never smaller.** An 8:1 image fitted to an upright phone is
-  a thin ribbon. The viewer opens at the left edge, as the University of Chicago's
-  [handscroll viewer](https://scrolls.uchicago.edu/node/265) does, with the painting filling the
-  screen's height, and that zoom is also the minimum, so a pinch can never shrink it back to a
-  ribbon. Sideways is the way through the day.
-- **Frame each story above the caption.** The caption is a slim bar that stays until you close it,
-  and the camera fits the story into the space above it, measured from the caption's real height,
-  so the text never covers the scene.
-- **One bar for time and position.** A dawn-to-night gradient at the bottom shows where you are in
-  the day, with a dot for each story. The dots are too close together for a 44-pixel button each,
-  so a tap within 22 pixels of a dot opens that story, and a tap anywhere else scrubs through the
-  day.
-- **Fly out, then in.** A jump between distant stories zooms out to the full height, pans, and
-  zooms back in, so you see where you went. With reduced motion turned on, it cuts instead.
-- **Let each input do its natural thing on desktop.** A mouse wheel zooms at the cursor, a
-  trackpad's two-finger scroll pans and its pinch zooms, as in Google Maps, and the story list
-  becomes a side panel you can keep open while you pan.
+  a thin ribbon. The viewer opens at the left edge with the painting filling the screen's height,
+  and that zoom is also the minimum, so sideways is always the way through the day.
+- **Frame each story above the caption.** The caption stays until you close it, and the camera fits
+  the story into the space above it, so the text never covers the scene.
+- **One bar for time and place.** A dawn-to-night gradient at the bottom shows where you are, with
+  a dot for each story; a tap near a dot opens it, a tap elsewhere scrubs through the day.
+- **Fly out, then in.** A jump between distant stories zooms out, pans and zooms back in, so you
+  see where you went; with reduced motion on, it simply cuts.
+- **On desktop, let each input do its natural thing.** The wheel zooms at the cursor and a
+  trackpad pans, as in Google Maps.
 
 <figure class="photo">
   <img src="/img/posts/20261208/phone.jpg" alt="Three phone screenshots of the viewer: the opening at dawn with the painting filling the screen's height, the lost-cat story framed above an English caption with previous and next buttons, and the menu sheet listing all eleven stories." width="1700" height="1182" loading="lazy">
@@ -190,11 +188,10 @@ The painting stays in Korean; its signs are part of the city.
 
 ## Paint the layout once, then refine in pieces that keep their edges
 
-The scroll worked because each step did one job and never undid the one before. The master decided
-the composition, and nothing afterwards was allowed to move it. The hard mask made continuity a
-constraint instead of a hope: each window was painted around pixels it could not change, so the
-seams that did break were at the edge of that constraint, and making it two-sided fixed them. The
-upscale came last, where it could add texture without changing a single decision. For the next
+The layout held because each step was kept from moving what came before it. The master decided
+the composition, and no later step moved a building. Each window was painted around pixels it
+could not change, so the seams that did break were at the edge of that rule, and keeping both
+edges fixed them. The upscale came last, where it could add texture without changing the layout. For the next
 image I want larger than one generation, I would start from the same three steps.
 
 What the pipeline didn't solve on its own were the two things a person notices first: text and
