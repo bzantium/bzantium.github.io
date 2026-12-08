@@ -12,7 +12,7 @@ tags: [Gemini, Nano Banana, Image Generation]
 Banana 3. It reads from left to right like a Korean handscroll: misty peaks and palace roofs at
 dawn, a market in the rain, a picnic on the Han River, a neon street at dusk and a moonlit river at
 night. It is nearly a billion pixels, and it stays one picture: the light turns from dawn to night
-without a break, and once the fixes below were in, no joins show and the signs read at full zoom.
+without a break, and once the fixes below were in, no joins show and the repainted signs read at full zoom.
 
 <figure class="photo">
   <img src="/img/posts/20261210/scroll.jpg" alt="The whole painting in one strip, read left to right: misty peaks and the palace at dawn, office towers and a stream in the morning, a rainy market at noon, the Han River in the afternoon, Namsan Tower at sunset and a moonlit river at night." width="3200" height="400" loading="lazy">
@@ -27,7 +27,8 @@ image with a few small actors drawn on top.
 
 I made this during the Gemini API Early Access Program for
 [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/);
-at launch the same features worked unchanged on the public model. I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
+at launch I re-checked mask editing, segmentation, transparent backgrounds and upscaling on the public model,
+and repainted one market board at 8K with it. I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
 During the Qingming Festival* (청명상하도), dense enough that zooming in keeps paying off, and then
 alive enough that you would follow a cat through it. AI panoramas stitched from pieces usually give
 themselves away at the seams, and AI animation usually redraws the scene. I directed the build: I
@@ -41,8 +42,8 @@ different Nano Banana 3 feature.
 > **TL;DR: Nano Banana 3 can build one coherent picture at nearly a gigapixel, and bring parts of it to life**
 > - **Paint.** One wide layout, repainted in overlapping windows that keep their neighbour's edge,
 >   then upscaled, so the joins don't show.
-> - **Fix.** Mask edits that touch only a sign, a figure or a stray scribble, and every sign read
->   back strictly at full size before it counts as right.
+> - **Fix.** Mask edits that touch only a sign, a figure or a stray scribble, and every repainted
+>   board read back strictly at full size (tiny scribbles on far buildings were left as they are).
 > - **Move.** Segmentation and layer decomposition lift a figure out cleanly; one request returns a
 >   ready-to-animate walk cycle on a transparent background.
 > - [Open the showcase](https://bzantium.github.io/seoul-nano-banana-3/) and follow Cheese.
@@ -58,9 +59,9 @@ one using a feature of the model:
   Before a window is painted, its edge is replaced with the finished neighbour's pixels, and a hard
   mask keeps those pixels as they are, so the two windows already agree where they meet.
 - **Upscaling.** Google's launch post describes "options to upscale up to 4K and 8K"; here each
-  window goes from 2K to 8K, 4x per side, adding brush and paper texture without moving anything.
-  Stitched, that is 87,048 by 10,880 pixels: 0.95 gigapixels. (Nano Banana 2.1 has no upscale task
-  and stops at 4K, which is why this needed 3.)
+  window goes from 2K to 8K, 4x per side, adding brush and paper texture without moving the layout
+  (small lettering is the exception, below). The 8K windows are joined with a short crossfade inside
+  their overlap: 87,048 by 10,880 pixels, 0.95 gigapixels.
 - **Text rendering.** Shop signs in Hangul and palace boards in hanja come out readable, once each
   board is checked and, where needed, repainted (next section).
 
@@ -110,6 +111,7 @@ artist's mark, on a wall, a bush, a crate. Each was painted out with the backgro
 kept edge met the new painting; redoing those with both neighbours' edges locked removed it. I also
 tried asking for a window redrawn straight at 8K instead of upscaled. It added little detail, and it
 changed a character on the board of a second palace gate (興禮門), so the scroll kept the upscale.
+That was one probe on one window.
 
 ## Lifting Cheese out of the poster
 
@@ -143,13 +145,13 @@ slice.
   <figcaption>The walk sheet as used; the checkerboard shows the transparent background.</figcaption>
 </figure>
 
-It is the same cat in every frame, with heights within 2% of each other, so the loop doesn't
+It is the same cat in every frame, with heights within about 3% of each other, so the loop doesn't
 flicker the way separately generated frames would. The legs step through one gait in order, the
 grid is clean, and the background is real alpha with the brush edge kept (the launch post's "make
 any background transparent"), so there is no keying and no white fringe. Two things happened after
 that request. Code lines the frames up on the paw line before they play. And because the line was
 cleaner than the scroll's, a second Nano Banana 3 edit repainted the same sheet in the painting's
-ink, keeping the poses and the alpha; I kept the best of four, which is the version shown above.
+ink, keeping the poses and the alpha; that is the version shown above.
 
 Each frame is then drawn at fixed pixel coordinates on the painting. That is the difference from
 asking a video model for "the cat walks down the street": a video model would redraw the whole
@@ -170,8 +172,8 @@ a transparent background, and the painting returns to its still state when you l
 
 Three problems came up on the way:
 
-- **Too crisp, and haloed.** The first Cheese read as a sticker: up to six times sharper than the
-  painting's own cat, with a light rim around her and the cut-outs. Besides the restyle, each scene
+- **Too crisp, and haloed.** The first Cheese read as a sticker: much sharper than the painting's
+  own cat, with a light rim around her and the cut-outs. Besides the restyle, each scene
   now bakes her at the size she is drawn, graded to the light there, with the light fringe cleaned
   off; she now sits close to the painting's sharpness in most scenes, and the light rims are faint at most.
 - **Two Cheeses.** A screenshot I took showed two cats on the dawn crate: a bug in the page, which
@@ -200,8 +202,9 @@ collection book, with hints for the ones you miss.
 
 Each one is a mask edit into a crop of the painting or a transparent sprite in its ink. The hard
 part was making them belong: each went through blind "painted in or pasted on" reviews, three
-reviewers per round, and the ones that read as pasted on went back for another pass. A few are
-still a little crisper than the brushwork around them.
+reviewers per round, and the ones that read as pasted on went back for another pass. Not all
+passed: the dokkaebi failed its last rounds, and I kept its first approved version by choice. A few
+are still a little crisper than the brushwork around them.
 <!-- HUNT:END -->
 
 ## What's still not right
@@ -221,7 +224,8 @@ decomposition, and ask for its motion as one transparent sheet. With Nano Banana
 coherent image far beyond a single generation and to bring parts of it to life without redrawing
 the rest. Text, style and edges still needed a person watching at every step.
 [Open the showcase](https://bzantium.github.io/seoul-nano-banana-3/) and follow Cheese through the
-day; the code and the checks are in [the repo](https://github.com/bzantium/seoul-nano-banana-3).
+day. The code and the checks are in [the repo](https://github.com/bzantium/seoul-nano-banana-3#reproduce);
+a rerun paints a different scroll.
 
 ## Further reading
 
