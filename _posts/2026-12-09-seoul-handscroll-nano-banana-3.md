@@ -37,22 +37,23 @@ natural to unroll on a phone.
 > - **Refine in overlapping windows with a hard mask.** Each window starts from its finished
 >   neighbour's edge, and the mask keeps those pixels untouched, so the windows already agree
 >   where they overlap.
-> - **Fix text where it breaks.** The garbled signs came from the 2K refine, not the upscaler, so
->   they were repainted at 2K with masks over the sign boxes only, named for what each building is.
+> - **Fix text where it breaks.** The garbled signs came from the window pass, not the upscale, so
+>   they were repainted at that stage, sign boxes only, named for what each building is.
 > - **Upscale last.** A 4x upscale keeps the layout and the letters and adds brush and paper
->   texture; a short feathered stitch and deep-zoom tiles do the rest.
+>   texture; a short cross-fade in each overlap and deep-zoom tiles do the rest.
 
 ## One master, nineteen windows that hand their edges forward
 
-The first step painted the whole day as one image at an 8:1 aspect ratio. At that size a person
+The first step painted the whole day as one image at an 8:1 aspect ratio, 11,264 by 1,408 pixels.
+At that size a person
 is a few pixels tall, but every district, the river's path and the light from dawn to night are
 fixed in one place, once. Of four style candidates, I went with ink and light colour on aged silk,
 the one that read most like a real scroll.
 
 <span class="only-light"><img src="/img/posts/20261208/pipeline.jpg" alt="Five steps: an 8:1 master painting split into 19 overlapping windows; each window's base carries its finished neighbour's edge, a mask keeps that edge and repaints the rest; then a 4x upscale, a feathered stitch and deep-zoom tiles." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261208/pipeline-dark.jpg" alt="Five steps: an 8:1 master painting split into 19 overlapping windows; each window's base carries its finished neighbour's edge, a mask keeps that edge and repaints the rest; then a 4x upscale, a feathered stitch and deep-zoom tiles." loading="lazy"></span>
 
-The detail comes from 19 windows: tall slices of the master, each repainted at about twice the
-master's resolution, overlapping their neighbours. This is the step that decides whether there
+The detail comes from 19 windows: tall slices of the master, each repainted at 1,530 by 2,720
+pixels (the "2K" stage, about twice the master's resolution), overlapping their neighbours. This is the step that decides whether there
 will be seams, and it differs from classic outpainting in one way. Outpainting asks the model to
 extend an image and hopes the new part matches the old. Here, before window 5 is painted, its left
 edge is replaced with the right edge of the finished window 4, and the request carries a hard
@@ -116,10 +117,11 @@ rainy sky changed tone there.
 Redoing a window the obvious way would have forced a redo of every window to its right, since each
 one starts from its left neighbour. Instead, the four windows were repainted with two-sided masks:
 both the left strip and the right strip came from the finished neighbours and stayed fixed, so only
-the middle changed and nothing else in the chain had to move. The problem showed up while the
-windows were still being painted, so from window 9 on, the base also fades the strip into the
-master crop instead of butting them together, and there is no hard line left for the model to
-preserve.
+the middle changed and nothing else in the chain had to move.
+
+The problem showed up while the windows were still being painted, so the rest of the run changed
+too: from window 9 on, the base fades the strip into the master crop instead of butting them
+together, and there is no hard line left for the model to preserve.
 
 **Garbled Hangul signs.** When I looked at the scroll at full size, the shop signs were garbled:
 letters that look like Hangul but spell nothing. The upscaler was not the cause. The 2K windows
@@ -140,11 +142,9 @@ gates and the main hall got name boards in Chinese characters like the real ones
 stalls got the name of what they sell. Boards too small to hold letters were left blank, and signs
 under about 20 pixels tall at 2K can still look shaky.
 
-**A convenience store that looked like a real chain.** The master painted the late-night
-convenience store with the orange, green and red stripes of a well-known chain, and the windows
-that cover it kept them. A masked edit of the signboard alone turned it into a plain indigo board
-for 달빛 편의점 (Moonlight Convenience Store); the same pixels went into both windows, so the fix
-couldn't open a seam.
+**A convenience store that looked like a real chain.** The master gave the late-night store the
+striped sign of a well-known chain. A masked edit of the signboard alone made it a plain indigo
+board for 달빛 편의점 (Moonlight Convenience Store), pasted into both windows that cover it.
 
 **Style drift.** The master is ink and light colour on yellowed silk. The 2K refine pulled it toward
 a cleaner, cooler illustration with crisper lines and a busier crowd. Every window was refined the
@@ -192,7 +192,8 @@ The layout held because each step was kept from moving what came before it. The 
 the composition, and no later step moved a building. Each window was painted around pixels it
 could not change, so the seams that did break were at the edge of that rule, and keeping both
 edges fixed them. The upscale came last, where it could add texture without changing the layout. For the next
-image I want larger than one generation, I would start from the same three steps.
+image I want larger than one generation, I would start in the same order: layout, masked windows,
+upscale.
 
 What the pipeline didn't solve on its own were the two things a person notices first: text and
 style. The signs had to be found, rewritten and named for their context, and it took a person
