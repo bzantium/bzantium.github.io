@@ -111,7 +111,7 @@ The slug stays `seoul-handscroll-nano-banana-3` (the permalink comes from the fi
 ## Assets to refresh before publishing
 
 - `img/posts/20261210/unroll.{webm,mp4,jpg}`: copied from seoul-scroll `out/video/unroll_1080p.*`
-  (poster = last frame). The unroll may be re-rendered with a new roll design; re-copy and
+  (poster = frame at 1.7 s, about two thirds unrolled with the roll in view: ffmpeg -ss 1.7 -frames:v 1). The unroll may be re-rendered with a new roll design; re-copy and
   re-extract the poster if so.
 - The post links `docs/checks.md` in the companion repo for the seam and sign checks; check it
   exists (200) along with the viewer and repo URLs.
