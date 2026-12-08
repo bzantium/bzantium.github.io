@@ -1,49 +1,57 @@
 ---
-title: "Too Big to Paint at Once: A Gigapixel Seoul Handscroll with Nano Banana 3"
-subtitle: "Paint the layout once, then refine it in overlapping windows that keep their neighbours' edges: a whole day in Seoul you can zoom down to a single poster."
-description: "One 8:1 master, 19 mask-chained windows and a 4x upscale made a 0.95-gigapixel Seoul handscroll with no visible seams. What worked, what broke, what's still open."
+title: "A Gigapixel Day in Seoul, Painted with Nano Banana 3"
+subtitle: "One painting of Seoul from dawn to night, nearly a billion pixels, that stays one picture from the full scroll down to the lettering on a lost-cat poster."
+description: "Nano Banana 3 painted a 0.95-gigapixel Seoul handscroll with no visible seams and signs you can read. How it was built, what to zoom in on, and the lessons for getting the most out of it."
 date: 2026-12-10 09:00:00 +0900
 image: /img/posts/20261210/cover.jpg
 thumb: /img/posts/20261210/thumb.jpg
 image_alt: "Evening in the painted Seoul scroll: N Seoul Tower on its hill against a sunset sky that turns to night blue on the right, above a hillside of houses and a busy neon street of food tents and karaoke signs"
 tags: [Gemini, Nano Banana, Image Generation]
 ---
-*A Day in Seoul* (서울의 하루) is one painting of a whole day in the city, read from left to right
-like a Korean handscroll: misty peaks and palace roofs at dawn on the left, a moonlit river at
-night on the right, and in between a market in the rain, a picnic on the Han River and a neon
-street at dusk. It is 87,048 pixels wide and 10,880 tall, about 0.95 billion pixels, so a screen
-only ever shows a slice of it. You can open it in [the deep-zoom viewer](https://bzantium.github.io/seoul-nano-banana-3/) and go from the
-whole day down to one corner of one street. Near the left end, outside a bakery at dawn, there is
-a poster for a lost cat named Cheese (치즈), and the baker has left out a saucer of milk. Near the
-right end, under a street lamp at night, a girl has found him.
+Nano Banana 3 painted a whole day in Seoul as a single picture. *A Day in Seoul* (서울의 하루) reads
+from left to right like a Korean handscroll: misty peaks and palace roofs at dawn, a market in the
+rain, a picnic on the Han River, a neon street at dusk and a moonlit river at night. It is nearly
+a billion pixels, yet it stays one picture: the light turns from dawn to night without a break,
+no joins show, and the signs are readable when you zoom all the way in. Near the left
+end, outside a bakery at dawn, there is a poster for a lost cat named Cheese (치즈); near the right
+end, under a street lamp at night, a girl has found him. [Open the viewer](https://bzantium.github.io/seoul-nano-banana-3/)
+and go looking.
 
 <figure class="photo"><span class="only-light"><img src="/img/posts/20261210/zoom.jpg" alt="The full 8:1 scroll from dawn to night, a box around the dawn bakery street, and a close-up of that street's wall where a lost-cat poster for Cheese hangs beside a saucer of milk." width="1800" height="1260" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/zoom-dark.jpg" alt="The full 8:1 scroll from dawn to night, a box around the dawn bakery street, and a close-up of that street's wall where a lost-cat poster for Cheese hangs beside a saucer of milk." width="1800" height="1260" loading="lazy"></span></figure>
 
-I wanted something very complex and artistic: a city scroll in the spirit of 「청명상하도」
-(*Along the River During the Qingming Festival*), dense enough that zooming in keeps paying off.
+I wanted a city scroll in the spirit of *Along the River During the Qingming Festival*
+(청명상하도), dense enough that zooming in keeps paying off.
 No image model paints a billion pixels in one go, and AI panoramas stitched from pieces usually
-give themselves away at the seams or fall apart when you zoom. So the question was whether
-Nano Banana 3 could build one picture far larger than any single generation and keep it coherent
-from the full width down to a single sign.
+give themselves away at the seams or fall apart when you zoom. With Nano Banana 3 it works in
+steps: one pass for the layout, detail windows that join cleanly, and an upscale for the last
+factor of four.
 
 I directed the build: I chose the style and the stories, looked at every checkpoint and sent back
 what was wrong. Coding agents wrote and ran the pipeline under that direction. This post covers how
-the scroll was made, what to look for when you zoom in, what broke and how each problem was fixed,
-and what still isn't right.
+the scroll was made, what to look for when you zoom in, the lessons for getting the most out of
+the model, and what still isn't right.
 
-> **TL;DR: a large, coherent image from a model that paints a few megapixels at a time**
-> - **Paint the layout once.** One 8:1 master fixes where everything goes; nothing after it moves
->   a building.
-> - **Refine in overlapping windows with a hard mask.** Each window starts from its finished
->   neighbour's edge, and the mask keeps those pixels untouched, so the windows already agree
->   where they overlap.
-> - **Fix text where it breaks.** The garbled signs came from the window pass, not the upscale, so
->   they were repainted at that stage, sign boxes only, named for what each building is, and found
->   by a reader strong enough not to take scribbles for words.
-> - **Upscale last.** A 4x upscale keeps the layout and almost all the letters and adds brush and paper
->   texture; a short cross-fade in each overlap and deep-zoom tiles do the rest.
+> **TL;DR: Nano Banana 3 can build one coherent picture at nearly a gigapixel**
+> - **The result.** A Seoul handscroll from dawn to night, 87,048 by 10,880 pixels, with no
+>   visible seams and signs you can read up close. [Zoom into it](https://bzantium.github.io/seoul-nano-banana-3/).
+> - **Layout in one pass.** An 8:1 master image fixes where everything goes, so the whole day
+>   reads as one composition.
+> - **Detail in windows that join cleanly.** Each tall slice is repainted while the strip it
+>   shares with its finished neighbour is locked, so neighbouring windows match where they meet.
+> - **Gigapixel by upscaling.** Each window is upscaled 4x per side, from 2K to 8K, which adds
+>   brush and paper texture without moving anything.
+> - **Lessons.** Check the text: the signs were repainted before the upscale and verified by a
+>   stronger vision model and by eye. And when a join breaks, redo that window with both edges
+>   locked.
 
-## One master, nineteen windows that hand their edges forward
+## How Nano Banana 3 builds a picture this big
+
+Four capabilities carry the pipeline:
+
+- **Wide aspect ratios:** an 8:1 master holds the whole day's layout in one image.
+- **Hard-mask edits:** a window can be repainted while given pixels stay exactly as they are.
+- **2K to 8K upscale:** each window grows 4x per side with the layout intact.
+- **Legible text:** Hangul and hanja boards come out readable once they are checked and fixed.
 
 The first step painted the whole day as one image at an 8:1 aspect ratio, 11,264 by 1,408 pixels.
 At that size a person is a few pixels tall, but every district, the river's path and the light
@@ -110,12 +118,12 @@ sideways like a real scroll, and a story's caption sits under the scene without 
   <figcaption>The viewer on a phone: the opening at dawn, a story framed above its full caption, and the menu with languages and stories.</figcaption>
 </figure>
 
-## What broke, and how each was fixed
+## Getting the most out of it: what broke and how it was fixed
 
-From far away the first full scroll looked right. Up close, it had problems, and each needed its
-own fix.
+From far away the first full scroll looked right. Up close, a few things needed work, and each
+fix is a practical lesson for anyone building at this scale.
 
-**Seams in four windows.** The model is supposed to repaint across the straight cut between the
+**Seams: hold both edges when you redo a window.** The model is supposed to repaint across the straight cut between the
 kept strip and the master crop. In windows 1, 2, 7 and 8 it left the area next to the strip almost
 as it was, so the cut survived as a vertical line. A mountain ridge, a building and a crate broke
 along it; a rainy sky changed tone there.
@@ -130,7 +138,7 @@ windows were still being painted, so the rest of the run changed too: from windo
 pixels just past the kept strip, which the model repaints anyway, are blended into the master crop
 instead of cut against it, so there is no hard line left for the model to preserve.
 
-**Garbled Hangul signs.** When I looked at the scroll at full size, the shop signs were garbled:
+**Signs: repaint text where it breaks, and check it with a strong reader.** When I looked at the scroll at full size, the shop signs were garbled:
 letters that look like Hangul but spell nothing. The upscaler was not the cause. The 2K windows
 already had the broken letters, and so did parts of the master; the 4x upscale just kept whatever
 letters it was given, so fixing the 8K images alone would have been pointless. The fix went in at
@@ -156,17 +164,17 @@ got the name of what they sell. One last catch came from the upscaler after all:
 board, it embellished 勤 into 勳, a different character. That board was repainted directly at 8K
 scale and pasted in.
 
-**A convenience store that looked like a real chain.** The master gave the late-night store the
+**Brand look-alikes: repaint only the board.** The master gave the late-night store the
 striped sign of a well-known chain. A masked edit of the signboard alone made it a plain indigo
 board for 달빛 편의점 (Moonlight Convenience Store), pasted into both windows that cover it.
 
-**Stories that didn't come out as written.** Each story was written into the prompt of the window it
+**Stories: check each one in its box and fix it in place.** Each story was written into the prompt of the window it
 lives in, then checked by cropping its box out of the result. Three missed on the first try: the
 hotteok scene, the tteokbokki stall, which had no grandmother, and the poster on the pole at the
 night reunion, which read as nonsense. Each was fixed with a small masked edit of just that spot
 instead of repainting the window.
 
-**A viewer that fought the phone.** In the first version, tapping a story opened a popup that
+**The viewer: design for the phone first.** In the first version, tapping a story opened a popup that
 covered the very scene it described. It became a slim caption, but on the next look the captions
 got cut off in a phone's in-app browser, and the whole thing felt like a desktop page squeezed onto a small screen.
 I asked for a full-screen painting that opens at dawn, a time-of-day bar in place of thumbnails and
@@ -208,18 +216,14 @@ still decoding, the first pan can drop a frame; after that it is smooth.
 How the seams and signs were checked (an edge-strength measure across every window boundary, and
 the read-back log for every repainted sign) is in [the project's notes](https://github.com/bzantium/seoul-nano-banana-3).
 
-## Paint the layout once, then refine in pieces that keep their edges
+## What this opens up
 
-What made this work is one rule applied at every step: nothing may move what an earlier step
-fixed. The four seams that broke were the places where the model got away with less than full
-repainting next to the kept pixels, and the fix was more of the same rule, with both edges held. For
-the next image I want larger than one generation, I would start in the same order: layout, masked
-windows, upscale.
-
-What the pipeline didn't solve on its own were text and style. The signs had to be found, rewritten
-and named for their context, and it took a person looking at a palace gate to see that "tea house"
-was legible and still wrong. The style drifted away from the silk master, evenly enough to stay one
-painting, but it drifted. Both are where I would put the next round of work.
+The recipe is short: lay out the whole picture once, repaint it in windows that keep their
+neighbours' pixels, check the text, and upscale last. With Nano Banana 3 that is enough to make
+one coherent image far beyond a single generation, so murals, illustrated maps, picture-book
+spreads and posters at print scale are within reach. Text and style still need a person watching,
+but the scale is no longer the hard part. [Open the scroll](https://bzantium.github.io/seoul-nano-banana-3/)
+and find Cheese for yourself.
 
 ## Further reading
 

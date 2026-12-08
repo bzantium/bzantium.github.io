@@ -94,3 +94,16 @@ The post says Nano Banana 2.1 has no upscale task and stops at 4K. Two direct pr
   models/gemini-nano-banana-2.1."
 
 The post makes no claim about the hard-mask edit being exclusive to 3 (owner decision).
+
+## Title (owner pick, 2026-12-08)
+
+"A Gigapixel Day in Seoul, Painted with Nano Banana 3". The owner rejected "Too Big to Paint at
+Once" and asked for a title that shows off Nano Banana 3; the post was reframed as a showcase
+(capability first, fixes as practical lessons, limits still stated). Alternatives considered:
+
+- "Nano Banana 3 Can Paint a Whole City: A Gigapixel Day in Seoul"
+- "What Nano Banana 3 Can Paint: One Day in Seoul, Dawn to Night, Nearly a Billion Pixels"
+- "Nano Banana 3 at Gigapixel Scale: A Seoul Handscroll You Can Zoom Into" ("forever" dropped:
+  the viewer stops at one image pixel per screen pixel)
+
+The slug stays `seoul-handscroll-nano-banana-3` (the permalink comes from the file name).
