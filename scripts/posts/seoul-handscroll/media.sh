@@ -1,16 +1,13 @@
 #!/bin/sh
-# Clips for the combined post, cut from the living-layer tour recording (frame-exact, 780x1688 phone frames).
-# usage: media.sh <seoul-scroll-alive dir>
+# Clips and the secrets still for the combined post, from the living-layer project's curated set
+# (out/blog_material/index.txt there: tour frames, H.264, 540 px wide, seamless loops). Posters are
+# one frame of each clip. usage: media.sh <seoul-scroll-alive dir>
 set -e
 A=${1:-$HOME/project/seoul-scroll-alive}
+M=$A/out/blog_material
 O=img/posts/20261210
-F=$A/out/day/tour_phone_v3
-clip() { # name start frames crop_y poster_time
-  name=${1}; start=${2}; n=${3}; y=${4}; poster=${5}
-  ffmpeg -v error -y -start_number "$start" -framerate 30 -i "$F/f%05d.jpg" -frames:v "$n" \
-    -vf "crop=780:780:0:$y,scale=640:640:flags=lanczos,format=yuv420p" \
-    -c:v libx264 -profile:v high -crf 27 -preset slow -movflags +faststart -an "$O/$name.mp4"
-  ffmpeg -v error -y -ss "$poster" -i "$O/$name.mp4" -frames:v 1 -q:v 4 "$O/$name.jpg"
-}
-clip stepout 80 290 230 3.2
-clip reunion 4230 300 330 9.5
+cp "$M/01_day_tour_poster_stepout_loop.mp4" "$O/stepout.mp4"
+cp "$M/04_occluder_bin_pole_bag_loop.mp4" "$O/reunion.mp4"
+cp "$M/07_secrets_pair.jpg" "$O/secrets.jpg"
+ffmpeg -v error -y -ss 3.5 -i "$O/stepout.mp4" -frames:v 1 -q:v 4 "$O/stepout.jpg"
+ffmpeg -v error -y -ss 5.5 -i "$O/reunion.mp4" -frames:v 1 -q:v 4 "$O/reunion.jpg"
