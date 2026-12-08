@@ -81,3 +81,16 @@ the repo at https://github.com/bzantium/seoul-nano-banana-3. Both go live only a
 owner's OK. Before opening the blog PR, check that both return 200 (and the viewer with `?lang=en`).
 Once the repo README exists, point the post's "how the seams and signs were checked" link at its
 README section anchor instead of the repo root.
+
+## Evidence for "why it had to be 3" (probed 2026-12-08)
+
+The post says Nano Banana 2.1 has no upscale task and stops at 4K. Two direct probes of
+`gemini-nano-banana-2.1` on 2026-12-08, both rejected with HTTP 400 and no charge (ledger:
+`~/project/gemini-nano-banana-3/ledger.jsonl`, demo "probe2", lines 110 and 111):
+
+- 05:34:24Z, image_size 8K: "Unsupported image_size '8K'. Supported values are: 1K, 2K, 4K, 512,
+  512P, 512PX."
+- 05:34:25Z, upscale task: "image_config.task UPSCALE is not supported for model
+  models/gemini-nano-banana-2.1."
+
+The post makes no claim about the hard-mask edit being exclusive to 3 (owner decision).
