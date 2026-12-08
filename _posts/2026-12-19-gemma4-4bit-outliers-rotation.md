@@ -2,7 +2,7 @@
 title: "A Few Loud Channels: Why Rotation Alone Isn't Enough for 4-bit Gemma 4"
 subtitle: "Holding int4 group 128 and MXFP4 fixed on Gemma 4 12B: where the 4-bit loss sits, why, and which fix brings the model closest back, on one TPU v5e"
 description: "On Gemma 4 12B, a few loud input channels cause most 4-bit error. Rotation alone barely helps; with GPTQ it keeps the model closest to bf16."
-date: 2026-12-15 15:00:00 +0900
+date: 2026-12-19 09:00:00 +0900
 image: /img/posts/20261215/cover.png
 thumb: /img/posts/20261215/thumb.jpg
 image_alt: "A sheet of handmade washi paper on a pale wood table, marked with a regular grid of small ink dots; in two columns every dot has bled into a large ragged blot, while all the other dots stay small. AI-generated photo; ink drawn in code."
