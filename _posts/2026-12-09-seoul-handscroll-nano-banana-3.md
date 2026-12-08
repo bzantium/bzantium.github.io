@@ -47,6 +47,25 @@ different Nano Banana 3 feature.
 >   ready-to-animate walk cycle on a transparent background.
 > - [Open the showcase](https://bzantium.github.io/seoul-nano-banana-3/) and follow Cheese.
 
+## Three ways to spend a day in it
+
+The [showcase](https://bzantium.github.io/seoul-nano-banana-3/) opens with a choice, and each
+choice is a different kind of fun.
+
+- **Follow Cheese.** A 12-step tour carries the camera from the bakery at dawn to the girl at
+  night. Each step has a short caption, and you can step through at your own pace or let it play
+  on its own. On the way Cheese shelters from the rain beside two kids, watches kites over the Han
+  River and slips behind bins and lamp posts.
+- **Wander and zoom.** Leave the tour and the whole scroll is yours. Zooming keeps paying off:
+  eleven small stories hide in the crowds, a heron making off with a gimbap among them. Some scenes
+  answer when you look: the yellow balloon slips out of the kids' hands at the bus stop and rises
+  out of the picture.
+- **Hunt for folk tales.** Ten creatures from Korean folk tales appear only when you zoom in
+  close. Each find lands with a seal stamp in a collection book, where the ones still missing show
+  as shadows with hints.
+
+It runs in a phone browser, in Korean, English, Japanese, Chinese and Spanish.
+
 ## Nineteen windows, one painting
 
 A single generation can't hold a billion pixels, so the scroll is built in layers of detail, each
