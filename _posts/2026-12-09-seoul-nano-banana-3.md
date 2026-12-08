@@ -61,7 +61,7 @@ choice is a different kind of fun.
   answer when you look: the yellow balloon slips out of the kids' hands at the bus stop and rises
   out of the picture.
 - **Hunt for folk tales.** Ten creatures from Korean folk tales appear only when you zoom in
-  close. Each find lands with a seal stamp in a collection book, where the ones still missing show
+  close; tap one to collect it. Each find lands with a seal stamp in a collection book, where the ones still missing show
   as shadows with hints.
 
 It runs in a phone browser, in Korean, English, Japanese, Chinese and Spanish.
@@ -205,8 +205,8 @@ window, the mountain spirit with his tiger, the moon rabbit, a pair of magpies, 
 serpent waiting to become a dragon) under the river, a dragon in the clouds, a turtle, a tiger's
 paw tracks and the robe of the heavenly maiden from the woodcutter tale. The showcase's invitation says
 "도깨비, 구미호, 산신령이 어딘가 숨어 있어요" (the goblin, the nine-tailed fox and the mountain
-spirit are hiding somewhere) and "장면을 크게 확대하면 모습을 드러내요" (zoom in close on a scene
-and they'll show themselves). They appear only near full resolution, and each find goes into a
+spirit are hiding somewhere) and "장면을 크게 확대하면 모습을 드러내요. 보이면 눌러서 찾아요" (zoom in close on a scene
+and they'll show themselves; tap one to collect it). They appear only near full resolution, and each find goes into a
 collection book, with hints for the ones you miss.
 
 <figure class="photo">
