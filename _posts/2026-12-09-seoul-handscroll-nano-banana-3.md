@@ -8,7 +8,7 @@ thumb: /img/posts/20261210/thumb.jpg
 image_alt: "Evening in the painted Seoul scroll: N Seoul Tower on its hill against a sunset sky that turns to night blue on the right, above a hillside of houses and a busy neon street of food tents and karaoke signs"
 tags: [Gemini, Nano Banana, Image Generation]
 ---
-*A Day in Seoul* (서울의 하루) is one painting of a whole day in the city, made with Gemini Nano
+[*A Day in Seoul*](https://bzantium.github.io/seoul-nano-banana-3/) (서울의 하루) is one painting of a whole day in the city, made with Gemini Nano
 Banana 3. It reads from left to right like a Korean handscroll: misty peaks and palace roofs at
 dawn, a market in the rain, a picnic on the Han River, a neon street at dusk and a moonlit river at
 night. It is nearly a billion pixels, and it stays one picture: the light turns from dawn to night
