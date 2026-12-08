@@ -79,8 +79,7 @@ All tif-derived figures, covers and bases were re-rendered from `.cache/scroll8k
 The post and announce.md link the viewer at https://bzantium.github.io/seoul-nano-banana-3/ and
 the repo at https://github.com/bzantium/seoul-nano-banana-3. Both go live only after launch and the
 owner's OK. Before opening the blog PR, check that both return 200 (and the viewer with `?lang=en`).
-Once the repo README exists, point the post's "how the seams and signs were checked" link at its
-README section anchor instead of the repo root.
+The checks link now points at the README anchor `#how-it-was-checked` (done 2026-12-08).
 
 ## Evidence for "why it had to be 3" (probed 2026-12-08)
 
@@ -113,8 +112,10 @@ The slug stays `seoul-handscroll-nano-banana-3` (the permalink comes from the fi
 - The unroll clip is not in the post (owner: the unrolling belongs only on the showcase page).
   The post opens with `scroll.jpg`, a still of the whole painting already open, resized from
   `.cache/scroll8k.tif` to 3200 px wide; re-render it if the stitch changes.
-- The post links `docs/checks.md` in the companion repo for the seam and sign checks; check it
-  exists (200) along with the viewer and repo URLs.
+- The post's checks link points at the companion repo README section
+  https://github.com/bzantium/seoul-nano-banana-3#how-it-was-checked, which links on to
+  `docs/checks.md#seams`, `#signs` and `#the-viewer`. Check the repo page returns 200 and the
+  anchor resolves, along with the showcase URL.
 
 ## Banned-term check (run before the PR)
 

@@ -107,7 +107,7 @@ with Cheese in her arms. Every step is the same image.
 ## Getting the most out of it
 
 Building at this scale taught a few practical lessons. The full checks, with numbers, are in
-[the project's notes](https://github.com/bzantium/seoul-nano-banana-3/blob/main/docs/checks.md).
+[the project's notes](https://github.com/bzantium/seoul-nano-banana-3#how-it-was-checked).
 
 **Hold both edges when you redo a window.** In four windows a vertical break showed where the kept
 strip met the new painting. Repainting those four with both neighbours' strips locked fixed
