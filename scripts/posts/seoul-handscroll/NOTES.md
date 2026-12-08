@@ -115,3 +115,19 @@ The slug stays `seoul-handscroll-nano-banana-3` (the permalink comes from the fi
   `.cache/scroll8k.tif` to 3200 px wide; re-render it if the stitch changes.
 - The post links `docs/checks.md` in the companion repo for the seam and sign checks; check it
   exists (200) along with the viewer and repo URLs.
+
+## Banned-term check (run before the PR)
+
+Owner-approved (launch email): once the announcement is live, the post may say the model was tested
+in the "Gemini API Early Access Program". "Early access" is allowed only in that one sentence of the
+post (motive paragraph) and in the LinkedIn and X drafts. Always banned: the codename, the EAP model
+id, the API revision header, "EAP" as an abbreviation, "trusted tester", and any cost or billing.
+
+```sh
+P=_posts/2026-12-10-seoul-handscroll-nano-banana-3.md
+# must print nothing
+git diff origin/main -- . ':!*.jpg' ':!*.png' ':!*.ttf' ':!scripts/posts/seoul-handscroll/NOTES.md' \
+  | grep -inE 'paper.?volcano|-eap\b|\bEAP\b|api.?revision|trusted tester|\$[0-9]|billing|\bcost\b'
+# must print 1 (the motive sentence)
+grep -ic 'early access' "$P"
+```

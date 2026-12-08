@@ -8,7 +8,7 @@ thumb: /img/posts/20261210/thumb.jpg
 image_alt: "Evening in the painted Seoul scroll: N Seoul Tower on its hill against a sunset sky that turns to night blue on the right, above a hillside of houses and a busy neon street of food tents and karaoke signs"
 tags: [Gemini, Nano Banana, Image Generation]
 ---
-Nano Banana 3 painted a whole day in Seoul as a single picture. *A Day in Seoul* (서울의 하루) reads
+Gemini Nano Banana 3 painted a whole day in Seoul as a single picture. *A Day in Seoul* (서울의 하루) reads
 from left to right like a Korean handscroll: misty peaks and palace roofs at dawn, a market in the
 rain, a picnic on the Han River, a neon street at dusk and a moonlit river at night. It is nearly
 a billion pixels, yet it stays one picture: the light turns from dawn to night without a break,
@@ -22,8 +22,9 @@ a deep-zoom viewer you can pan and zoom on a phone, and go looking.
   <figcaption>The whole scroll, dawn on the left, night on the right.</figcaption>
 </figure>
 
-I wanted a city scroll in the spirit of *Along the River During the Qingming Festival*
-(청명상하도), dense enough that zooming in keeps paying off. AI panoramas stitched from pieces
+I had early access to Nano Banana 3 through the Gemini API Early Access Program, and wanted to
+see how far a single picture could go: a city scroll in the spirit of *Along the River During the
+Qingming Festival* (청명상하도), dense enough that zooming in keeps paying off. AI panoramas stitched from pieces
 usually give themselves away at the seams; with Nano Banana 3 this one doesn't. I directed the build: I chose the style and the
 stories, looked at every checkpoint and sent back what was wrong. Coding agents wrote and ran the
 pipeline under that direction.
