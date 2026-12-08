@@ -1,7 +1,7 @@
 """Figures for the Seoul handscroll post.
 
 Reads the project's outputs read-only from ~/project/seoul-scroll (windows, sign fixes, the
-stitched pyramidal TIFF) and writes light and dark PNGs to img/posts/20261208/.
+stitched pyramidal TIFF) and writes light and dark PNGs to img/posts/20261210/.
 
     uv run --with "plotkit @ git+https://github.com/bzantium/plotkit@v0.4.0" \
         --with pillow --with numpy --with "pyvips[binary]" python scripts/posts/seoul-handscroll/figures.py
@@ -22,7 +22,7 @@ Image.MAX_IMAGE_PIXELS = None
 SRC = pathlib.Path.home() / "project/seoul-scroll"
 WIN = SRC / "out/win"
 TIF = SRC / ".cache/scroll8k.tif"
-OUT = pathlib.Path(__file__).resolve().parents[3] / "img/posts/20261208"
+OUT = pathlib.Path(__file__).resolve().parents[3] / "img/posts/20261210"
 
 W8, H8 = 87048, 10880  # final scroll, px
 STRIDE8, OV2 = 4496, 406  # window stride at 8K, overlap at 2K
@@ -251,7 +251,83 @@ def drift():
     return fig
 
 
+# ---------------------------------------------------------------- 6. the two threads
+THREADS = [
+    ("lost", (8200, 8300, 2400, 2000), "dawn: the poster for Cheese at the bakery"),
+    ("found", (75200, 8550, 2400, 2000), "night: Cheese found, the poster still on the pole"),
+    ("balloon", (12600, 7800, 2400, 2000), "morning: the balloon slips away at the bus stop"),
+    ("tower", (60968, 300, 2400, 2000), "sunset: caught on N Seoul Tower's antenna"),
+]
+
+
+def threads():
+    t = pk.current()
+    fig, ov, W, H = board(9, 10.0, "Two stories that start at one end of the day and end at the other",
+                          "Where each thread starts and ends on the scroll (top), and the four scenes")
+    sw = W - 40
+    sh = round(sw * H8 / W8)
+    y0 = 150
+    place(fig, tif_crop(0, 0, W8, H8, sw * 2), 20, y0, sw, sh, W, H)
+    s = sw / W8
+    cols = (t.orange, t.orange, t.blue, t.blue)
+    for (_, (x, y, w, h), _), c in zip(THREADS, cols):
+        frame(ov, 20 + x * s, y0 + y * s, w * s, h * s, c, lw=1.6)
+    dw = (W - 40 - 30) / 2
+    dh = round(dw * 2000 / 2400)
+    yy = y0 + sh + 40
+    for k, ((_, box, cap), c) in enumerate(zip(THREADS, cols)):
+        x = 20 + (k % 2) * (dw + 30)
+        y = yy + (k // 2) * (dh + 70)
+        place(fig, tif_crop(*box, int(dw * 2)), x, y, dw, dh, W, H)
+        frame(ov, x, y, dw, dh, c, lw=2.0)
+        text(ov, x, y + dh + 12, cap, 8.5, color=t.ink2)
+    return fig
+
+
+# ---------------------------------------------------------------- 7. the day in two rows
+def day():
+    t = pk.current()
+    fig, ov, W, H = board(9, 5.85, "One continuous day, from dawn to night",
+                          "The whole scroll in two rows: dawn to the noon shower, then the afternoon river to night")
+    half = W8 // 2
+    sw = W - 40
+    sh = round(sw * H8 / half)
+    for r in range(2):
+        y = 150 + r * (sh + 60)
+        place(fig, tif_crop(r * half, 0, half, H8, sw * 2), 20, y, sw, sh, W, H)
+    labels = [(0.02, 0, "dawn"), (0.70, 0, "noon shower"), (0.02, 1, "afternoon on the Han"),
+              (0.55, 1, "sunset at Namsan"), (0.86, 1, "night")]
+    for fx, r, lab in labels:
+        text(ov, 20 + fx * sw, 150 + r * (sh + 60) + sh + 10, lab, 8.5, color=t.ink2)
+    return fig
+
+
+# ---------------------------------------------------------------- 8. signs as they read now
+def signs8k():
+    t = pk.current()
+    fig, ov, W, H = board(9, 4.0, "Close up, the signs read",
+                          "Gwanghwamun's name board and the noon market, from the final 8K scroll")
+    dw = (W - 40 - 30) / 2
+    dh = round(dw * 2000 / 3200)
+    for k, (box, cap) in enumerate([((17000, 4500, 3200, 2000), "the palace gate's board, 光化門 in the original"),
+                                    ((39400, 7100, 3200, 2000), "the market in the rain: a snack bar and a fruit shop")]):
+        x = 20 + k * (dw + 30)
+        place(fig, tif_crop(*box, int(dw * 2)), x, 160, dw, dh, W, H)
+        text(ov, x, 160 + dh + 12, cap.replace(", 光化門 in the original", ""), 8.5, color=t.ink2)
+    return fig
+
+
 ALT = {
+    "signs8k": "Two close-ups from the final scroll: Gwanghwamun's dark name board with 光化門 in "
+               "gold, and two market boards that read 시장분식 (market snack bar) and 과일가게 "
+               "(fruit shop) over awnings wet with rain.",
+    "threads": "The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster "
+               "for Cheese outside the bakery, at night a girl crouching with Cheese under the same "
+               "poster; in the morning a yellow balloon slipping away at a bus stop, at sunset the "
+               "balloon caught on N Seoul Tower's antenna.",
+    "day": "The whole scroll in two rows: blue dawn over the palace, morning towers along the "
+           "Cheonggyecheon, a grey rain shower over the noon market, the golden Han River, a red "
+           "sunset behind Namsan Tower and a moonlit river at night.",
     "zoom": "The full 8:1 scroll from dawn to night, a box around the dawn bakery street, and a "
             "close-up of that street's wall where a lost-cat poster for Cheese hangs beside a "
             "saucer of milk.",

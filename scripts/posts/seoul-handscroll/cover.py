@@ -1,7 +1,7 @@
 """Cover candidates for the Seoul handscroll post, built from the painting itself.
 
 Reads the stitched scroll (read-only) from ~/project/seoul-scroll/.cache/scroll8k.tif.
-Writes img/posts/20261208/cover-{loupe,pieces,reunion}.jpg; cover.jpg is a copy of the pick.
+Writes img/posts/20261210/cover-{loupe,pieces,reunion}.jpg; cover.jpg is a copy of the pick.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import pyvips
 from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 
 TIF = pathlib.Path.home() / "project/seoul-scroll/.cache/scroll8k.tif"
-OUT = pathlib.Path(__file__).resolve().parents[3] / "img/posts/20261208"
+OUT = pathlib.Path(__file__).resolve().parents[3] / "img/posts/20261210"
 W8, H8, STRIDE8 = 87048, 10880, 4496
 
 
