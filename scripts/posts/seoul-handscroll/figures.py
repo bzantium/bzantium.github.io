@@ -185,8 +185,8 @@ SEAM_CROPS = {"w01": 390, "w02": 2280, "w07": 1150, "w08": 650}  # top y of each
 def seams():
     t = pk.current()
     fig, ov, W, H = board(9, 7.05, "Where a repaint ignored its neighbour, the seam showed",
-                          "Four windows where the copied strip ends (tick). Top: first try. "
-                          "Bottom: redone with both edges kept")
+                          "Four window boundaries (tick). Top: first try. "
+                          "Bottom: redone with both neighbours' edges locked")
     cw, ch = 300, 360  # crop at 2K, boundary in the middle
     dw = 420
     dh = round(dw * ch / cw)
@@ -211,14 +211,14 @@ def seams():
 # ---------------------------------------------------------------- 4. signs
 SIGN_ORIGIN = {"c5": (9685, 1479)}  # cluster crop origin in 2K scroll px (data/signfix_log.jsonl)
 SIGN_CROPS = [
-    ("c5", (60, 200, 1000, 740), "the market: garbled boards get the name of their trade (the red one only in the later sweep, after the first checker read its scribble as a real word)"),
+    ("c5", (60, 200, 1000, 740), "the market: garbled boards get the name of their trade"),
     ("c16", (420, 470, 1024, 760), "the palace gate: the first fix wrote \"tea house\"; the second gave it the gate's own name"),
 ]
 
 
 def signs():
     t = pk.current()
-    fig, ov, W, H = board(9, 6.5, "The signs were garbled at 2K, so they were repainted at 2K",
+    fig, ov, W, H = board(9, 6.5, "Garbled boards, repainted with the right names",
                           "Before (left) and after (right) a masked repaint of only the sign boxes")
     y = 170
     for c, box, cap in SIGN_CROPS:
@@ -267,7 +267,7 @@ THREADS = [
 
 def threads():
     t = pk.current()
-    fig, ov, W, H = board(9, 10.0, "Two stories that start at one end of the day and end at the other",
+    fig, ov, W, H = board(9, 10.0, "Two stories that cross the day",
                           "Where each thread starts and ends on the scroll (top), and the four scenes")
     sw = W - 40
     sh = round(sw * H8 / W8)
@@ -322,19 +322,50 @@ def signs8k():
     return fig
 
 
+# ---------------------------------------------------------------- 9. rain, 10. night
+def rain():
+    t = pk.current()
+    fig, ov, W, H = board(9, 6.6, "A shower at noon, painted into the market",
+                          "Rain streaks, wet awnings, steam and umbrellas, from the final 8K scroll")
+    dw = W - 40
+    box = (34000, 3000, 10000, 6000)
+    dh = round(dw * box[3] / box[2])
+    place(fig, tif_crop(*box, int(dw * 2)), 20, 160, dw, dh, W, H)
+    return fig
+
+
+def night():
+    t = pk.current()
+    fig, ov, W, H = board(9, 5.4, "Night: neon on the street, lights on the river",
+                          "Two scenes from the night end, from the final 8K scroll")
+    dw = (W - 40 - 30) / 2
+    for k, (box, cap) in enumerate([((64000, 4500, 6380, 6380), "the karaoke street under its signs"),
+                                    ((80300, 3600, 6380, 6380), "the river at night, lights reflected in the water")]):
+        x = 20 + k * (dw + 30)
+        place(fig, tif_crop(*box, int(dw * 2)), x, 160, dw, dw, W, H)
+        text(ov, x, 160 + dw + 12, cap, 8.5, color=t.ink2)
+    return fig
+
+
 ALT = {
+    "rain": "The noon market in the rain: grey streaks over the rooftops, steam rising from food "
+            "stalls, wet striped awnings, scooters and umbrellas, and boards such as 시장분식, "
+            "과일가게 and 대박분식.",
+    "night": "Two night scenes: a karaoke street lit by vertical neon signs and orange food tents, "
+             "and the river with apartment lights and street lamps reflected in the water, a "
+             "train crossing the bridge.",
     "signs8k": "Two close-ups from the final scroll: Gwanghwamun's dark name board with 光化門 in "
                "gold, and two market boards that read 시장분식 (market snack bar) and 과일가게 "
                "(fruit shop) over awnings wet with rain.",
     "threads": "The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster "
-               "for Cheese outside the bakery, at night a girl crouching with Cheese under the same "
-               "poster; in the morning a yellow balloon slipping away at a bus stop, at sunset the "
+               "for Cheese outside the bakery, at night a girl crouching with Cheese under another "
+               "poster on a pole; in the morning a yellow balloon slipping away at a bus stop, at sunset the "
                "balloon caught on N Seoul Tower's antenna.",
     "day": "The whole scroll in two rows: blue dawn over the palace, morning towers along the "
            "Cheonggyecheon, a grey rain shower over the noon market, the golden Han River, a red "
            "sunset behind Namsan Tower and a moonlit river at night.",
     "zoom": "The full 8:1 scroll from dawn to night, a box around the dawn bakery street, and a "
-            "close-up of that street's wall where a lost-cat poster for Cheese hangs beside a "
+            "close-up of that street's where a lost-cat poster for Cheese leans on a crate beside a "
             "saucer of milk.",
     "pipeline": "Five steps: an 8:1 master painting split into 19 overlapping windows; each "
                 "window's base carries its finished neighbour's edge, a mask keeps that edge "
