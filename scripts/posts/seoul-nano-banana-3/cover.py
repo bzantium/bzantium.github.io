@@ -147,7 +147,7 @@ if __name__ == "__main__":
         from PIL import Image
         for name, fn in (("A", lambda: loupe(message=False)), ("E", lambda: evening(True)),
                          ("E0", lambda: evening(False))):
-            pk.save_cover(fn(), OUT.parent.parent.parent / "scripts/posts/seoul-handscroll/base" / f"{name}.png")
+            pk.save_cover(fn(), OUT.parent.parent.parent / "scripts/posts/seoul-nano-banana-3/base" / f"{name}.png")
         sys.exit()
     paths = []
     for name, fn in (("loupe", loupe), ("pieces", pieces), ("reunion", reunion)):

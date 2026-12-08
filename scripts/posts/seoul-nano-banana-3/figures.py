@@ -4,7 +4,7 @@ Reads the project's outputs read-only from ~/project/seoul-scroll (windows, sign
 stitched pyramidal TIFF) and writes light and dark PNGs to img/posts/20261210/.
 
     uv run --with "plotkit @ git+https://github.com/bzantium/plotkit@v0.4.0" \
-        --with pillow --with numpy --with "pyvips[binary]" python scripts/posts/seoul-handscroll/figures.py
+        --with pillow --with numpy --with "pyvips[binary]" python scripts/posts/seoul-nano-banana-3/figures.py
 """
 
 from __future__ import annotations
