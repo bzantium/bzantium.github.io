@@ -75,8 +75,10 @@ sunset.
 
 ## Fixing it with a mask, one sign at a time
 
-The first full scroll looked right from a distance and wrong up close. Every fix used the same
-tool: a mask edit that repaints only the masked pixels and leaves the rest of the window alone.
+What made a billion-pixel picture fixable is how precise Nano Banana 3's mask edits are: it
+repaints only the masked pixels, a single sign or a single figure, and leaves every other pixel of
+the window exactly as it was. That mattered, because the first full scroll looked right from a
+distance and needed fixes up close. Every fix below is that one tool.
 The checks behind each fix are in
 [the repo](https://github.com/bzantium/seoul-nano-banana-3#how-it-was-checked).
 
@@ -106,11 +108,8 @@ artist's mark, on a wall, a bush, a crate. Each was painted out with the backgro
   <figcaption>Before (left) and after (right): two figures from the rainy market, and a fake signature on a crate.</figcaption>
 </figure>
 
-**Joins, and a shortcut that didn't work.** In a few windows a vertical break first showed where the
-kept edge met the new painting; redoing those with both neighbours' edges locked removed it. I also
-tried asking for a window redrawn straight at 8K instead of upscaled. It added little detail, and it
-changed a character on the board of a second palace gate (興禮門), so the scroll kept the upscale.
-That was one probe on one window.
+**Joins.** In a few windows a vertical break first showed where the kept edge met the new
+painting; redoing those with both neighbours' edges locked removed it.
 
 ## Lifting Cheese out of the poster
 
@@ -169,15 +168,12 @@ watching kites by the river); at others she walks past while the camera frames a
 balloon and a delivery rider are lifted out of the painting with segmentation too, the rain is generated on
 a transparent background, and the painting returns to its still state when you leave the tour.
 
-Three problems came up on the way:
+Two problems came up on the way:
 
 - **Too crisp, and haloed.** The first Cheese read as a sticker: much sharper than the painting's
   own cat, with a light rim around her and the cut-outs. Besides the restyle, each scene
   now bakes her at the size she is drawn, graded to the light there, with the light fringe cleaned
   off; she now sits close to the painting's sharpness in most scenes, and the light rims are faint at most.
-- **Two Cheeses.** A screenshot I took showed two cats on the dawn crate: a bug in the page, which
-  had loaded the animation eight times. It loads once now, and a test checks that there is never
-  more than one Cheese on screen.
 - **Popping in.** A cat that appears out of nowhere breaks the spell, so each walk starts while the
   camera is still travelling, from a spot the previous view can't see.
 
