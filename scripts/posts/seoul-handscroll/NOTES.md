@@ -1,0 +1,50 @@
+# Cover notes: Seoul handscroll post
+
+## Owner override (2026-12-08): this cover carries a title
+
+The blog's cover rule is "no title, no numbers". For this post the owner picked cover A (the loupe)
+and asked for exactly one line of text on it: **Gemini Nano Banana 3**. Owner, verbatim:
+"(A)가 제일 좋은데 표지에 글은 Gemini Nano Banana 3 라고만 빡 적어주면 좋을 것 같아 글자 강조되게
+디자인적으로 이쁘게? 폰트나 뭔가 더 단순 글자 아니고 AI 글자여도 좋고 use case들 조사해서 진행해줘".
+The owner then asked for layout E (scroll full-bleed on top, an inset of the reunion below).
+A future cover review should not strip the title back out. Still no numbers, no logos, no sparkle
+mark: type only.
+
+## Files
+
+- `cover.py --bases` writes the text-free bases `base/A.png`, `base/E.png` (window ticks),
+  `base/E0.png` (no ticks). `title.py` sets the title and writes `img/posts/20261210/cover-title-*.jpg`.
+- Layout E is truthful: the white marker on the strip is exactly `E_SRC` = (75900, 9050, 1800, 1200)
+  in 8K scroll pixels, and the inset shows that region and nothing else. The strip shows scroll x
+  55000 to 87048 at 0.050 cover px per scroll px; the inset shows its region at 0.333, so the inset
+  magnifies the strip 6.7x (one third of full 8K resolution). Ticks mark the window boundaries
+  (multiples of the 8K stride) that fall in the span.
+- `lettering/gold-brush.jpg` (variant C, E) and `lettering/title-slip.jpg` (D) are Nano Banana 3
+  outputs, prompted on a flat black ground and composited, so the painting stays pixel-identical.
+  Spelling checked by eye: "Gemini" / "Nano Banana 3", exact.
+
+## Fonts (both SIL Open Font License 1.1, licence text next to each file in `fonts/`)
+
+- Playfair Display (Claus Eggers Sorensen), variable `wght`, Black and Bold instances.
+- Instrument Serif (Instrument), Regular.
+
+## What strong title-over-art covers do (research notes)
+
+- Title sits in real negative space, not over detail: a study of 100 top-selling TTRPG covers found
+  two thirds set the title over a calm or textured area, and the few that set it over busy art were
+  hard to read. https://medium.com/drivethru/5-best-practices-for-ttrpg-cover-thumbnails-a9f75ce23165
+- Test at thumbnail size: the title should still read as words at about 150 to 200 px wide.
+  https://dev.to/raxxostudios/designing-ai-thumbnails-6-layout-rules-that-survive-1024x576-crops-1nn2
+- Keep the treatment off the letterforms' legibility: foil, emboss and brush texture help only when
+  they don't sit on top of the title; clear value separation from the ground matters most.
+  https://brand.discoveryplus.com/brand-identity/key-art-guide/
+- Platforms crop and overlay: keep type away from edges and corners (OG/LinkedIn 1200x630 trims a
+  16:9 cover top and bottom). https://pbsdistribution.org/wp-content/uploads/2024/08/KeyArt_BestPractices_Deck_121423_Docs.pdf
+- Dark-first launch art (Linear, Vercel): a near-black ground, one large headline face, slightly
+  lifted off pure white, a faint glow at most. https://webtrends.pages.dev/posts/linear-landing-page-breakdown
+- Gemini's own launch look is a plain sans with gradients; we deliberately avoid imitating it
+  (no gradient wordmark, no sparkle). https://www.dezeen.com/2026/05/19/google-rolls-out-neural-expressive-redesign-of-gemini-ai-tool/
+- East Asian painting convention: the title is written into the work, as calligraphy that belongs to
+  the painting, traditionally beside it (upper right on a hanging piece, a paper slip on the outside
+  of a handscroll). Brush or slip lettering ties the type to the scroll.
+  https://www.koreajoongangdaily.com/korea/blurring-the-lines-between-writing-and-art-a-new-exhibition-features-calligraphy-in-its-many-forms/11355052
