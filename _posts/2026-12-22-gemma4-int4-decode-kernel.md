@@ -2,7 +2,7 @@
 title: "Slower Than int8: Making 4-bit Gemma 4 Pay Off on TPU v5e"
 subtitle: "int4 group 128 with GPTQ and an online Hadamard rotation for Gemma 4 12B, through XLA and through a hand-written Pallas kernel: decode speed, memory and the cost of the online rotation, measured on one TPU v5e"
 description: "On a TPU v5e, int4 Gemma 4 12B decodes slower than int8 through XLA. A fused Pallas kernel makes it 1.68x faster than int8 and doubles the batch at 8k."
-date: 2026-12-18 15:00:00 +0900
+date: 2026-12-22 09:00:00 +0900
 image: /img/posts/20261218/cover.jpg
 thumb: /img/posts/20261218/thumb.jpg
 image_alt: "A single glowing thread runs across a dark room to a wooden loom and becomes patterned indigo cloth only at the weaving line. AI-generated photo; thread and pattern drawn in code."
