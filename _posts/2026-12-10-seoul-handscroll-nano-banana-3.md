@@ -56,8 +56,9 @@ pixels (the "2K" stage, about twice the master's resolution), overlapping their 
 the step that decides whether there will be seams, and it differs from classic outpainting in one
 way. Outpainting asks the model to extend an image and hopes the new part matches the old. Here,
 before window 5 is painted, its left edge is replaced with the right edge of the finished window 4,
-and the request carries a hard mask: black where the pixels must stay as they are, white where the
-model repaints. The model draws the rest of the window around pixels it is not allowed to touch,
+and the rest of the base is the master crop, butted against that strip with a straight cut. The
+request carries a hard mask: black where the pixels must stay as they are, white where the model
+repaints, including across the cut. The model draws the rest of the window around pixels it is not allowed to touch,
 so inside that kept strip the two windows already agree. A seam can only appear at the strip's
 inner edge, where the neighbour's pixels end and the model's own painting begins.
 
@@ -80,12 +81,12 @@ in one continuous image with no panel edges.
 
 <figure class="photo"><span class="only-light"><img src="/img/posts/20261210/day.jpg" alt="The whole scroll in two rows: blue dawn over the palace, morning towers along the Cheonggyecheon, a grey rain shower over the noon market, the golden Han River, a red sunset behind Namsan Tower and a moonlit river at night." width="1800" height="1170" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/day-dark.jpg" alt="The whole scroll in two rows: blue dawn over the palace, morning towers along the Cheonggyecheon, a grey rain shower over the noon market, the golden Han River, a red sunset behind Namsan Tower and a moonlit river at night." width="1800" height="1170" loading="lazy"></span></figure>
 
-**Two threads that cross the day.** The scroll hides eleven small stories, and four of them pair
-up. A yellow balloon slips away at a morning bus stop and turns up caught on N Seoul Tower's
+**Two threads that cross the day.** The scroll hides eleven small stories; four of them form two
+threads that run from one end of the day to the other. A yellow balloon slips away at a morning bus stop and turns up caught on N Seoul Tower's
 antenna at sunset; the lost-cat poster at the dawn bakery pays off at night, when a girl crouches on
-the pavement hugging Cheese under the same poster.
+the pavement hugging Cheese under another poster for him, taped to a pole.
 
-<figure class="photo"><span class="only-light"><img src="/img/posts/20261210/threads.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under the same poster; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/threads-dark.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under the same poster; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span></figure>
+<figure class="photo"><span class="only-light"><img src="/img/posts/20261210/threads.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under a lost-cat poster taped to a pole; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/threads-dark.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under a lost-cat poster taped to a pole; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span></figure>
 
 The other seven are single moments: a heron snatching an office worker's gimbap on the
 Cheonggyecheon stepping stones, a rider racing a rain cloud, two kids sharing one hotteok under an
@@ -94,13 +95,12 @@ a grandmother handing the last bowl of tteokbokki to a tired student, and a nigh
 over a textbook. The viewer can fly to each one and show a one-line caption.
 
 **Signs you can read.** Close up, the palace gate carries its real name board and the market's
-boards say what each stall sells. They didn't start that way; the next section shows how they got
-there.
+boards say what each stall sells.
 
 <figure class="photo"><span class="only-light"><img src="/img/posts/20261210/signs8k.jpg" alt="Two close-ups from the final scroll: Gwanghwamun's dark name board with 光化門 in gold, and two market boards that read 시장분식 (market snack bar) and 과일가게 (fruit shop) over awnings wet with rain." width="1800" height="800" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/signs8k-dark.jpg" alt="Two close-ups from the final scroll: Gwanghwamun's dark name board with 光化門 in gold, and two market boards that read 시장분식 (market snack bar) and 과일가게 (fruit shop) over awnings wet with rain." width="1800" height="800" loading="lazy"></span></figure>
 
 **No joins to find.** Nineteen windows meet at eighteen boundaries, and in the final scroll none
-of them shows by eye. Four did on the first try; they are the first story below.
+of them shows by eye.
 
 **A gigapixel under your thumb.** On a phone the painting fills the screen's height and rolls
 sideways like a real scroll, and a story's caption sits under the scene without covering it.
@@ -115,11 +115,10 @@ sideways like a real scroll, and a story's caption sits under the scene without 
 From far away the first full scroll looked right. Up close, it had problems, and each needed its
 own fix.
 
-**Seams in four windows.** Before the model sees a window, its base is two images butted together:
-the neighbour's strip and the master crop, with a straight cut between them. The model is supposed
-to repaint across that cut. In windows 1, 2, 7 and 8 it left the area next to the strip almost as
-it was, so the cut survived as a vertical line. A mountain ridge and a building broke along it; a
-rainy sky changed tone there.
+**Seams in four windows.** The model is supposed to repaint across the straight cut between the
+kept strip and the master crop. In windows 1, 2, 7 and 8 it left the area next to the strip almost
+as it was, so the cut survived as a vertical line. A mountain ridge, a building and a crate broke
+along it; a rainy sky changed tone there.
 
 <figure class="photo"><span class="only-light"><img src="/img/posts/20261210/seams.jpg" alt="Four window boundaries before and after the redo: on the first try a mountain ridge and a building break along a vertical line, and a cloud and a rainy sky change tone there; redone with both edges kept, the line is gone." width="1800" height="1410" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/seams-dark.jpg" alt="Four window boundaries before and after the redo: on the first try a mountain ridge and a building break along a vertical line, and a cloud and a rainy sky change tone there; redone with both edges kept, the line is gone." width="1800" height="1410" loading="lazy"></span></figure>
 
@@ -127,9 +126,9 @@ Redoing a window the obvious way would have forced a redo of every window to its
 one starts from its left neighbour. Instead, the four windows were repainted with two-sided masks:
 both the left strip and the right strip came from the finished neighbours and stayed fixed, so only
 the middle changed and nothing else in the chain had to move. The problem showed up while the
-windows were still being painted, so the rest of the run changed too: from window 9 on, the base
-fades the strip into the master crop instead of butting them together, and there is no hard line
-left for the model to preserve.
+windows were still being painted, so the rest of the run changed too: from window 9 on, the neighbour's
+pixels just past the kept strip, which the model repaints anyway, are blended into the master crop
+instead of cut against it, so there is no hard line left for the model to preserve.
 
 **Garbled Hangul signs.** When I looked at the scroll at full size, the shop signs were garbled:
 letters that look like Hangul but spell nothing. The upscaler was not the cause. The 2K windows
@@ -164,20 +163,12 @@ covered the very scene it described. It became a slim caption, but on the next l
 got cut off or vanished, and the whole thing felt like a desktop page squeezed onto a small screen.
 I asked for a full-screen painting that opens at dawn, a time-of-day bar in place of thumbnails and
 a caption that stays until I close it; a look at museum handscroll viewers, map apps and platform
-guidelines filled in the rest:
-
-- **Open at dawn, at full height, and never smaller.** An 8:1 image fitted to an upright phone is a
-  thin ribbon, so that height is also the minimum zoom, and sideways is always the way through.
-- **Frame each story above the caption,** measured from the caption's real height, so the text
-  never covers the scene.
-- **One bar for time and place:** a dawn-to-night gradient with a dot per story; a tap near a dot
-  opens it, a tap elsewhere scrubs through the day.
-- **Fly out, then in** between distant stories, so you see where you went; with reduced motion on,
-  it simply cuts.
-- **On desktop,** the wheel zooms at the cursor and a trackpad pans, as in Google Maps.
-
-The interface comes in five languages (Korean, English, Japanese, Simplified Chinese and Spanish).
-The painting stays in Korean; its signs are part of the city.
+guidelines filled in the rest. Three ideas did most of the work: the painting opens at full height
+and never gets smaller, so an 8:1 image is never a thin ribbon and sideways is always the way
+through; each story is framed above its caption, measured from the caption's real height, so the
+text never covers the scene; and between distant stories the view flies out, then in, so you see
+where you went. The interface comes in five languages; the painting stays in Korean, since its signs
+are part of the city.
 
 ## What's still not right
 
@@ -203,20 +194,19 @@ people in them and the signs pay off one level earlier.
 **The smallest signs are blank.** Boards too small to hold letters were left blank rather than
 filled with fake text, and signs under about 20 pixels tall at 2K can still look shaky.
 
-**The first pan can stutter.** In the first second after the viewer opens, while tiles are still
-decoding, the first pan can drop a frame. After that the panning is smooth, so I left it.
+**A small stutter on the first pan.** In the first second after the viewer opens, while tiles are
+still decoding, the first pan can drop a frame; after that it is smooth.
 
 How the seams and signs were checked (an edge-strength measure across every window boundary, and
 the read-back log for every repainted sign) is in [the project's notes](REPO_URL).
 
 ## Paint the layout once, then refine in pieces that keep their edges
 
-The layout held because each step was kept from moving what came before it. The master decided the
-composition, and no later step moved a building. Each window was painted around pixels it could not
-change, so the seams that did break were at the edge of that rule, and keeping both edges fixed
-them. The upscale came last, where it could add texture without changing the layout. For the next
-image I want larger than one generation, I would start in the same order: layout, masked windows,
-upscale.
+What made this work is one rule applied at every step: nothing may move what an earlier step
+fixed. The four seams that broke were the places where the model got away with less than full
+repainting next to the kept pixels, and the fix was more of the same rule, with both edges held. For
+the next image I want larger than one generation, I would start in the same order: layout, masked
+windows, upscale.
 
 What the pipeline didn't solve on its own were text and style. The signs had to be found, rewritten
 and named for their context, and it took a person looking at a palace gate to see that "tea house"

@@ -164,7 +164,7 @@ def pipeline():
     cx = xs[2] + pw + 90
     cw = W - cx - 20
     steps = [
-        ("3  Upscale 4x per side", "each 2K window becomes 8K;\nthe layout stays, the brushwork sharpens"),
+        ("3  Upscale 4x per side", "each 2K window becomes 8K;\nthe layout stays, brush and paper texture added"),
         ("4  Stitch with a feathered blend", "neighbours cross-fade inside the overlap,\nwhere both already agree"),
         ("5  Cut into deep-zoom tiles", "an image pyramid the phone\nloads a few tiles at a time"),
     ]
@@ -254,7 +254,7 @@ def drift():
 # ---------------------------------------------------------------- 6. the two threads
 THREADS = [
     ("lost", (8200, 8300, 2400, 2000), "dawn: the poster for Cheese at the bakery"),
-    ("found", (75200, 8550, 2400, 2000), "night: Cheese found, the poster still on the pole"),
+    ("found", (75200, 8550, 2400, 2000), "night: Cheese found, under a poster on a pole"),
     ("balloon", (12600, 7800, 2400, 2000), "morning: the balloon slips away at the bus stop"),
     ("tower", (60968, 300, 2400, 2000), "sunset: caught on N Seoul Tower's antenna"),
 ]
