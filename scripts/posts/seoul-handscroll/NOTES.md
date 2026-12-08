@@ -48,3 +48,18 @@ mark: type only.
   the painting, traditionally beside it (upper right on a hanging piece, a paper slip on the outside
   of a handscroll). Brush or slip lettering ties the type to the scroll.
   https://www.koreajoongangdaily.com/korea/blurring-the-lines-between-writing-and-art-a-new-exhibition-features-calligraphy-in-its-many-forms/11355052
+
+## Layout F (owner option, 2026-12-08): the painting alone
+
+Owner: "아니면 그냥 전부 사진으로만 넣을까? 확대 이런거 빼고...?" No loupe, inset, marker or ticks;
+the painting full-bleed plus the title. `fcover.py` writes F1 (dusk into night, x 60300 to 79642,
+full height), F2 (the night reunion, 3700 x 2081 at 74300, 8700), F3 (the rainy market, 8800 x 4950
+at 35600, 3300), and F1t (typeset). The gold brush lettering is composited opaque with a soft dark
+halo, and a soft black gradient scrim from the top (F1, F3) or left (F2) keeps it legible.
+
+## Refresh after seoul-scroll 6278e52
+
+All tif-derived figures, covers and bases were re-rendered from `.cache/scroll8k.tif`
+(13:59:49, newer than every `out/win/*_8k.png`). Sign totals from `data/sign_clusters.json`:
+117 board edits at about 108 distinct positions, 13 of them plain or pictogram. Image calls in
+`data/spend.jsonl`: 163.

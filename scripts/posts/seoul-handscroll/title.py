@@ -91,10 +91,14 @@ def lettering(path, box_w, crop_pad=40, thr=40):
     return im
 
 
-def var_c(img, x=70, y=430, w=800):
+def var_c(img, x=70, y=430, w=800, solid=False):
     let = lettering(LET / "gold-brush.jpg", w)
     a = np.asarray(let.convert("L"), float)
-    alpha = Image.fromarray(np.clip((a - 18) * 1.6, 0, 255).astype(np.uint8))
+    alpha = Image.fromarray(np.clip((a - 18) * (4.0 if solid else 1.6), 0, 255).astype(np.uint8))
+    if solid:  # over a painting: opaque strokes and a soft dark halo under them
+        halo = _place_mask(img.size, alpha, x + 3, y + 5).filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(255, int(v * 1.1)))
+        dark = Image.new("RGBA", img.size, (6, 6, 8, 0)); dark.putalpha(halo)
+        img = Image.alpha_composite(img, dark)
     rgba = let.convert("RGBA"); rgba.putalpha(alpha)
     img = glow(img, Image.new("L", img.size, 0) if False else _place_mask(img.size, alpha, x, y),
                radius=20, strength=0.25)

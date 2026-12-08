@@ -38,8 +38,9 @@ and what still isn't right.
 >   neighbour's edge, and the mask keeps those pixels untouched, so the windows already agree
 >   where they overlap.
 > - **Fix text where it breaks.** The garbled signs came from the window pass, not the upscale, so
->   they were repainted at that stage, sign boxes only, named for what each building is.
-> - **Upscale last.** A 4x upscale keeps the layout and the letters and adds brush and paper
+>   they were repainted at that stage, sign boxes only, named for what each building is, and found
+>   by a reader strong enough not to take scribbles for words.
+> - **Upscale last.** A 4x upscale keeps the layout and almost all the letters and adds brush and paper
 >   texture; a short cross-fade in each overlap and deep-zoom tiles do the rest.
 
 ## One master, nineteen windows that hand their edges forward
@@ -86,7 +87,7 @@ threads that run from one end of the day to the other. A yellow balloon slips aw
 antenna at sunset; the lost-cat poster at the dawn bakery pays off at night, when a girl crouches on
 the pavement hugging Cheese under another poster for him, taped to a pole.
 
-<figure class="photo"><span class="only-light"><img src="/img/posts/20261210/threads.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under a lost-cat poster taped to a pole; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/threads-dark.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under a lost-cat poster taped to a pole; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span></figure>
+<figure class="photo"><span class="only-light"><img src="/img/posts/20261210/threads.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under the same poster; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/threads-dark.jpg" alt="The full scroll with four boxes, and the four scenes: at dawn a lost-cat poster for Cheese outside the bakery, at night a girl crouching with Cheese under the same poster; in the morning a yellow balloon slipping away at a bus stop, at sunset the balloon caught on N Seoul Tower's antenna." width="1800" height="2000" loading="lazy"></span></figure>
 
 The other seven are single moments: a heron snatching an office worker's gimbap on the
 Cheonggyecheon stepping stones, a rider racing a rain cloud, two kids sharing one hotteok under an
@@ -106,8 +107,8 @@ of them shows by eye.
 sideways like a real scroll, and a story's caption sits under the scene without covering it.
 
 <figure class="photo">
-  <img src="/img/posts/20261210/phone.jpg" alt="Three phone screenshots of the viewer: the opening at dawn with the painting filling the screen's height, the lost-cat story framed above an English caption with previous and next buttons, and the menu sheet listing all eleven stories." width="1700" height="1182" loading="lazy">
-  <figcaption>The viewer on a phone: the opening at dawn, a story framed above its caption, and the list of stories.</figcaption>
+  <img src="/img/posts/20261210/phone.jpg" alt="Three phone screenshots of the viewer: the opening at dawn with the painting filling the screen's height, the lost-cat story framed above its full English caption with previous and next buttons beneath it, and the menu sheet with five languages and the list of stories." width="1724" height="1182" loading="lazy">
+  <figcaption>The viewer on a phone: the opening at dawn, a story framed above its full caption, and the menu with languages and stories.</figcaption>
 </figure>
 
 ## What broke, and how each was fixed
@@ -135,18 +136,26 @@ letters that look like Hangul but spell nothing. The upscaler was not the cause.
 already had the broken letters, and so did parts of the master; the 4x upscale just kept whatever
 letters it was given, so fixing the 8K images alone would have been pointless. The fix went in at
 2K: a vision model read every sign and flagged the broken ones, then a masked edit repainted only
-the sign boxes, with the exact text in the prompt. A read-back checked each new sign, the failures
-were retried, and the stubborn ones went through again in a later pass. Each fixed patch was
-upscaled and pasted into the 8K windows that cover it. About a hundred signs and boards went
-through this. <!-- FINAL -->
+the sign boxes, with the exact text in the prompt. A read-back checked each new sign and the
+failures were retried. Each fixed patch was upscaled and pasted into the 8K windows that cover it.
 
-<figure class="photo"><span class="only-light"><img src="/img/posts/20261210/signs.jpg" alt="Two before and after pairs: market boards that read as nonsense become plain shop names, and a palace gate that the first fix had labeled tea house gets the gate's own name board in Chinese characters." width="1800" height="1150" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/signs-dark.jpg" alt="Two before and after pairs: market boards that read as nonsense become plain shop names, and a palace gate that the first fix had labeled tea house gets the gate's own name board in Chinese characters." width="1800" height="1150" loading="lazy"></span></figure>
+<figure class="photo"><span class="only-light"><img src="/img/posts/20261210/signs.jpg" alt="Two before and after pairs: market boards that read as nonsense become the names of their trades (시장분식, 과일가게, 왕만두), and a palace gate that the first fix had labeled tea house gets the gate's own name board in Chinese characters." width="1800" height="1300" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/signs-dark.jpg" alt="Two before and after pairs: market boards that read as nonsense become the names of their trades (시장분식, 과일가게, 왕만두), and a palace gate that the first fix had labeled tea house gets the gate's own name board in Chinese characters." width="1800" height="1300" loading="lazy"></span></figure>
 
-The first round of fixes picked short, plausible shop names without asking what each building
-was. When I looked again, Gwanghwamun, the main gate of the palace, had a crisp, perfectly legible
-sign that said 찻집: "tea house". From then on every sign was named for its context: the palace
-gates and the main hall got name boards in Chinese characters like the real ones, and market stalls
-got the name of what they sell.
+That first pass used a small, cheap vision model, and it was too generous. When I checked the
+rainy market on my phone, it was still full of nonsense boards. The cheap reader had read some
+scribbles as plausible words, so it marked them valid and nothing ever repainted them, and it
+missed most boards under about 40 pixels. A second sweep used a stronger model on small
+overlapping tiles of every window, shown at twice their size, and I checked its marked-up overviews
+by eye. It found far more: in the end about 110 boards were repainted, 13 of them too small for
+honest lettering, so they became plain boards or simple pictograms instead of fake text. <!-- FINAL -->
+
+The first pass also picked short, plausible shop names without asking what each building was. Gwanghwamun, the
+main gate of the palace, came out with a crisp, perfectly legible sign that said 찻집: "tea house".
+From then on every sign was named for its context: the palace gates and the main hall got name
+boards in Chinese characters like the real ones, the road got its painted words, and market stalls
+got the name of what they sell. One last catch came from the upscaler after all: on the small hall
+board, it embellished 勤 into 勳, a different character. That board was repainted directly at 8K
+scale and pasted in.
 
 **A convenience store that looked like a real chain.** The master gave the late-night store the
 striped sign of a well-known chain. A masked edit of the signboard alone made it a plain indigo
@@ -160,9 +169,9 @@ instead of repainting the window.
 
 **A viewer that fought the phone.** In the first version, tapping a story opened a popup that
 covered the very scene it described. It became a slim caption, but on the next look the captions
-got cut off or vanished, and the whole thing felt like a desktop page squeezed onto a small screen.
+got cut off in a phone's in-app browser, and the whole thing felt like a desktop page squeezed onto a small screen.
 I asked for a full-screen painting that opens at dawn, a time-of-day bar in place of thumbnails and
-a caption that stays until I close it; a look at museum handscroll viewers, map apps and platform
+a caption that shows its full text and stays until I close it; a look at museum handscroll viewers, map apps and platform
 guidelines filled in the rest. Three ideas did most of the work: the painting opens at full height
 and never gets smaller, so an 8:1 image is never a thin ribbon and sideways is always the way
 through; each story is framed above its caption, measured from the caption's real height, so the
@@ -191,8 +200,8 @@ people in them and the signs pay off one level earlier.
   <figcaption>The noon market at one image pixel per screen pixel, the deepest zoom the viewer allows.</figcaption>
 </figure>
 
-**The smallest signs are blank.** Boards too small to hold letters were left blank rather than
-filled with fake text, and signs under about 20 pixels tall at 2K can still look shaky.
+**The smallest signs say nothing.** Boards too small to hold letters are plain or carry a
+pictogram rather than fake text, so the busiest streets have fewer words than a real one would.
 
 **A small stutter on the first pan.** In the first second after the viewer opens, while tiles are
 still decoding, the first pan can drop a frame; after that it is smooth.

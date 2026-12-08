@@ -209,15 +209,16 @@ def seams():
 
 
 # ---------------------------------------------------------------- 4. signs
+SIGN_ORIGIN = {"c5": (9685, 1479)}  # cluster crop origin in 2K scroll px (data/signfix_log.jsonl)
 SIGN_CROPS = [
-    ("c5", (60, 370, 1000, 740), "the market: garbled boards get plain shop names"),
+    ("c5", (60, 200, 1000, 740), "the market: garbled boards get the name of their trade (the red one only in the later sweep, after the first checker read its scribble as a real word)"),
     ("c16", (420, 470, 1024, 760), "the palace gate: the first fix wrote \"tea house\"; the second gave it the gate's own name"),
 ]
 
 
 def signs():
     t = pk.current()
-    fig, ov, W, H = board(9, 5.75, "The signs were garbled at 2K, so they were repainted at 2K",
+    fig, ov, W, H = board(9, 6.5, "The signs were garbled at 2K, so they were repainted at 2K",
                           "Before (left) and after (right) a masked repaint of only the sign boxes")
     y = 170
     for c, box, cap in SIGN_CROPS:
@@ -226,8 +227,12 @@ def signs():
         dh = round(dw * bh / bw)
         for i, suf in enumerate(("_base", "_final2k")):
             x = 20 + i * (dw + 30)
-            place(fig, png(SRC / f"out/fix/signs/{c}{suf}.png", box, (int(dw * 2), dh * 2)),
-                  x, y, dw, dh, W, H)
+            if suf == "_final2k" and c in SIGN_ORIGIN:  # after: the final stitched scroll, as it is now
+                ox, oy = SIGN_ORIGIN[c]
+                im = tif_crop(4 * (ox + box[0]), 4 * (oy + box[1]), 4 * bw, 4 * bh, int(dw * 2))
+            else:
+                im = png(SRC / f"out/fix/signs/{c}{suf}.png", box, (int(dw * 2), dh * 2))
+            place(fig, im, x, y, dw, dh, W, H)
         text(ov, 20, y + dh + 14, cap, 8.5, color=t.ink2)
         y += dh + 90
     return fig
@@ -337,8 +342,8 @@ ALT = {
     "seams": "Four window boundaries before and after the redo: on the first try a mountain "
              "ridge and a building break along a vertical line, and a cloud and a rainy sky "
              "change tone there; redone with both edges kept, the line is gone.",
-    "signs": "Two before and after pairs: market boards that read as nonsense become plain shop "
-             "names, and a palace gate that the first fix had labeled tea house gets the gate's "
+    "signs": "Two before and after pairs: market boards that read as nonsense become the names of "
+             "their trades (시장분식, 과일가게, 왕만두), and a palace gate that the first fix had labeled tea house gets the gate's "
              "own name board in Chinese characters.",
     "drift": "The noon market in the master is warm and yellowed like old silk; in the final "
              "scroll the same scene is cooler, crisper and busier.",
