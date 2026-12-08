@@ -71,8 +71,7 @@ separately upscaled copies of the same strip. It then cut the result into a deep
 few tiles in view. All in, the scroll took about 160 image calls. <!-- FINAL -->
 
 The upscale is why it had to be Nano Banana 3: the previous model, Nano Banana 2.1, has no upscale
-task and stops at 4K, so this pipeline can't run on it. The hard-mask edit that chains the windows
-is new in Nano Banana 3 as well.
+task and stops at 4K, and this pipeline needs the 2K to 8K step.
 
 ## What to look for when you zoom in
 
