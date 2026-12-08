@@ -27,7 +27,7 @@ image with a few small actors drawn on top.
 
 I made this during the Gemini API Early Access Program for
 [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/);
-at launch the same code ran unchanged on the public model. I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
+at launch the same features worked unchanged on the public model. I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
 During the Qingming Festival* (청명상하도), dense enough that zooming in keeps paying off, and then
 alive enough that you would follow a cat through it. AI panoramas stitched from pieces usually give
 themselves away at the seams, and AI animation usually redraws the scene. I directed the build: I
@@ -56,7 +56,7 @@ one using a feature of the model:
   adds detail.
 - **Mask editing.** The master is cut into 19 overlapping windows, and each is repainted at 2K.
   Before a window is painted, its edge is replaced with the finished neighbour's pixels, and a hard
-  mask keeps those pixels exactly as they are, so the two windows already agree where they meet.
+  mask keeps those pixels as they are, so the two windows already agree where they meet.
 - **Upscaling.** Google's launch post describes "options to upscale up to 4K and 8K"; here each
   window goes from 2K to 8K, 4x per side, adding brush and paper texture without moving anything.
   Stitched, that is 87,048 by 10,880 pixels: 0.95 gigapixels. (Nano Banana 2.1 has no upscale task
@@ -88,8 +88,9 @@ its building: hanja for the palace, trades for the market.
 <span class="only-light"><img src="/img/posts/20261210/signs.jpg" alt="Two before and after pairs: market boards that read as nonsense become the names of their trades (시장분식, 과일가게, 왕만두), and a palace gate that the first fix had labeled tea house gets the gate's own name board in Chinese characters." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261210/signs-dark.jpg" alt="Two before and after pairs: market boards that read as nonsense become the names of their trades (시장분식, 과일가게, 왕만두), and a palace gate that the first fix had labeled tea house gets the gate's own name board in Chinese characters." loading="lazy"></span>
 
 **Signs that change in the upscale.** Small lettering could come back from the upscale too sharp or
-with a stroke changed. Those boards were repainted directly at 8K and softened to match the
-brushwork around them, and a sign only counted as fixed when a second model, told to transcribe
+with a stroke changed. Too-sharp boards were repainted at 2K and their window upscaled again; a
+changed stroke was fixed by upscaling just that crop again or, failing that, repainting the board
+at 8K and softening it to the brushwork around it. A sign only counted as fixed when a second model, told to transcribe
 exactly what it saw, read it back letter for letter.
 
 **Figures that came out weak.** In the busy scenes some people had smeared heads or melted legs. A
@@ -107,7 +108,7 @@ artist's mark, on a wall, a bush, a crate. Each was painted out with the backgro
 
 **Joins, and a shortcut that didn't work.** In a few windows a vertical break first showed where the
 kept edge met the new painting; redoing those with both neighbours' edges locked removed it. I also
-tried asking for a window redrawn straight at 8K instead of upscaled. It added no detail, and it
+tried asking for a window redrawn straight at 8K instead of upscaled. It added little detail, and it
 changed a character on the board of a second palace gate (興禮門), so the scroll kept the upscale.
 
 ## Lifting Cheese out of the poster
@@ -145,11 +146,10 @@ slice.
 It is the same cat in every frame, with heights within 2% of each other, so the loop doesn't
 flicker the way separately generated frames would. The legs step through one gait in order, the
 grid is clean, and the background is real alpha with the brush edge kept (the launch post's "make
-any background transparent"), so there is no keying and no white fringe. Two parts are mine, not
-the model's: code lines the frames up on the paw line before they play, and I ran one extra pass to
-match the ink. The walk came from that one request, but its line was cleaner than the scroll's, so
-I asked for the same sheet again in the painting's ink and kept the best of four tries; that is the
-version shown above.
+any background transparent"), so there is no keying and no white fringe. Two things happened after
+that request. Code lines the frames up on the paw line before they play. And because the line was
+cleaner than the scroll's, a second Nano Banana 3 edit repainted the same sheet in the painting's
+ink, keeping the poses and the alpha; I kept the best of four, which is the version shown above.
 
 Each frame is then drawn at fixed pixel coordinates on the painting. That is the difference from
 asking a video model for "the cat walks down the street": a video model would redraw the whole
@@ -165,7 +165,7 @@ the painting itself, so they are invisible until she walks behind them.
 
 At some steps Cheese plays a scene (sheltering from the rain beside two kids at a market stall,
 watching kites by the river); at others she walks past while the camera frames a story. The
-balloon and a delivery rider are lifted out of the painting the same way, the rain is generated on
+balloon and a delivery rider are lifted out of the painting with segmentation too, the rain is generated on
 a transparent background, and the painting returns to its still state when you leave the tour.
 
 Three problems came up on the way:
@@ -173,7 +173,7 @@ Three problems came up on the way:
 - **Too crisp, and haloed.** The first Cheese read as a sticker: up to six times sharper than the
   painting's own cat, with a light rim around her and the cut-outs. Besides the restyle, each scene
   now bakes her at the size she is drawn, graded to the light there, with the light fringe cleaned
-  off; she now sits at about the painting's sharpness, and the light rims are faint at most.
+  off; she now sits close to the painting's sharpness in most scenes, and the light rims are faint at most.
 - **Two Cheeses.** A screenshot I took showed two cats on the dawn crate: a bug in the page, which
   had loaded the animation eight times. It loads once now, and a test checks that there is never
   more than one Cheese on screen.
@@ -187,7 +187,7 @@ The last layer is a small game. Ten creatures and signs from Korean folk tales a
 scroll: a dokkaebi (goblin) on a stool at a street-food tent, a gumiho (nine-tailed fox) in a train
 window, the mountain spirit with his tiger, the moon rabbit, a pair of magpies, the imugi (a
 serpent waiting to become a dragon) under the river, a dragon in the clouds, a turtle, a tiger's
-paw tracks and the robe of the heavenly maiden from the woodcutter tale. The showcase only says
+paw tracks and the robe of the heavenly maiden from the woodcutter tale. The showcase's invitation says
 "도깨비, 구미호, 산신령이 어딘가 숨어 있어요" (the goblin, the nine-tailed fox and the mountain
 spirit are hiding somewhere) and "장면을 크게 확대하면 모습을 드러내요" (zoom in close on a scene
 and they'll show themselves). They appear only near full resolution, and each find goes into a
