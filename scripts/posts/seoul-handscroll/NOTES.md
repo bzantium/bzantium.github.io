@@ -73,3 +73,11 @@ All tif-derived figures, covers and bases were re-rendered from `.cache/scroll8k
 (13:59:49, newer than every `out/win/*_8k.png`). Sign totals from `data/sign_clusters.json`:
 117 board edits at about 108 distinct positions, 13 of them plain or pictogram. Image calls in
 `data/spend.jsonl`: 163.
+
+## Before the blog PR: check the links
+
+The post and announce.md link the viewer at https://bzantium.github.io/seoul-nano-banana-3/ and
+the repo at https://github.com/bzantium/seoul-nano-banana-3. Both go live only after launch and the
+owner's OK. Before opening the blog PR, check that both return 200 (and the viewer with `?lang=en`).
+Once the repo README exists, point the post's "how the seams and signs were checked" link at its
+README section anchor instead of the repo root.

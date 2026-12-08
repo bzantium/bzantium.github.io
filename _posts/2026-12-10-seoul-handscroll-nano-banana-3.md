@@ -12,7 +12,7 @@ tags: [Gemini, Nano Banana, Image Generation]
 like a Korean handscroll: misty peaks and palace roofs at dawn on the left, a moonlit river at
 night on the right, and in between a market in the rain, a picnic on the Han River and a neon
 street at dusk. It is 87,048 pixels wide and 10,880 tall, about 0.95 billion pixels, so a screen
-only ever shows a slice of it. You can open it in [the deep-zoom viewer](VIEWER_URL) and go from the
+only ever shows a slice of it. You can open it in [the deep-zoom viewer](https://bzantium.github.io/seoul-nano-banana-3/) and go from the
 whole day down to one corner of one street. Near the left end, outside a bakery at dawn, there is
 a poster for a lost cat named Cheese (치즈), and the baker has left out a saucer of milk. Near the
 right end, under a street lamp at night, a girl has found him.
@@ -175,8 +175,8 @@ guidelines filled in the rest. Three ideas did most of the work: the painting op
 and never gets smaller, so an 8:1 image is never a thin ribbon and sideways is always the way
 through; each story is framed above its caption, measured from the caption's real height, so the
 text never covers the scene; and between distant stories the view flies out, then in, so you see
-where you went. The interface comes in five languages; the painting stays in Korean, since its signs
-are part of the city.
+where you went. The interface comes in five languages (add `?lang=en`, `ko`, `ja`, `zh-Hans` or `es` to the
+link to pick one); the painting stays in Korean, since its signs are part of the city.
 
 ## What's still not right
 
@@ -206,7 +206,7 @@ pictogram rather than fake text, so the busiest streets have fewer words than a 
 still decoding, the first pan can drop a frame; after that it is smooth.
 
 How the seams and signs were checked (an edge-strength measure across every window boundary, and
-the read-back log for every repainted sign) is in [the project's notes](REPO_URL).
+the read-back log for every repainted sign) is in [the project's notes](https://github.com/bzantium/seoul-nano-banana-3).
 
 ## Paint the layout once, then refine in pieces that keep their edges
 
