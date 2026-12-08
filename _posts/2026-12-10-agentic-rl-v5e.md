@@ -2,7 +2,7 @@
 title: "Poor Man's Agentic RL: Gemma 4 on One 16 GB TPU Chip"
 subtitle: "Google's Tunix + Gemma 4 Plane Strike recipe ran on eight v6e chips. All I could get was one v5e on Colab Pro."
 description: "Google's agentic RL recipe ran on eight TPU v6e chips. On one 16 GB v5e from Colab Pro, the held-out win rate went from 28% to 91% in 100 steps."
-date: 2026-12-10 15:00:00 +0900
+date: 2026-12-10 09:00:00 +0900
 image: /img/posts/20261209/cover.png
 thumb: /img/posts/20261209/thumb.jpg
 image_alt: "A cardboard TPU chip with TPU written in marker, taped down at two corners and with a coin taped on as a heat sink, the Plane Strike board doodled on it; an orange paper plane takes off from one of the board's hits along a dashed path, on a green cutting mat with a ruler edge"
