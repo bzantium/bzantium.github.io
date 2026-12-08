@@ -1,13 +1,23 @@
 # Cover notes: Seoul handscroll post
 
-## Owner override (2026-12-08): this cover carries a title
+## Final cover (owner pick, 2026-12-08): F1, painting only, no text
+
+Owner: "글자 너무 구려 그냥 글자는 빼고 그림만으로 가자. F1으로". The cover is the F1 crop (dusk into
+night: N Seoul Tower, the hillside, the neon street), full-bleed, with no title, no lettering and no
+scrim. That puts this post back on the blog's default rule: no title, no numbers on the cover. The
+title-on-cover override below is reverted; it is kept only as history. `fcover.py --cover` renders
+`img/posts/20261210/cover.jpg` from 8K box (58800, 0, 19342, 10880), with the tower near the left
+third and the night sky still on the right. The title variants (A to F) were not shipped; their
+scripts stay (`cover.py`, `title.py`, `fcover.py`).
+
+## (Reverted) Owner override (2026-12-08): this cover carries a title
 
 The blog's cover rule is "no title, no numbers". For this post the owner picked cover A (the loupe)
 and asked for exactly one line of text on it: **Gemini Nano Banana 3**. Owner, verbatim:
 "(A)가 제일 좋은데 표지에 글은 Gemini Nano Banana 3 라고만 빡 적어주면 좋을 것 같아 글자 강조되게
 디자인적으로 이쁘게? 폰트나 뭔가 더 단순 글자 아니고 AI 글자여도 좋고 use case들 조사해서 진행해줘".
 The owner then asked for layout E (scroll full-bleed on top, an inset of the reunion below).
-A future cover review should not strip the title back out. Still no numbers, no logos, no sparkle
+(Superseded by the final pick above.) Still no numbers, no logos, no sparkle
 mark: type only.
 
 ## Files

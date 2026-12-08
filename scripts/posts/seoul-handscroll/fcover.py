@@ -42,7 +42,18 @@ def make(name, typeset=False):
     return T.var_c(img, x=x, y=y, w=w, solid=True)
 
 
+COVER_BOX = (58800, 0, 19342, 10880)  # the chosen cover: F1, no text, tower near the left third
+
+
+def clean():
+    """The published cover: F1 painting only, no title, no scrim (owner pick, see NOTES.md)."""
+    return painting(COVER_BOX)
+
+
 if __name__ == "__main__":
+    if "--cover" in sys.argv:
+        clean().convert("RGB").save(T.OUT / "cover.jpg", quality=90)
+        print(T.OUT / "cover.jpg"); sys.exit()
     for n in sys.argv[1:] or ["F1", "F2", "F3"]:
         ts = n.endswith("t")
         make(n.rstrip("t"), ts).convert("RGB").save(T.OUT / f"cover-title-{n}.jpg", quality=90)

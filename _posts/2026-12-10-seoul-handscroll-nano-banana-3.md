@@ -5,7 +5,7 @@ description: "One 8:1 master, 19 mask-chained windows and a 4x upscale made a 0.
 date: 2026-12-10 09:00:00 +0900
 image: /img/posts/20261210/cover.jpg
 thumb: /img/posts/20261210/thumb.jpg
-image_alt: "The whole Seoul scroll, dawn to night, stretched between two wooden rollers on a black ground; a small box near the night end opens into a large round loupe where a girl crouches under a lost-cat poster, hugging her orange cat"
+image_alt: "Evening in the painted Seoul scroll: N Seoul Tower on its hill against a sunset sky that turns to night blue on the right, above a hillside of houses and a busy neon street of food tents and karaoke signs"
 tags: [Gemini, Nano Banana, Image Generation]
 ---
 *A Day in Seoul* (서울의 하루) is one painting of a whole day in the city, read from left to right
