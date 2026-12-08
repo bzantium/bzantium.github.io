@@ -26,8 +26,8 @@ day to the girl's arms. The painting never turns into a video: what you watch is
 image with a few small actors drawn on top.
 
 I made this during the Gemini API Early Access Program for
-[Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/).
-I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
+[Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/);
+at launch the same code ran unchanged on the public model. I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
 During the Qingming Festival* (청명상하도), dense enough that zooming in keeps paying off, and then
 alive enough that you would follow a cat through it. AI panoramas stitched from pieces usually give
 themselves away at the seams, and AI animation usually redraws the scene. I directed the build: I
@@ -93,19 +93,19 @@ brushwork around them, and a sign only counted as fixed when a second model, tol
 exactly what it saw, read it back letter for letter.
 
 **Figures that came out weak.** In the busy scenes some people had smeared heads or melted legs. A
-people pass went over about 650 figures, repainting each inside its own small mask and softening it
+people pass went over hundreds of figures, repainting each inside its own small mask and softening it
 to match the brushwork around it, with every sign board left pixel for pixel as it was. A figure
-that still looked wrong after two retries kept its original pixels.
+that still looked wrong after retries kept its original pixels.
 
 **Signatures that weren't signatures.** The model had scattered scribbles that look like an
-artist's mark, on a wall, a bush, a crate. All 18 were painted out with the background around them.
+artist's mark, on a wall, a bush, a crate. Each was painted out with the background around it.
 
 <figure class="photo">
   <img src="/img/posts/20261210/fixes.jpg" alt="Three before and after pairs from the final scroll: a market vendor with a blank face and a child with no clear body become a smiling vendor and a child walking with a bag; a woman whose legs melt into her shopping bag gets two legs and a skirt; a scribbled A+ on a wooden crate is painted out." width="1200" height="1665" loading="lazy">
   <figcaption>Before (left) and after (right): two figures from the rainy market, and a fake signature on a crate.</figcaption>
 </figure>
 
-**Joins, and a shortcut that didn't work.** In four windows a vertical break first showed where the
+**Joins, and a shortcut that didn't work.** In a few windows a vertical break first showed where the
 kept edge met the new painting; redoing those with both neighbours' edges locked removed it. I also
 tried asking for a window redrawn straight at 8K instead of upscaled. It added no detail, and it
 changed a character on the board of a second palace gate (興禮門), so the scroll kept the upscale.
@@ -146,9 +146,10 @@ It is the same cat in every frame, with heights within 2% of each other, so the 
 flicker the way separately generated frames would. The legs step through one gait in order, the
 grid is clean, and the background is real alpha with the brush edge kept (the launch post's "make
 any background transparent"), so there is no keying and no white fringe. Two parts are mine, not
-the model's: code lines the frames up on the paw line before they play, and the sheet above is a
-style-only second pass of the first one. The first came out cleaner than the scroll, so I asked
-for the same sheet again in the painting's ink and kept the best of four.
+the model's: code lines the frames up on the paw line before they play, and I ran one extra pass to
+match the ink. The walk came from that one request, but its line was cleaner than the scroll's, so
+I asked for the same sheet again in the painting's ink and kept the best of four tries; that is the
+version shown above.
 
 Each frame is then drawn at fixed pixel coordinates on the painting. That is the difference from
 asking a video model for "the cat walks down the street": a video model would redraw the whole
@@ -172,7 +173,7 @@ Three problems came up on the way:
 - **Too crisp, and haloed.** The first Cheese read as a sticker: up to six times sharper than the
   painting's own cat, with a light rim around her and the cut-outs. Besides the restyle, each scene
   now bakes her at the size she is drawn, graded to the light there, with the light fringe cleaned
-  off; she now sits at about the painting's sharpness, and the rims are gone.
+  off; she now sits at about the painting's sharpness, and the light rims are faint at most.
 - **Two Cheeses.** A screenshot I took showed two cats on the dawn crate: a bug in the page, which
   had loaded the animation eight times. It loads once now, and a test checks that there is never
   more than one Cheese on screen.
@@ -216,8 +217,7 @@ still a little crisper than the brushwork around them.
 
 The recipe is short: lay out the whole picture once, repaint it in windows that keep their
 neighbours' pixels, check the text, upscale last; then lift what should move with segmentation and
-decomposition, and ask for its motion as one transparent sheet. When the model went public at
-launch, the build moved over with no code change. With Nano Banana 3 that was enough to make one
+decomposition, and ask for its motion as one transparent sheet. With Nano Banana 3 that was enough to make one
 coherent image far beyond a single generation and to bring parts of it to life without redrawing
 the rest. Text, style and edges still needed a person watching at every step.
 [Open the showcase](https://bzantium.github.io/seoul-nano-banana-3/) and follow Cheese through the
