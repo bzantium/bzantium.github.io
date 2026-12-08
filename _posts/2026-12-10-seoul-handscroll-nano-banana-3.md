@@ -68,7 +68,7 @@ brush and paper texture, but no new objects. pyvips stitched the 19 windows into
 short feathered cross-fade inside each overlap, which also hides the small differences between two
 separately upscaled copies of the same strip. It then cut the result into a deep-zoom image pyramid
 (DZI) for an [OpenSeadragon](https://openseadragon.github.io/) viewer, so a phone loads only the
-few tiles in view. All in, the scroll took about 160 image calls. <!-- FINAL -->
+few tiles in view. All in, the scroll took about 160 image calls.
 
 The upscale is why it had to be Nano Banana 3: the previous model, Nano Banana 2.1, has no upscale
 task and stops at 4K, and this pipeline needs the 2K to 8K step.
@@ -146,7 +146,7 @@ scribbles as plausible words, so it marked them valid and nothing ever repainted
 missed most boards under about 40 pixels. A second sweep used a stronger model on small
 overlapping tiles of every window, shown at twice their size, and I checked its marked-up overviews
 by eye. It found far more: in the end about 110 boards were repainted, 13 of them too small for
-honest lettering, so they became plain boards or simple pictograms instead of fake text. <!-- FINAL -->
+honest lettering, so they became plain boards or simple pictograms instead of fake text.
 
 The first pass also picked short, plausible shop names without asking what each building was. Gwanghwamun, the
 main gate of the palace, came out with a crisp, perfectly legible sign that said 찻집: "tea house".
