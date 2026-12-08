@@ -124,10 +124,16 @@ post (motive paragraph) and in the LinkedIn and X drafts. Always banned: the cod
 id, the API revision header, "EAP" as an abbreviation, "trusted tester", and any cost or billing.
 
 ```sh
-P=_posts/2026-12-10-seoul-handscroll-nano-banana-3.md
+P=_posts/2026-12-09-seoul-handscroll-nano-banana-3.md
 # must print nothing
 git diff origin/main -- . ':!*.jpg' ':!*.png' ':!*.ttf' ':!scripts/posts/seoul-handscroll/NOTES.md' \
   | grep -inE 'paper.?volcano|-eap\b|\bEAP\b|api.?revision|trusted tester|\$[0-9]|billing|\bcost\b'
 # must print 1 (the motive sentence)
 grep -ic 'early access' "$P"
 ```
+
+## Schedule (2026-12-08)
+
+The post goes out 2026-12-09 09:00 KST (`_posts/2026-12-09-seoul-handscroll-nano-banana-3.md`); the RL
+post moved to 2026-12-10. Images stay in `img/posts/20261210/` (the 20261209 folder is the RL
+post's). The PR goes up after launch, once the showcase and repo URLs return 200.

@@ -2,7 +2,7 @@
 title: "A Gigapixel Day in Seoul, Painted with Nano Banana 3"
 subtitle: "One painting of Seoul from dawn to night, nearly a billion pixels, that stays one picture from the full scroll down to the lettering on a lost-cat poster."
 description: "Nano Banana 3 painted a 0.95-gigapixel Seoul handscroll with no visible seams and signs you can read. How it was built, what to zoom in on, and the lessons for getting the most out of it."
-date: 2026-12-10 09:00:00 +0900
+date: 2026-12-09 09:00:00 +0900
 image: /img/posts/20261210/cover.jpg
 thumb: /img/posts/20261210/thumb.jpg
 image_alt: "Evening in the painted Seoul scroll: N Seoul Tower on its hill against a sunset sky that turns to night blue on the right, above a hillside of houses and a busy neon street of food tents and karaoke signs"
