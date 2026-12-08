@@ -138,3 +138,18 @@ grep -ic 'early access' "$P"
 The post goes out 2026-12-09 09:00 KST (`_posts/2026-12-09-seoul-handscroll-nano-banana-3.md`); the RL
 post moved to 2026-12-10. Images stay in `img/posts/20261210/` (the 20261209 folder is the RL
 post's). The PR goes up after launch, once the showcase and repo URLs return 200.
+
+## Rewrite plan (owner, 2026-12-08): one combined post
+
+The living layer and the hidden-secrets game join the scroll post as ONE post and ONE repo (seoul-nano-banana-3). Rewrite and polish only after the builds are final. The owner wants the wording reworked; these notes are raw material, not copy.
+
+- Arc: paint (19 windows, 8K upscale) → fix (hard-mask edits: signs, 光化門/興禮門, egret beak, anatomy) → lift (segmentation: Cheese, balloons, rider, boat; decomposition: occluder mattes behind clouds, bins, rocks) → move (transparent background plus character consistency; code drives motion registered to the painting) → hide (10 zoom-revealed secrets, a mini-game with a collection book).
+- Wow point candidate: one request returns a ready-to-animate 8-frame sheet. Same cat across frames (heights within 2%), a coherent walk cycle, a clean grid, native alpha, the scroll's ink style. Separate calls would drift and jitter. This is NOT a named NB3 feature: describe it as a way of using NB3 (transparency, consistency, layout in one request). Be honest that baseline alignment is done in code and that the style restyle picked 1 of 4 variants.
+- Contrast with video generation: frames registered pixel-exact to the painting, free zoom and pan, replayable, small assets (tens of KB). A video model would redraw the scene and can't be zoomed.
+- Shortfalls to cover with how they were overcome:
+  - sprites too crisp and sticker-like → detail-level match, grade, edge decontamination, NB3 restyle;
+  - halos +7..+45 L → about 0;
+  - two-Cheese continuity bug → the one-actor rule plus a test;
+  - signs too sharp → whole-window re-upscale from 2K;
+  - native-8K redraw probe: no extra detail, and it changed 興禮門 → stayed with the upscale.
+- Five NB3 features shown across the two parts: hard-mask editing, 2K→8K upscale, segmentation, layer decomposition, transparent background.
