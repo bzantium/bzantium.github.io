@@ -26,9 +26,8 @@ day to the girl's arms. The painting never turns into a video: what you watch is
 image with a few small actors drawn on top.
 
 I made this during the Gemini API Early Access Program for
-[Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/);
-at launch I re-checked mask editing, segmentation, transparent backgrounds and upscaling on the public model,
-and repainted one market board at 8K with it. I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
+[Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/).
+I wanted to see how far one picture could go: a city scroll in the spirit of *Along the River
 During the Qingming Festival* (청명상하도), dense enough that zooming in keeps paying off, and then
 alive enough that you would follow a cat through it. AI panoramas stitched from pieces usually give
 themselves away at the seams, and AI animation usually redraws the scene. I directed the build: I
