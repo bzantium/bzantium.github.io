@@ -27,6 +27,17 @@ SINCE = dt.datetime(2026, 12, 1, tzinfo=TZ)
 RANGES = {"today": 0, "7d": 7, "30d": 30, "all": None}
 LISTS = ["toprefs", "locations", "browsers", "systems", "sizes"]
 POSTS_PREFIX = "/posts/"
+# Demos (static apps under /demos/, listed on the /demos/ page) get a per-page view
+# like posts. The stats page reads the same file for their titles.
+DEMOS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_data", "demos.json")
+
+
+def demo_paths():
+    try:
+        with open(DEMOS_FILE, encoding="utf-8") as f:
+            return {p["path"].rstrip("/") for p in json.load(f)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
 
 
 def get(path, **params):
@@ -87,6 +98,7 @@ def main(out):
     # Referrers, countries, browsers, systems and screen sizes cannot be split by
     # day through the API, so fetch them once per range.
     ranges = {}
+    demos = demo_paths()
     for key, days in RANGES.items():
         # The same windows as the page: today so far, N days ending today for 7
         # and 30 days, and everything for all time.
@@ -105,7 +117,7 @@ def main(out):
                 "locations": rows(get("/stats/locations", limit=10, include_paths=[p["path_id"]], **r)),
             }
             for p in pages
-            if p["path"].startswith(POSTS_PREFIX)
+            if p["path"].startswith(POSTS_PREFIX) or p["path"].rstrip("/") in demos
         }
 
     stats = {

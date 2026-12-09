@@ -1,0 +1,13 @@
+[
+  {
+    "path": "/demos/seoul-nano-banana-3/",
+    "title": "A Day in Seoul",
+    "title_ko": "서울의 하루",
+    "date": "2026-12-09",
+    "image": "/demos/seoul-nano-banana-3/og.jpg",
+    "summary": "Seoul from dawn to night in one zoomable handscroll, painted with Nano Banana 3. Follow Cheese the cat, or hunt for hidden Korean folk tales.",
+    "post": "/posts/seoul-nano-banana-3/",
+    "repo": "https://github.com/bzantium/seoul-nano-banana-3",
+    "tags": ["Gemini", "Nano Banana 3"]
+  }
+]

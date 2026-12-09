@@ -34,6 +34,12 @@ other data (for local previews).
     {{ p.url | jsonify }}: {{ p.title | jsonify }}{% unless forloop.last %},{% endunless %}
     {%- endfor -%}
   };
+  // Demos (_data/demos.json, the /demos/ page): static apps that load GoatCounter themselves.
+  window.STATS_DEMOS = {
+    {%- for p in site.data.demos -%}
+    {{ p.path | jsonify }}: {{ p.title | jsonify }}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  };
 </script>
 <script>
 (function () {
@@ -132,7 +138,7 @@ other data (for local previews).
     m.avg = m.points.length ? m.visitors / m.points.length : 0;
     m.peak = m.points.reduce(function (a, b) { return b.count > a.count ? b : a; }, m.points[0] || { count: 0 });
 
-    var titles = window.STATS_POSTS || {};
+    var titles = window.STATS_POSTS || {}, demoTitles = window.STATS_DEMOS || {};
     m.byPath = {};
     (d.pages || []).forEach(function (pg) {
       var path = normPath(pg.path), entry = m.byPath[path] || (m.byPath[path] = { path: path, days: {}, count: 0 });
@@ -141,15 +147,15 @@ other data (for local previews).
         if (k >= m.from && k <= m.to) entry.count += pg.days[k];
       }
     });
-    m.posts = []; m.other = [];
+    m.posts = []; m.demos = []; m.other = [];
     Object.keys(m.byPath).map(function (p) { return m.byPath[p]; })
       .filter(function (e) { return e.count > 0; })
       .sort(function (a, b) { return b.count - a.count; })
       .forEach(function (e) {
-        var isPost = !!titles[e.path];
-        var row = { label: titles[e.path] || (e.path === "/" ? "Home" : e.path), href: safePath(e.path), count: e.count };
-        if (isPost) row.select = e.path;
-        (isPost ? m.posts : m.other).push(row);
+        var isPost = !!titles[e.path], isDemo = !isPost && !!demoTitles[e.path];
+        var row = { label: titles[e.path] || demoTitles[e.path] || (e.path === "/" ? "Home" : e.path), href: safePath(e.path), count: e.count };
+        if (isPost || isDemo) row.select = e.path;
+        (isPost ? m.posts : isDemo ? m.demos : m.other).push(row);
       });
     var lists = (d.ranges || {})[r] || {};
     function named(rows, fallback) { return (rows || []).map(function (x) { return { label: x.name || fallback, count: x.count }; }); }
@@ -339,7 +345,7 @@ other data (for local previews).
   /* One post: visitors per day, its share of the range, sources and countries. */
   function postView(m, path) {
     var e = m.byPath[path] || { days: {}, count: 0 };
-    var title = (window.STATS_POSTS || {})[path] || path;
+    var title = (window.STATS_POSTS || {})[path] || (window.STATS_DEMOS || {})[path] || path;
     // Per-path counts are daily, so Today shows the post's last 14 days.
     var span = m.range === "today" ? m.days.slice(-14) : rangeDays(m.days, m.range);
     var points = span.map(function (x) { return { label: niceDay(x.day), long: niceDay(x.day, true), count: e.days[x.day] || 0 }; });
@@ -389,7 +395,7 @@ other data (for local previews).
       state.post ? postView(m, state.post) : null,
       state.post ? null : el("p", "st-hint", "# select a post to see its own numbers"),
       add(el("div", "st-term-grid"),
-        block("posts", m.posts, 10, true), block("sources", m.sources), block("countries", m.countries),
+        block("posts", m.posts, 10, true), block("demos", m.demos, 5), block("sources", m.sources), block("countries", m.countries),
         block("browsers", m.browsers, 5), block("systems", m.systems, 5), block("pages", m.other, 5)));
     view.textContent = "";
     add(view, siteHeadline(m), term);
