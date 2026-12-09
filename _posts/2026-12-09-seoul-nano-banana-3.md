@@ -8,7 +8,7 @@ thumb: /img/posts/20261210/thumb.jpg
 image_alt: "Evening in the painted Seoul scroll: N Seoul Tower on its hill against a sunset sky that turns to night blue on the right, above a hillside of houses and a busy neon street of food tents and karaoke signs"
 tags: [Gemini, Nano Banana, Image Generation]
 ---
-[*A Day in Seoul*](https://bzantium.github.io/seoul-nano-banana-3/) (서울의 하루) is one painting of a whole day in the city, made with Gemini Nano
+[*A Day in Seoul*](https://bzantium.github.io/demos/seoul-nano-banana-3/) (서울의 하루) is one painting of a whole day in the city, made with Gemini Nano
 Banana 3. It reads from left to right like a Korean handscroll: misty peaks and palace roofs at
 dawn, a market in the rain, a picnic on the Han River, a neon street at dusk and a moonlit river at
 night. It is nearly a billion pixels, and it stays one picture: the light turns from dawn to night
@@ -20,7 +20,7 @@ without a break, and once the fixes below were in, no joins show and the repaint
 </figure>
 
 Near the left end, outside a bakery at dawn, a poster asks for a lost cat named Cheese (치즈). Near
-the right end, at night, a girl has found her. In the [showcase](https://bzantium.github.io/seoul-nano-banana-3/),
+the right end, at night, a girl has found her. In the [showcase](https://bzantium.github.io/demos/seoul-nano-banana-3/),
 a deep-zoom viewer that works on a phone, Cheese steps out of that poster and walks through the
 day to the girl's arms. The painting never turns into a video: what you watch is the same zoomable
 image with a few small actors drawn on top.
@@ -45,11 +45,11 @@ different Nano Banana 3 feature.
 >   board read back strictly at full size (tiny scribbles on far buildings were left as they are).
 > - **Move.** Segmentation and layer decomposition lift a figure out cleanly; one request returns a
 >   ready-to-animate walk cycle on a transparent background.
-> - [Open the showcase](https://bzantium.github.io/seoul-nano-banana-3/) and follow Cheese.
+> - [Open the showcase](https://bzantium.github.io/demos/seoul-nano-banana-3/) and follow Cheese.
 
 ## Three ways to spend a day in it
 
-The [showcase](https://bzantium.github.io/seoul-nano-banana-3/) opens with a choice, and each
+The [showcase](https://bzantium.github.io/demos/seoul-nano-banana-3/) opens with a choice, and each
 choice is a different kind of fun.
 
 - **Follow Cheese.** A 12-step tour carries the camera from the bakery at dawn to the girl at
@@ -237,7 +237,7 @@ neighbours' pixels, check the text, upscale last; then lift what should move wit
 decomposition, and ask for its motion as one transparent sheet. With Nano Banana 3 that was enough to make one
 coherent image far beyond a single generation and to bring parts of it to life without redrawing
 the rest. Text, style and edges still needed a person watching at every step.
-[Open the showcase](https://bzantium.github.io/seoul-nano-banana-3/) and follow Cheese through the
+[Open the showcase](https://bzantium.github.io/demos/seoul-nano-banana-3/) and follow Cheese through the
 day. The code and the checks are in [the repo](https://github.com/bzantium/seoul-nano-banana-3#reproduce);
 a rerun paints a different scroll.
 

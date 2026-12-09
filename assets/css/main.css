@@ -235,6 +235,15 @@ button { font: inherit; color: inherit; }
 .post-card.is-featured .post-card-body { padding: 32px; display: flex; flex-direction: column; justify-content: center; }
 .post-card.is-featured .post-card-title { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.35; margin: 12px 0 12px; }
 .post-card.is-featured .post-card-excerpt { -webkit-line-clamp: 3; }
+/* Demos page (demos.md): one card per demo; the cover fills the card beside the text (its og 1200x630 shape when stacked); links sit above the card-wide title link. */
+.demo-list { display: grid; gap: 16px; }
+.demo-list .post-card-media { min-height: 280px; }
+@media (max-width: 820px) { .demo-list .post-card-media { aspect-ratio: 1200 / 630; min-height: 0; } }
+.demo-list .post-card-excerpt { -webkit-line-clamp: 4; }
+.demo-links { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 0; font-size: 14.5px; }
+.demo-links a { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+.demo-links a:first-child { color: var(--accent-text); font-weight: 600; }
+.demo-links a:hover { color: var(--accent-text); }
 /* Recent Posts on the home page: one full-width card per post (see _layouts/home.html). Every
    cover shows at exactly 16:9: the card's height comes from the cover alone (the text side has
    `contain: size`, so it adds no height), and the text is clamped to fit beside it: title 3
