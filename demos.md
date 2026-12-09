@@ -3,6 +3,7 @@ title: Demos
 description: Things you can open and play with. Each one has a post on how it was made.
 permalink: /demos/
 prose: false
+wide: true
 ---
 <div class="demo-list">
 {%- for d in site.data.demos -%}
