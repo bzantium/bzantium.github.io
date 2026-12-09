@@ -68,7 +68,9 @@
       const buf = stings[name] || (stings[name] = await fetch(`alive/music/${name}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))));
       const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = STING_GAIN; s.connect(g).connect(master);
       const l = active(); duckUntil = performance.now() + buf.duration * 1000;
-      if (l) { ramp(l.gain.gain, LOOP_GAIN * DUCK, 0.4); setTimeout(() => { if (performance.now() >= duckUntil - 50 && l === active()) ramp(l.gain.gain, LOOP_GAIN, 1.5); }, buf.duration * 1000); }
+      if (l) ramp(l.gain.gain, LOOP_GAIN * DUCK, 0.4);
+      // when the sting ends, lift whichever loop is playing then (it may have changed meanwhile); a later sting owns the lift
+      setTimeout(() => { const a = active(); if (performance.now() >= duckUntil - 50 && a) ramp(a.gain.gain, LOOP_GAIN, 1.5); }, buf.duration * 1000);
       s.start();
     } catch (e) {}
   }
@@ -129,5 +131,6 @@ background:rgba(28,26,23,.55);color:#efe6d2;display:grid;place-items:center;curs
   })();
   tick();
   window.SeoulMusic = { setOn, get on() { return on; }, get playing() { return cur; },
-    get time() { const l = active(); return l ? +l.el.currentTime.toFixed(1) : null; }, get paused() { const l = active(); return l ? l.el.paused : null; } };
+    get time() { const l = active(); return l ? +l.el.currentTime.toFixed(1) : null; }, get paused() { const l = active(); return l ? l.el.paused : null; },
+    get gain() { const l = active(); return l ? +l.gain.gain.value.toFixed(2) : null; } };
 })();
