@@ -239,9 +239,10 @@ if (location.hostname === "bzantium.github.io") {
   try { meta = await (await fetch("scroll.json")).json(); }
   catch (e) { document.body.insertAdjacentHTML("beforeend", `<p style='position:fixed;top:45%;width:100%;text-align:center'>${T.loadError}</p>`); return; }
   const W = meta.W, H = meta.H, S = meta.stories;
+  const TV = meta.tiles_v ? "?v=" + meta.tiles_v : "";      // OpenSeadragon carries it to every tile URL: a repaint is never served from cache
   const $ = id => document.getElementById(id);
   const v = viewerRef = OpenSeadragon({
-    element: $("osd"), prefixUrl: "vendor/openseadragon/images/", tileSources: "/seoul-nano-banana-3/tiles/scroll.dzi",
+    element: $("osd"), prefixUrl: "vendor/openseadragon/images/", tileSources: "/seoul-nano-banana-3/tiles/scroll.dzi" + TV,
     showNavigationControl: false, maxZoomPixelRatio: 1.0, visibilityRatio: 1, constrainDuringPan: true,
     animationTime: 0.9, springStiffness: 9, blendTime: 0, immediateRender: false, imageLoaderLimit: 8,
     minZoomImageRatio: 1, preserveImageSizeOnResize: false, smoothTileEdgesMinZoom: Infinity,
