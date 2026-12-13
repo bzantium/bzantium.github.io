@@ -114,8 +114,8 @@ r = client.decisions.create(
 print(round(r.answers["label_ok"].probabilities["no"], 3))  # how much it doubts the label
 ```
 
-On the shirt clip it prints 0.069, the real label's 0.07 in the table. A call took about 0.8 s
-at the median. Every number in this post comes from calls that also asked a second question, which kind of
+On the shirt clip it prints 0.069, the real label's 0.07 in the table. The median call took 0.7 to 1.2 s
+across five runs. Every number in this post comes from calls that also asked a second question, which kind of
 mistake the label has (its answers are in the repo). The "no" probability can move a little when
 another question shares the call, so set your bar with the same questions you will run.
 
