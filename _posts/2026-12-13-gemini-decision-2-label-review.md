@@ -22,10 +22,9 @@ describes four quality gates with human review, and a 25-week audit history in w
 were accepted against 461,000 hours of gross rejected submissions. Someone watches the clips and
 checks the words.
 
-I know that job. I work on video language models, so reviewing video labels by hand is part of
-my job, and human review is slow. If a model could do a fast first pass, and its verdicts
-tracked a human reviewer's closely, I could put it to real use. Gemini Decision 2, not yet
-released, looked like a candidate. It is the next model of Google's
+I work on video language models, and reviewing video labels by hand is part of my job. It is
+slow. If a model could make a fast first pass and tell me which clips to look at first, I could
+put it to real use. Gemini Decision 2, not yet released, looked like a candidate. It is the next model of Google's
 [Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/),
 which writes no text and instead returns a probability for every option of every question you
 ask. In [my last post](https://bzantium.github.io/posts/gemini-decision-judge/) I tried Decision 1
@@ -33,21 +32,21 @@ as a judge of text answers. The API also takes video, so I asked Decision 2 the 
 does this label match this clip?
 
 I tested it on 200 Human-1M segments, each with its real label and four labels I broke on purpose,
-1,000 calls in all. The first question I wrote made Decision 2 doubt almost everything, correct
-labels included. The doubt still came in the right order, though, and the rest of the post is how
+1,000 calls in all. Taken at face value, Decision 2's answers sent four in ten correct labels
+back for review. Its doubt still came in the right order, though, and the rest of the post is how
 I turned that order into a reviewer, what it catches, and what it can't see.
 
 > **TL;DR: Gemini Decision 2 as a first-pass reviewer of Human-1M action labels**
-> - **Ask one question about the whole label and read the probability, not the answer.** At 0.5
->   it flags 41% of correct labels; ranked by P("not fully correct"), wrong labels come first
->   (AUROC about 0.82).
+> - **Ask one question about the whole label and read the probability, not the answer.** At the
+>   default 0.5 cutoff it flags 41% of correct labels, yet it still ranks wrong labels above
+>   correct ones.
 > - **Set the bar on labels you trust.** With the bar where 9 in 10 correct labels pass, it flags
 >   54% of the wrong ones: 69% of labels that describe a different moment, 65% of wrong hands,
 >   52% of wrong objects, 29% of wrong verbs.
 > - **Keep verbs with a person.** It flags only 29% of wrong verbs, and from the label text alone
 >   it flags about as many (26%), so the verb catch can't be credited to the video.
-> - **Decision 2 over Decision 1.** On the same labels Decision 1 ranks them worse (AUROC 0.74)
->   and, with the bar set the same way, flags 36% of wrong labels.
+> - **Decision 2 over Decision 1.** On the same labels, with the bar set the same way, Decision 1
+>   flags 36% of wrong labels.
 
 ## A label, a clip, a question
 
@@ -117,29 +116,23 @@ r = client.decisions.create(
 print(round(r.answers["label_ok"].probabilities["no"], 3))  # how much it doubts the label
 ```
 
-On the shirt clip it prints 0.069. In the full runs each call also asks a second question, which
-kind of mistake the label most likely has (hand, verb, object, or not in the clip); I come back to
-it below. Decision 2's probabilities can shift a little with the other questions in a call, so set
-your bar with the same questions you will ask. A call took about 0.8 s at the median.
+On the shirt clip it prints 0.069. A call took about 0.8 s at the median. In the full runs each
+call also asked a second question, which kind of mistake the label has; I come back to it below.
+The "no" probability can move a little when another question shares the call, so set your bar
+with the same set of questions you will run.
 
-**How it was measured.** Every label is one call to Decision 2 at high video resolution, and the
-probabilities came back identical when I repeated 150 calls, even with each clip uploaded again.
-Bars are set on half of the segments and applied to the other half, so no number is scored on the
-labels that set it. Most segments come from one vendor (171 of 200), and segments from one batch
-share a camera setup, so the intervals in the repo resample whole batches. Every label, real or
-broken, is written by the same code, so punctuation and casing don't give a broken one away. A
-model-assisted check of 20 broken labels per kind against eight still frames, not a human review,
-found some corruptions still true of the clip (5 of 20 objects, 3 of 20 moments), so those two
-catch rates may be a little low. The audit, the per-batch intervals and the commands for every
-number are in
+**How it was measured.** Repeated calls returned identical probabilities, and every bar is set on
+half of the segments and scored on the other half. Some broken labels turned out to be still true
+of the clip, so the object and moment catch rates may be a little low; that check, the intervals
+and the commands for every number are in
 [the repo](https://github.com/bzantium/gemini-decision-2-label-review).
 
-## The reviewer that doubted everything
+## A reviewer that doubts too much
 
 On a one-segment probe before the full run, Decision 2 doubted the real label at 0.81 and the
 broken ones at 0.87 to 0.98: a "no" to all five, but in the right order.
 
-On the 200 segments the pattern from the probe held. At the natural cut of 0.5, Decision 2 flagged
+On the 200 segments the pattern from the probe held. At the default cutoff of 0.5, Decision 2 flagged
 84% of the broken labels, and 41% of the real ones too. A reviewer that sends four in ten correct
 labels back to a person saves little. But the ranking was good: pick one broken and one real label
 at random, and the broken one gets the higher P("not fully correct") about 82% of the time (an
@@ -149,11 +142,11 @@ AUROC of 0.82). The scores carry the signal; the 0.5 cut throws it away.
 
 ## Set the bar on labels you trust
 
-The fix was not a better question (asking about each clause on its own and taking the most
-doubtful answer did worse, an AUROC of 0.77) but a better cut. A reviewer's job is to pass good labels, so
-the bar should come from good labels: find the score that 90% of real labels stay under, and flag
-everything above it. Here each half's bar came from 100 real labels, a number any team that reviews labels already
-trusts. On Human-1M the bar sat at a P("not fully correct") of about 0.85.
+The first fix I tried was a finer question: ask about each clause on its own and take the most
+doubtful answer. It ranked worse, an AUROC of 0.77, so I kept the one question and changed the
+cut instead. A reviewer's job is to pass good labels, so the bar should come from good labels:
+find the score that 90% of real labels stay under, and flag everything above it. Here each half's
+bar came from 100 real labels, a number any team that reviews labels already trusts. On Human-1M the bar sat at a P("not fully correct") of about 0.85.
 
 At that bar Decision 2 flagged about one real label in ten, as designed, and 54% of the broken
 ones. That is the reviewer this post is about: it doesn't replace the person, it decides which
@@ -178,52 +171,38 @@ to judge from the text alone. Those are the gray bars.
 - **Not in the clip** is where the video does the work: 138 of 200 flagged with the clip, 18 from
   the text. A label from another moment reads as fine on its own; only the picture shows it is
   wrong.
-- **Wrong hand** is part picture, part prior. Swapping left and right was flagged 91 times out of
-  121 with the clip and still 73 times without it. Swapping "both hands" for one hand was flagged
-  38 times out of 79 with the clip and 9 times without. That second kind is the one the model
-  actually has to see.
+- **Wrong hand** is part picture, part prior. A left-right swap is still caught most of the time from
+  the text alone (73 of 121, against 91 with the clip). Swapping "both hands" for one hand is caught almost only with the
+  clip (38 of 79, against 9 without); that is the kind the model actually has to see.
 - **Wrong object** sits in between: 103 of 200 with the clip, 67 from the text.
-- **Wrong verb** gets little from the clip: 58 of 200 flagged with it, 52 without. Only 26 were
-  flagged both times, so the two runs flag mostly different verbs, but about as many of them: the
-  29% can't be credited to the video.
+- **Wrong verb** gets little from the clip: 58 of 200 flagged with it, 52 without. The text alone
+  catches nearly as many, so the 29% can't be credited to the video.
 
 Why the verbs slip through is visible in the example above. "Smoothen shirt" and "pull shirt" are
 both a pair of hands moving across the same cloth; the difference is in the force and the
-direction of a few seconds of motion. In the model-assisted check of eight still frames
-per clip, 12 of the 20 verb swaps couldn't be judged from the frames at all.
+direction of a few seconds of motion. In a model-assisted check of eight still frames per
+clip, 12 of 20 verb swaps couldn't be judged from the frames at all.
 Hands and objects are visible in a single frame; many verbs are not.
 
-The second question, which kind of mistake the label has, answers right more often than not when
-the label is broken: 59% of the time over all four kinds, where a guess would get 25%. That number needs care,
-because the model's favorite answer is "wrong verb": it picks it for 51% of real labels, where
-nothing is wrong. Its 62% on verb swaps is barely above that habit. Its 74% on wrong hands, a
-reason it gives for only 9% of real labels, is the real signal. Read the reason as a hint when it
-says "hand", and with suspicion when it says "verb".
-
-Length raises the model's doubt too. Real labels with three clauses were flagged 24% of the time
-(9 of 38), against 8% for one clause and 7% for two, and from the text alone the jump is bigger
-(14 of 38), which points at the wording more than the clip. Expect long labels to fill more of
+The second question, which kind of mistake the label has, leans on a habit: it answers "wrong
+verb" for half of the real labels, where nothing is wrong. It rarely blames the hand on a real
+label, and usually names the hand when the hand is wrong. Read its answer as a hint, not a
+verdict. Long labels also draw more doubt, mostly from the wording, so expect them to fill more of
 the review pile.
 
 ## Decision 2 against Decision 1
 
 Decision 1, the model from my last post, also takes video. On the same 1,000 labels and the same
 question at high resolution it ranked worse, with an AUROC of 0.74 against Decision 2's 0.82, and
-with the bar set the same way it flagged 36% of the broken labels (and 13.5% of the real ones)
-against Decision 2's 54% (and 10.5%). On 528 questions of a general video
-benchmark (Perception Test, multiple choice), Decision 2 also answered more of them right, 85%
-against 73%.
-
-I kept Decision 2 at high video resolution. Low uses about 40% of the input tokens, but 30
-segments of labels were too few to tell the two apart, and on Perception Test, a multiple-choice
-task rather than label review, high answered about 4 points more right than low (medium behaves
-exactly like low on video, and ultra_high is refused).
+with the bar set the same way it flagged 36% of the broken labels against Decision 2's 54%. A
+general video benchmark and the resolution settings are in the repo.
 
 ## A reviewer in the loop
 
 Broken labels are a test I can grade. The question I care about is real labels, so I ran the same
 reviewer over 500 more Human-1M segments with their real labels and the same bar. It flagged 67 of
-them, 13%. Those are the clips it would send to a person. Whether they are real mistakes or false
+them, 13%, a little more than the one in ten the bar was set for. Those are the clips it would
+send to a person. Whether they are real mistakes or false
 alarms I don't know yet: that needs a person to judge them blind, against an equal number it
 passed, and I haven't done it. Until then, the 13% is how much review it would ask for, not how
 many errors it found.
