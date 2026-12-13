@@ -1,7 +1,7 @@
 ---
 title: "A Second Pair of Eyes for Egocentric Labels: Gemini Decision 2 on NVIDIA Human-1M"
-subtitle: "I asked Gemini Decision 2 whether action labels on NVIDIA's egocentric robot-learning data match their clips. Set the bar on labels you trust and it flags about half of the wrong ones, but it catches few wrong verbs."
-description: "Gemini Decision 2 as a first-pass reviewer of NVIDIA Human-1M action labels: about half the wrong labels flagged for one correct label in ten, but it catches few wrong verbs."
+subtitle: "I asked Gemini Decision 2 whether action labels on NVIDIA's egocentric robot-learning data match their clips. Set the bar on labels you trust and it flags about half of the labels I broke on purpose, but it catches few wrong verbs."
+description: "Gemini Decision 2 as a first-pass reviewer of NVIDIA Human-1M action labels: about half of deliberately broken labels flagged for one correct label in ten, but it catches few wrong verbs."
 date: 2026-12-13 21:00:00 +0900
 image: /img/posts/20261213/cover.png
 thumb: /img/posts/20261213/thumb.jpg
@@ -62,9 +62,8 @@ broken copies, each with one kind of mistake an annotator could make:
 - **wrong object:** one clause's object is swapped for another object from the same episode;
 - **not in the clip:** the whole label comes from another moment of the same episode.
 
-A swapped word never appears in the segment's own label or its neighbors', so a swap is less
-likely to land on something that also happens in the clip (a check of how often it still does is
-in the note below). Here is one segment and its five labels, each with how much Decision 2
+I picked swap words that appear nowhere in the segment's label or its neighbors', so a broken
+label rarely turns out true by accident (how often it still does is in the note below). Here is one segment and its five labels, each with how much Decision 2
 doubted it: the probability it gave to "no" when asked whether the label is fully correct.
 
 <figure class="photo">
@@ -116,12 +115,13 @@ print(round(r.answers["label_ok"].probabilities["no"], 3))  # how much it doubts
 ```
 
 On the shirt clip it prints 0.069, the real label's 0.07 in the table. A call took about 0.8 s
-at the median. In the full runs each call also asked a second question, which kind of mistake the
-label has (its answers are in the repo). The "no" probability can move a little when another
-question shares the call, so set your bar with the same set of questions you will run.
+at the median. Every number in this post comes from calls that also asked a second question, which kind of
+mistake the label has (its answers are in the repo). The "no" probability can move a little when
+another question shares the call, so set your bar with the same questions you will run.
 
-**How it was measured.** Repeated calls returned identical probabilities. Each bar below was set
-on the real labels of 100 segments and scored on the other 100, then the other way round. Some broken labels turned out to be still true
+**How it was measured.** Repeated calls returned identical probabilities. The segments were split in
+half: the bar was set on one half's real labels and tested on the other half, then the halves
+swapped. Both bars came out near 0.85. Some broken labels turned out to be still true
 of the clip, so the object and moment catch rates may be a little low; that check, the intervals
 and the commands for every number are in
 [the repo](https://github.com/bzantium/gemini-decision-2-label-review).
@@ -146,18 +146,16 @@ came from 100 real labels, about as many as any team that reviews labels already
 Human-1M it sat at a doubt of about 0.85.
 
 At that bar Decision 2 flagged about one real label in ten, as designed, and 54% of the broken
-ones. (Decision 1, from my last post, also takes video; with its bar set the same way it flagged
-36%.) That is the reviewer this post is about: it doesn't replace the person, it decides which
-clips the person looks at first. In a pile where most labels are right, it flags about a tenth of the pile,
-and that tenth holds about half of the mistakes.
+ones. That is the reviewer this post is about: it doesn't replace the person, it decides which
+clips the person looks at first. In a pile where most labels are right, it sends about a tenth of the pile to a person and still
+flags about half of the mistakes, at least of the kinds I broke.
 
 "Half of the mistakes" hides a wide spread, though. The bar caught some kinds of mistake far more
 often than others.
 
 <span class="only-light"><img src="/img/posts/20261213/catch_by_type.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261213/catch_by_type-dark.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span>
 
-A label from another moment of the episode was flagged 69% of the time, a wrong hand 65%, a wrong
-object 52%, and a wrong verb only 29%. The gray bars are the next part of the story.
+Wrong verbs are the weak spot, at 29%. The gray bars are the next part of the story.
 
 ## What it catches and why it misses
 
@@ -168,8 +166,8 @@ to judge from the text alone. Those are the gray bars, and the gap between the t
 is what the video added.
 
 A label from another moment reads as fine on its own, so the text alone almost never flags it;
-only the picture shows it is wrong. A wrong hand is part picture, part prior: a left-right swap is
-often caught from the text alone, while swapping "both hands" for one hand needs the clip. A wrong
+only the picture shows it is wrong. A wrong hand is part picture, part prior: the text alone catches
+many of them, and the clip adds more. A wrong
 object sits in between. A wrong verb gets almost nothing from the clip: the text alone flags
 nearly as many, so the 29% can't be credited to the video.
 
