@@ -5,7 +5,7 @@ description: "Gemini Decision 2 as a first-pass reviewer of NVIDIA Human-1M acti
 date: 2026-12-13 21:00:00 +0900
 image: /img/posts/20261213/cover.png
 thumb: /img/posts/20261213/thumb.jpg
-image_alt: "Label cards lined up by how much Gemini Decision 2 doubts them, drawn from real scores: most stay low and pass, while the ones past a dashed bar are lifted into a tray for a person; about half of the wrong labels (teal) are among them, and the rest pass with the correct ones"
+image_alt: "AI-generated photo: strips of film with first-person shots of hands at work cover a glowing light table, and a loupe rests on one frame for a closer look"
 tags: [Gemini, Physical AI, Video, Data Labeling]
 ---
 Robots are starting to learn from people. Instead of teleoperating a robot for every skill, labs
