@@ -43,6 +43,8 @@ I turned that order into a reviewer, what it catches, and what it can't see.
 > - **Set the bar on labels you trust.** The bar is the score above which a label goes to a
 >   person. Put it where 9 in 10 of about 100 trusted labels pass, and about a tenth of the pile
 >   goes to a person, holding about half of the wrong labels.
+> - **On real labels, the doubted clips were the wrong ones.** In a blind check of 23 real labels,
+>   10 of the 12 it flagged were wrong and all 11 it passed were right.
 > - **Keep verbs with a person.** It flags only 29% of wrong verbs, about as many as it flags from
 >   the label text alone, so the video adds almost nothing there.
 
@@ -181,10 +183,15 @@ are not.
 Broken labels are a test I can grade. The question I care about is real labels, so I ran the same
 reviewer over 500 more Human-1M segments with their real labels and the same bar. It flagged 67 of
 them, 13%, a little more than the one in ten the bar was set for. Those are the clips it would
-send to a person. Whether they are real mistakes or false
-alarms I don't know yet: that needs a person to judge them blind, against an equal number it
-passed, and I haven't done it. Until then, the 13% is how much review it would ask for, not how
-many errors it found.
+send to a person.
+
+So I became that person. I mixed flagged clips with an equal number of passed ones, hid which was
+which, and judged each label against its clip myself. I got through 23 before stopping: 12 flagged
+and 11 passed. Of the 12 flagged labels, 10 were really wrong, most often the object (5) or the
+action (3). All 11 passed labels were right. That is a small sample: the real error rate among
+flagged labels could be anywhere from about half to nearly all, and a passed pile could still
+hide up to about a quarter wrong labels. But the split is too clean to be luck (one-sided Fisher
+p < 0.001), and on real labels the clips it doubted were the ones worth a look.
 
 What I'd take from this into a labeling pipeline:
 
@@ -196,8 +203,9 @@ What I'd take from this into a labeling pipeline:
   what a reviewer catches per kind of error, before anyone spends time on the flagged clips. Audit
   a sample of them, since some will still be true.
 
-The reviewer has clear limits. The mistakes here are synthetic and may be easier than the ones a
-tired annotator makes; the real-label check above is the start of testing that. The labels come
+The reviewer has clear limits. Most of the numbers here come from synthetic mistakes, which may be
+easier than the ones a tired annotator makes; the real-label check above is small, 23 clips judged
+by one person. The labels come
 from one dataset, and most from one vendor. Decision 2 is pre-release, and its numbers may change
 at launch.
 
