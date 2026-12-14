@@ -29,6 +29,7 @@ How to keep it:
 | F7 | 2026-12-03 | "산으로 가지 않게", "독자가 술술 읽으면서 주제에 맞게 내용이 들어오느냐" | Fewer side comparisons; verification lives in the companion repo. Already a rule: SKILL.md "Rules that cost a rewrite" and `style.md` "Numbers and verification". | always | confirmed |
 | F8 | 2026-12-05 | "소개글도 고군분투 했다는 스토리텔링 위주로 ... torchtpu링크드인 글처럼", "처음에 훅이 있으면 좋을듯?" | The LinkedIn intro is a short story with a hook (the struggle, then the turn), like the TorchTPU post's intro (`announce.md`). | always | candidate |
 | F9 | 2026-12-04, 2026-12-05 | "처음 보는 독자 3번 리뷰 거쳤어?", "다시 작성하고 나서 독자 3번 리뷰 진행해줘" | Three fresh-reader rounds on the rendered page before Gate B (or before saying a draft is done), each a new subagent, even when an earlier round already reads straight through. | always | candidate |
+| F10 | 2026-12-14 | "이제 표지에는 그냥 글자없이 가는게 더 좋을 것 같아. 메시지를 잘 드러내는 이미지로만 보여주는 게 더 깔끔해" | Covers carry no words at all: no message line, caption or labels (it replaces the old "one message line" rule). The picture alone states the idea; lettering only when it is part of a drawn object and needed to recognize it. | always | confirmed |
 
 ## What the reviewers check
 
@@ -46,3 +47,5 @@ usual questions, and answer each in the revision summary:
   earlier goes to the owner with a recommendation.
 - **F6:** Cover: a picture, not a number comparison; background and palette differ from the
   previous 2 covers.
+- **F10:** Cover: no words on it (no message line, caption or labels); does the picture alone
+  give the idea?
