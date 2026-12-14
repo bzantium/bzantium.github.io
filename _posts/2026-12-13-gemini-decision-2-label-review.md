@@ -43,8 +43,8 @@ I turned that order into a reviewer, what it catches, and what it can't see.
 > - **Set the bar on labels you trust.** The bar is the score above which a label goes to a
 >   person. Put it where 9 in 10 of about 100 trusted labels pass, and about a tenth of the pile
 >   goes to a person, holding about half of the wrong labels.
-> - **On real labels, the doubted clips were the wrong ones.** In a blind check of 23 real labels,
->   10 of the 12 it flagged were wrong and all 11 it passed were right.
+> - **On real labels, the doubted clips were mostly wrong.** In a blind check of 50 real labels,
+>   17 of the 26 it flagged were wrong, against 3 of the 24 it passed.
 > - **Keep verbs with a person.** It flags only 29% of wrong verbs, about as many as it flags from
 >   the label text alone, so the video adds almost nothing there.
 
@@ -186,12 +186,12 @@ them, 13%, a little more than the one in ten the bar was set for. Those are the 
 send to a person.
 
 So I became that person. I mixed flagged clips with an equal number of passed ones, hid which was
-which, and judged each label against its clip myself. I got through 23 before stopping: 12 flagged
-and 11 passed. Of the 12 flagged labels, 10 were really wrong, most often the object (5) or the
-action (3). All 11 passed labels were right. That is a small sample: the real error rate among
-flagged labels could be anywhere from about half to nearly all, and a passed pile could still
-hide up to about a quarter wrong labels. But the split is too clean to be luck (one-sided Fisher
-p < 0.001), and on real labels the clips it doubted were the ones worth a look.
+which, and judged each label against its clip myself, 50 in all: 26 flagged and 24 passed. Of the
+26 flagged labels, 17 were really wrong, most often the object (7) or the action (5). Of the 24
+passed labels, 3 were wrong, so it does let some through. Fifty labels is still a small sample: the
+share of wrong labels among flagged ones could be anywhere from about 45% to 85%, and among passed
+ones from about 3% to 30%. But a gap that wide between the two piles is very unlikely by chance
+(one-sided Fisher p < 0.001): on real labels too, the clips it doubted were the ones worth a look.
 
 What I'd take from this into a labeling pipeline:
 
@@ -204,7 +204,7 @@ What I'd take from this into a labeling pipeline:
   a sample of them, since some will still be true.
 
 The reviewer has clear limits. Most of the numbers here come from synthetic mistakes, which may be
-easier than the ones a tired annotator makes; the real-label check above is small, 23 clips judged
+easier than the ones a tired annotator makes; the real-label check above is small, 50 clips judged
 by one person. The labels come
 from one dataset, and most from one vendor. Decision 2 is pre-release, and its numbers may change
 at launch.
