@@ -2,9 +2,9 @@
 title: "A Second Pair of Eyes for Egocentric Labels: Gemini Decision 2 on NVIDIA Human-1M"
 subtitle: "I asked Gemini Decision 2 whether action labels on NVIDIA's egocentric robot-learning data match their clips. Set the bar on labels you trust and it flags about half of the labels I broke on purpose, but it catches few wrong verbs."
 description: "Gemini Decision 2 as a first-pass reviewer of NVIDIA Human-1M action labels: about half of deliberately broken labels flagged for one correct label in ten, but it catches few wrong verbs."
-date: 2026-12-13 21:00:00 +0900
-image: /img/posts/20261213/cover.png
-thumb: /img/posts/20261213/thumb.jpg
+date: 2026-12-25 21:00:00 +0900
+image: /img/posts/20261225/cover.png
+thumb: /img/posts/20261225/thumb.jpg
 image_alt: "AI-generated photo: strips of film with first-person shots of hands at work cover a glowing light table, and a loupe rests on one frame for a closer look"
 tags: [Gemini, Physical AI, Video, Data Labeling]
 ---
@@ -69,7 +69,7 @@ label rarely turns out true by accident (how often it still does is in the note 
 doubted it: the probability it gave to "no" when asked whether the label is fully correct.
 
 <figure class="photo">
-  <img src="/img/posts/20261213/example-shirt.jpg" alt="Four frames from a five-second first-person clip: two hands spread a small white shirt flat on a green table and smooth it, a doll lying beside it" width="1600" height="225" loading="lazy">
+  <img src="/img/posts/20261225/example-shirt.jpg" alt="Four frames from a five-second first-person clip: two hands spread a small white shirt flat on a green table and smooth it, a doll lying beside it" width="1600" height="225" loading="lazy">
   <figcaption>Four frames of one 5-second Human-1M segment (NVIDIA PhysicalAI-Human-1M-100K, CC BY 4.0).</figcaption>
 </figure>
 
@@ -136,7 +136,7 @@ labels back to a person saves little. But the ranking was good: pick one broken 
 at random, and the broken one gets the higher doubt about 82% of the time (an
 AUROC of 0.82). The scores carry the signal; the 0.5 cut throws it away.
 
-<span class="only-light"><img src="/img/posts/20261213/bar_sweep.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261213/bar_sweep-dark.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261225/bar_sweep.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261225/bar_sweep-dark.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span>
 
 ## Set the bar on labels you trust
 
@@ -155,7 +155,7 @@ flags about half of the mistakes, at least of the kinds I broke.
 "Half of the mistakes" hides a wide spread, though. The bar caught some kinds of mistake far more
 often than others.
 
-<span class="only-light"><img src="/img/posts/20261213/catch_by_type.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261213/catch_by_type-dark.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261225/catch_by_type.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261225/catch_by_type-dark.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span>
 
 Wrong verbs are the weak spot, at 29%. The gray bars are the next part of the story.
 
