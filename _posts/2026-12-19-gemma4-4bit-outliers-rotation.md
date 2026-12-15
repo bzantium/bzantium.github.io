@@ -19,7 +19,7 @@ a direct fix, keep the weights that meet those channels exact, and under plain r
 the generic fixes. The textbook answer to outliers, a Hadamard rotation that spreads them out, did
 surprisingly little on its own: a sliver better for int4, worse for MXFP4. Then I put GPTQ
 underneath, and the same rotation became the fix that keeps the model's predictions closest to the
-original in both formats, though on a benchmark all the 4-bit fixes land within noise of each other.
+original in both formats, though on a benchmark the 4-bit fixes mostly land within noise of each other.
 The cause I had found is what explains that turn.
 
 > **TL;DR: where Gemma 4 12B loses its 4-bit points, and what brings it closest back**
