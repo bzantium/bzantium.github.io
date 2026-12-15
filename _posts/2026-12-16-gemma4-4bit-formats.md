@@ -36,8 +36,8 @@ it look like? This is the first post in a series on running Gemma 4 at 4 bits on
 > - **MXFP4 vs NVFP4:** on Gemma 4 12B-it, NVFP4-like weights lose 1.2 points on MMLU-Pro against
 >   bf16, MXFP4 about 5. The gap splits about evenly between the scale format and the block size.
 > - **The scale format is the lever that costs no bits.** An FP8 E4M3 block scale (8 bits) is as
->   good as a bf16 scale (16 bits), within 7% on KL. A power-of-two E8M0 scale (also 8 bits, MXFP4's) is clearly
->   worse at every block size and element, and two mantissa bits on the scale close all of that
+>   good as a bf16 scale (16 bits), within about 7% on KL. A power-of-two E8M0 scale (also 8 bits, MXFP4's) is clearly
+>   worse at every block size and element, and two mantissa bits on the scale close nearly all of that
 >   gap for int4 and most of it for E2M1 (NF4 needs the third).
 > - **Smaller blocks pay off only with a precise scale.** At the same total bits, halving the block
 >   with an E4M3 scale beats a bf16 scale on blocks twice as large; with E8M0 it loses.
@@ -74,7 +74,7 @@ the format; the methods come in the next post.
 
 ## Measuring a model that doesn't fit
 
-Gemma 4 12B's bf16 weights (22.2 GiB) do not fit the chip's 15.75 GiB, so I kept them in host RAM
+Gemma 4 12B's bf16 text weights (22.2 GiB) do not fit the chip's 15.75 GiB, so I kept them in host RAM
 and streamed them through the TPU one layer at a time, quantizing each layer on the way in. Quality
 is the KL divergence from the bf16 model's next-token distribution to the quantized model's, on 64
 chat conversations in Gemma 4's chat template (settings are picked on 16 of them and scored on the other 48); it
@@ -89,7 +89,7 @@ Here are the 41 format configurations on one chart (the 36 of the sweep, MXFP4 w
 rule, int4 with the same rule, and asymmetric int4 at blocks 32, 64 and 128): KL against effective bits, with the frontier (the lowest
 KL at each bit budget) picked on the held-out windows.
 
-<span class="only-light"><img src="/img/posts/20261212/p1_frontier.png" alt="KL to bf16 against effective bits for 41 configurations on Gemma 4 12B-it: at every block size, E4M3-scaled points sit next to bf16-scaled ones and power-of-two (E8M0) points sit well above both; the frontier is NF4 with E4M3 scales, from KL 0.124 at 4.06 bits to 0.071 at 4.5; MXFP4 is at 0.165 and NVFP4-like at 0.085." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261212/p1_frontier-dark.png" alt="KL to bf16 against effective bits for 41 configurations on Gemma 4 12B-it: at every block size, E4M3-scaled points sit next to bf16-scaled ones and power-of-two (E8M0) points sit well above both; the frontier is NF4 with E4M3 scales, from KL 0.124 at 4.06 bits to 0.071 at 4.5; MXFP4 is at 0.165 and NVFP4-like at 0.085." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261212/p1_frontier.png" alt="KL to bf16 against effective bits for 41 configurations on Gemma 4 12B-it: at every block size, E4M3-scaled points sit next to bf16-scaled ones and power-of-two (E8M0) points sit well above both; the frontier is NF4 with E4M3 scales, from KL 0.124 at 4.06 bits to 0.071 at 4.5 bits, then NF4 with a bf16 scale at 0.067 at 5 bits; MXFP4 is at 0.165 and NVFP4-like at 0.085." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261212/p1_frontier-dark.png" alt="KL to bf16 against effective bits for 41 configurations on Gemma 4 12B-it: at every block size, E4M3-scaled points sit next to bf16-scaled ones and power-of-two (E8M0) points sit well above both; the frontier is NF4 with E4M3 scales, from KL 0.124 at 4.06 bits to 0.071 at 4.5 bits, then NF4 with a bf16 scale at 0.067 at 5 bits; MXFP4 is at 0.165 and NVFP4-like at 0.085." loading="lazy"></span>
 
 Read it one bit budget at a time: at each x, the squares (E4M3) sit lowest for their color and the
 triangles (E8M0) at the same x sit well above them. The same block with a bf16 scale costs more
@@ -102,7 +102,7 @@ each scale format reads like this:
 | E2M1 | 0.098 | 0.100 | 0.160 |
 | NF4 | 0.084 | 0.084 | 0.131 |
 
-E4M3 at 8 bits stays within 7% of bf16 at 16 bits. E8M0 at the same 8 bits costs 30 to 66% more
+E4M3 at 8 bits stays within about 7% of bf16 at 16 bits. E8M0 at the same 8 bits costs 30 to 66% more
 KL than E4M3. Both hold at all 12 combinations of element and block, and every paired confidence
 interval of the E8M0 vs E4M3 difference excludes zero.
 
@@ -132,7 +132,7 @@ search the same as E8M0's.
 <span class="only-light"><img src="/img/posts/20261212/p1_mantissa.png" alt="KL to bf16 against mantissa bits in an 8-bit block scale at block 16: with 0 bits (E8M0) KL is 0.188 for int4, 0.142 for E2M1 and 0.115 for NF4; two bits bring int4 to the E4M3 level (0.120 against 0.122) and E2M1 close to it (0.088 against 0.085), and NF4 reaches it with the third bit (0.070)." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261212/p1_mantissa-dark.png" alt="KL to bf16 against mantissa bits in an 8-bit block scale at block 16: with 0 bits (E8M0) KL is 0.188 for int4, 0.142 for E2M1 and 0.115 for NF4; two bits bring int4 to the E4M3 level (0.120 against 0.122) and E2M1 close to it (0.088 against 0.085), and NF4 reaches it with the third bit (0.070)." loading="lazy"></span>
 
 For int4, one mantissa bit already closes about 70% of the gap between E8M0 and E4M3, and two bits
-close all of it. The FP4 and NF4 elements need more: one bit closes well under half, two bits most
+close nearly all of it (93 to 103%). The FP4 and NF4 elements need more: one bit closes a third to a half, two bits most
 of it (79 to 95% for E2M1 and 69 to 81% for NF4 across blocks), and NF4 needs the third. The first two bits of mantissa are where the quality comes back.
 (The ranges per element and block are in the repo's results.)
 
@@ -144,8 +144,8 @@ and 128, so the element ranking is a KL result, while the scale results above ho
 
 ## MXFP4 and NVFP4, taken apart
 
-Back to the question I started with. MXFP4 and NVFP4 differ in exactly the two choices that the
-sweep found matter most. Both use E2M1
+Back to the question I started with. MXFP4 and NVFP4 differ in exactly two of these choices: the scale format and the
+block size. Both use E2M1
 elements. MXFP4 uses block 32 with E8M0 scales (4.25 bits); NVFP4 uses block 16 with E4M3 scales
 (4.5 bits). One caveat: my NVFP4-like row uses E4M3 block scales with a per-tensor fp32 factor, but
 NVFP4's exact recipe has details I don't reproduce, hence "like".
@@ -174,10 +174,10 @@ lists int4 matmuls at twice the int8 rate. So I measured each mode on the chip.
 
 | mode | measured on v5e |
 |---|---|
-| int4 storage in HBM | 0.50 bytes per element: packed |
+| int4 (and E2M1) storage in HBM | 0.50 bytes per element: packed |
 | int8 x int8 matmul | 350 TOPS |
 | int4 x int4 matmul | 350 TOPS: the int8 rate, not twice it |
-| decode-shaped matmul, one 8192 x 8192 weight, 8 tokens | bf16 0.209 ms, int4 with one scale per output channel 0.085 ms |
+| decode-shaped matmul, one 8192 x 8192 weight, 8 tokens | bf16 0.209 ms, int4 with one scale per output channel 0.084 ms |
 
 So on this chip, 4 bits saves bytes, not arithmetic. Decode is bound by reading weights from HBM, and int4
 weights halve the bytes against int8 and quarter them against bf16; the decode-shaped matmul
@@ -192,7 +192,7 @@ writing it, on the same decode-shaped matmul (8 tokens, one 8192 x 8192 int4 wei
 | how the scale is applied | ms per weight |
 |---|---:|
 | bf16 weights, no quantization | 0.209 |
-| int4, one scale per output channel | **0.085** |
+| int4, one scale per output channel | **0.084** |
 | int4 block 32: dequantize to bf16, then matmul | 0.492 |
 | int4 block 32: matmul per block, then scale the partial sums | 0.121 |
 | int4 block 128: matmul per block, then scale the partial sums | 0.161 |
@@ -221,7 +221,7 @@ per-block partial sums inside the matmul, without ever writing out the dequantiz
 
 For serving on this v5e today, that leaves a plain recipe: int4 storage at block 32, with a scale
 that has mantissa bits, applied to per-block partial sums rather than by dequantizing first. It
-pays for what the chip runs: int4 is the only 4-bit type v5e stores natively, and the int4 element, not the
+pays for what the chip runs: int4 is the only 4-bit type here whose matmul v5e runs directly (E2M1 is stored packed too, but I measured no matmul on it), and the int4 element, not the
 scale, costs enough quality that this recipe lands at MXFP4's KL, where E2M1 or NF4 codes at the
 same bits would come closer to bf16.
 
