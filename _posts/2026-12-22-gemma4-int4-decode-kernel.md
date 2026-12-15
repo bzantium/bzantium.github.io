@@ -60,8 +60,8 @@ How I measured: Gemma 4 12B-it in Tunix (Google's JAX library for LLM post-train
 includes Gemma 4) with its sliding-window KV cache, the whole model resident on one v5e, every linear layer in one format, a 256-token prompt and 128 greedy tokens,
 median of 3 runs after a warm-up (spread under 0.2%), jax 0.11.2. Speed depends on the format and
 shapes, not on the code values, so the speed runs use round-to-nearest codes of the real weights.
-On the same codes, the kernel's outputs are as close to the XLA path's as XLA's are to a rebuild
-of itself. That check, the rotation's timing pairs, the per-shape tables and the 8k runs are in the
+On the same codes, the kernel's full-sequence forward matches the XLA path about as closely as
+XLA matches a rebuild of itself. That check, the rotation's timing pairs, the per-shape tables and the 8k runs are in the
 repo.
 
 ## A kernel that unpacks where the weights land
@@ -130,8 +130,9 @@ Pallas blocks need a multiple of 8 rows, and with one scale row per 128 weight r
 block had to be a multiple of 1,024 rows (or the whole input). The MLP's down projection, 15,360 rows deep, went through in 15 steps of 1,024. I
 stored the scales as one separate slab per grid step instead (an extra leading dimension, so a step
 loads its scales as a whole array of its own, which is always legal), and any block size fit. Then
-each step could take 3,840 or 4,096 input rows: the whole input for the attention layers (the
-model's hidden size is 3,840), a half or a quarter for the two widest (8,192 and 15,360).
+each step could take 3,840 or 4,096 input rows: the whole input for most layers (the
+model's hidden size is 3,840), a half for the global attention output (8,192) and a quarter for the
+down projection (15,360).
 The benchmark sum fell to 21.0 ms, now ahead of int8.
 
 ## A benchmark that saw a wall
@@ -213,7 +214,8 @@ memory saved doubles the batch at 8k. Three things I would do again:
 - **On a 32-bit vector unit, build the float from bits.** OR the code into the mantissa of a
   constant and subtract the constant later, where it is free.
 
-Every decode time, memory figure and KL value here is measured on the whole model.
+Apart from the benchmark sums, every decode time, memory figure and KL value here is measured on
+the whole model.
 
 Looking back over the three posts, the scale kept deciding the outcome. In the first post, the
 format of the scale decided much of the quality. In the previous post, a few loud channels decided
