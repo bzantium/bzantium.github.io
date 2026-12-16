@@ -38,14 +38,16 @@ The post follows the build in order: paint the scroll, fix what came out wrong, 
 it, make her move, and hide ten folk-tale creatures in it for readers to find. Each step leans on a
 different Nano Banana 3 feature.
 
-> **TL;DR: Nano Banana 3 can build one coherent picture at nearly a gigapixel, and bring parts of it to life**
-> - **Paint.** One wide layout, repainted in overlapping windows that keep their neighbour's edge,
->   then upscaled, so the joins don't show.
-> - **Fix.** Mask edits that touch only a sign, a figure or a stray scribble, and every repainted
->   board read back strictly at full size (tiny scribbles on far buildings were left as they are).
-> - **Move.** Segmentation and layer decomposition lift a figure out cleanly; one request returns a
->   ready-to-animate walk cycle on a transparent background.
-> - [Open the showcase](https://bzantium.github.io/demos/seoul-nano-banana-3/) and follow Cheese.
+> **Start here:** [open the showcase](https://bzantium.github.io/demos/seoul-nano-banana-3/) (it works on a
+> phone) and look for four moments.
+> - **Dawn at the bakery:** Cheese climbs out of the lost-cat poster and leaves it blank (step 1 of
+>   the tour).
+> - **A sign at full zoom:** the market boards read 시장분식 and 과일가게, every one repainted by
+>   mask and read back letter for letter.
+> - **A folk tale in hiding:** the moon rabbit pounding a mortar in a cloud, one of ten creatures that
+>   show only when you zoom in close.
+> - **Night, at the right end:** Cheese slips behind a bin and a lamp post and comes out at the
+>   girl's hand.
 
 ## Three ways to spend a day in it
 
@@ -237,9 +239,12 @@ neighbours' pixels, check the text, upscale last; then lift what should move wit
 decomposition, and ask for its motion as one transparent sheet. With Nano Banana 3 that was enough to make one
 coherent image far beyond a single generation and to bring parts of it to life without redrawing
 the rest. Text, style and edges still needed a person watching at every step.
-[Open the showcase](https://bzantium.github.io/demos/seoul-nano-banana-3/) and follow Cheese through the
-day. The code and the checks are in [the repo](https://github.com/bzantium/seoul-nano-banana-3#reproduce);
-a rerun paints a different scroll.
+
+At the right end of the scroll it is night again. Cheese passes behind the bin, the pole and the
+bag and comes out at the girl's hand, in the same painting she stepped out of at dawn. The windows,
+masks and walk cycle that got her there are all in
+[the repo](https://github.com/bzantium/seoul-nano-banana-3#reproduce), and a rerun paints a
+scroll of its own.
 
 ## Further reading
 
