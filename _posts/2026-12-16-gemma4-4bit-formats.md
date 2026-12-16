@@ -32,16 +32,12 @@ runs natively and what applying the scales costs there. That answers the questio
 and the one behind it: if you could build one 4-bit weight format into an accelerator, what should
 it look like? This is the first post in a series on running Gemma 4 at 4 bits on one TPU v5e.
 
-**The short version:** on Gemma 4 12B-it, NVFP4-like weights lose 1.2 points on MMLU-Pro against
-bf16 and MXFP4 about 5, a gap that splits about evenly between the scale format and the block size.
-The scale format is the lever that costs no bits: an 8-bit FP8 E4M3 scale is as good as a 16-bit
-bf16 one (within about 7% on KL), while MXFP4's power-of-two E8M0 scale, also 8 bits, is clearly
-worse at every block size and element, and two mantissa bits on the scale close nearly all of that
-gap for int4 and most of it for E2M1 (NF4 needs the third). Smaller blocks pay off only with that
-precise scale: at the same total bits, halving the block with an E4M3 scale beats a bf16 scale on
-blocks twice as large, and with E8M0 it loses. On a TPU v5e, 4 bits saves bytes, not arithmetic:
-packed int4 makes a decode-shaped matmul 2.5x faster than bf16, but int4 x int4 matmuls run no
-faster than int8, and how the per-block scales are applied decides how much of the saving survives.
+**The short version:** on Gemma 4 12B-it, NVFP4-like weights lose 1.2 points on MMLU-Pro and
+MXFP4 about 5, and the gap splits about evenly between the scale format and the block size. The
+scale is the lever that costs no bits: an 8-bit E4M3 scale is as good as bf16, while MXFP4's
+power-of-two E8M0 scale is worse everywhere, and smaller blocks pay off only with the precise one.
+On a TPU v5e, 4 bits saves bytes, not arithmetic: int4 storage makes a decode-shaped matmul 2.5x
+faster than bf16, but int4 math runs no faster than int8.
 
 ## Every 4-bit format is three choices
 

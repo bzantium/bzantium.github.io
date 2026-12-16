@@ -39,7 +39,7 @@ the verdict is, and what it costs. The post follows the run in that order.
 | cost per verdict | **1x** | 3.3x |
 
 Accuracy is a tie and so is calibration, which the table leaves out (Decision 1 errs underconfident,
-prompted Flash-Lite overconfident), so the bold rows, steadiness and price, are where the choice is made.
+prompted Flash-Lite overconfident), so steadiness and price, the rows with a bold winner, are where the choice is made.
 
 ## Probabilities instead of a written verdict
 
