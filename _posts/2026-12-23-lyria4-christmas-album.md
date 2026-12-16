@@ -26,6 +26,11 @@ answer, say what to change, and it sends back the same song with that part redon
 map of which seconds it remade. Every track on the album went through one to three such edits: lines
 rewritten, sleigh bells added, a new verse, a duet voice, a crowd joining the last chorus.
 
+I learned the edit API during early access and made the album on `lyria-4` right after launch,
+directing the genres, the stories and which lines to fix while coding agents wrote and ran the
+pipeline. The post follows the build one kind of edit at a time, each with a before and after you
+can play.
+
 **Start here.** [Open the album](https://bzantium.github.io/demos/lyria4-christmas-album/), press
 *Play the album*, or tap a window. Four edits worth hearing first:
 
@@ -34,11 +39,6 @@ rewritten, sleigh bells added, a new verse, a duet voice, a crowd joining the la
 - **Window 3, "Ugly Sweater":** a second voice that answers the first, from 1:51.
 - **Window 11, "Lit For Christmas":** the neighbors join the last chorus, from 2:21.
 - **Window 12, the outro:** track 8, "Three AM Tape", turned into a music box.
-
-I learned the edit API during early access and made the album on `lyria-4` right after launch,
-directing the genres, the stories and which lines to fix while coding agents wrote and ran the
-pipeline. The post follows the build one kind of edit at a time, each with a before and after you
-can play.
 
 ## Ten songs from ten prompts
 
