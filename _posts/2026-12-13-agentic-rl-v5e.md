@@ -210,8 +210,10 @@ What I would tell myself before starting:
 - **Give a low-precision adapter a high-precision optimizer, and check that it moves.** A flat run
   can be an adapter whose updates round to zero.
 
-The recipe said eight chips. I had one, a Colab Pro subscription and a few patches, and it got most
-of the way there. Not having the hardware a tutorial uses is a reason to try, not a reason to skip it.
+The recipe had 256 GB to work with. I had 16, and at first the model wouldn't even load. In the
+end the whole run peaked at 14.43 of the chip's 15.75 GiB, and on games it never trained on, the
+win rate went from 28.1% to 91.4%. One chip, a Colab Pro subscription and a few patches got most of
+the way to what the recipe did on eight.
 
 The code, the Tunix patches and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/agentic-rl-v5e#reproduce).
