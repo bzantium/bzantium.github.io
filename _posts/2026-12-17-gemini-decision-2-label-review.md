@@ -2,25 +2,22 @@
 title: "A Second Pair of Eyes for Egocentric Labels: Gemini Decision 2 on NVIDIA Human-1M"
 subtitle: "I asked Gemini Decision 2 whether action labels on NVIDIA's egocentric robot-learning data match their clips. Set the bar on labels you trust and it flags about half of the labels I broke on purpose, but it catches few wrong verbs."
 description: "Gemini Decision 2 as a first-pass reviewer of NVIDIA Human-1M action labels: about half of deliberately broken labels flagged for one correct label in ten, but it catches few wrong verbs."
-date: 2026-12-25 09:00:00 +0900
-image: /img/posts/20261225/cover.png
-thumb: /img/posts/20261225/thumb.jpg
+date: 2026-12-17 09:00:00 +0900
+image: /img/posts/20261217/cover.png
+thumb: /img/posts/20261217/thumb.jpg
 image_alt: "AI-generated photo: strips of film with first-person shots of hands at work cover a glowing light table, and a loupe rests on one frame for a closer look"
 tags: [Gemini, Physical AI, Video, Data Labeling]
 ---
-Robots are starting to learn from people. Instead of teleoperating a robot for every skill, labs
-record people doing the work from their own point of view and teach models from those videos. In November NVIDIA released
-[PhysicalAI-Human-1M](https://huggingface.co/datasets/nvidia/PhysicalAI-Human-1M-100K): a million
-hours of first-person (egocentric) video of people at work, 100,000 hours of it open under CC BY
-4.0, used to train its Cosmos and GR00T models. At CoRL in Austin the same month, NVIDIA ran a
-[Video-to-Data challenge](https://www.nvidia.com/en-us/events/corl/) on turning exactly this kind of
-video into robot policies.
+Five seconds of first-person video: two hands spread a small white shirt flat on a green table
+and smooth it, a doll lying beside it. The label under the clip reads "spread shirt on table with
+both hands, smoothen shirt with both hands". A person wrote those words, and before the clip
+counts as data, someone checks that they match what the hands did.
 
-Video alone doesn't teach much. Every few seconds of Human-1M carries an action label written by a
-person: "pick up cup with right hand", "straighten cable with both hands". Its dataset card
-describes four quality gates with human review, and a 25-week audit history in which 561,000 hours
-were accepted against 461,000 hours of gross rejected submissions. Someone watches the clips and
-checks the words.
+The clip comes from NVIDIA's [PhysicalAI-Human-1M](https://huggingface.co/datasets/nvidia/PhysicalAI-Human-1M-100K),
+released in November: a million hours of first-person (egocentric) video of people at work,
+100,000 hours of it open under CC BY 4.0, used to train its Cosmos and GR00T models so robots can
+learn from people instead of from teleoperation. Every few seconds of it carries a label like the
+shirt one, and its dataset card describes four quality gates with human review.
 
 I work on video language models, and reviewing video labels by hand is part of my job. It is
 slow. If a model could make a fast first pass and tell me which clips to look at first, I could
@@ -36,22 +33,17 @@ I tested it on 200 Human-1M segments, each with its real label and four labels I
 back for review. Its doubt still came in the right order, though, and the rest of the post is how
 I turned that order into a reviewer, what it catches, and what it can't see.
 
-> **TL;DR: Gemini Decision 2 as a first-pass reviewer of Human-1M action labels**
-> - **Ask one question about the whole label and read the probability, not the answer.** At the
->   default 0.5 cutoff it flags 41% of correct labels, yet it still ranks wrong labels above
->   correct ones.
-> - **Set the bar on labels you trust.** The bar is the score above which a label goes to a
->   person. Put it where 9 in 10 of about 100 trusted labels pass, and in a pile of mostly right labels about a tenth
->   goes to a person, holding about half of the wrong labels.
-> - **On real labels, the doubted clips were mostly wrong.** In a blind check of 50 real labels,
->   17 of the 26 it flagged were wrong, against 3 of the 24 it passed.
-> - **Keep verbs with a person.** It flags only 29% of wrong verbs, about as many as it flags from
->   the label text alone, so the video adds almost nothing there.
+**The short version:** Read Decision 2's probability, not its yes or no. At the default 0.5
+cutoff it doubts 41% of correct labels, yet it ranks a broken label above a real one about 82% of
+the time, and with the bar set on about 100 trusted labels it sends a person about one correct
+label in ten along with about half of the broken ones. On real labels, a blind check of 50 found
+17 of the 26 it flagged really wrong, against 3 of the 24 it passed. What it misses is wrong
+verbs: it flags only 29% of them, about as many as it flags from the label text alone.
 
 ## A label, a clip, a question
 
 A Human-1M label covers one segment of one to ten seconds and holds one to three clauses, each a
-verb, an object and a hand: "spread shirt on table with both hands, smoothen shirt with both hands".
+verb, an object and a hand, like the shirt label above.
 I drew 200 segments with labels of this kind from 29 batches of the open release (the seed is in
 the repo), cut each clip at 720p from the main camera, and uploaded it through the Gemini Files
 API.
@@ -65,11 +57,11 @@ broken copies, each with one kind of mistake an annotator could make:
 - **not in the clip:** the whole label comes from another moment of the same episode.
 
 I picked swap words that appear nowhere in the segment's label or its neighbors', so a broken
-label rarely turns out true by accident (how often it still does is in the note below). Here is one segment and its five labels, each with how much Decision 2
+label rarely turns out true by accident (how often it still does is in the note below). Here is the shirt clip from the top with its five labels, each with how much Decision 2
 doubted it: the probability it gave to "no" when asked whether the label is fully correct.
 
 <figure class="photo">
-  <img src="/img/posts/20261225/example-shirt.jpg" alt="Four frames from a five-second first-person clip: two hands spread a small white shirt flat on a green table and smooth it, a doll lying beside it" width="1600" height="225" loading="lazy">
+  <img src="/img/posts/20261217/example-shirt.jpg" alt="Four frames from a five-second first-person clip: two hands spread a small white shirt flat on a green table and smooth it, a doll lying beside it" width="1600" height="225" loading="lazy">
   <figcaption>Four frames of one 5-second Human-1M segment (NVIDIA PhysicalAI-Human-1M-100K, CC BY 4.0).</figcaption>
 </figure>
 
@@ -136,7 +128,7 @@ labels back to a person saves little. But the ranking was good: pick one broken 
 at random, and the broken one gets the higher doubt about 82% of the time (an
 AUROC of 0.82). The scores carry the signal; the 0.5 cut throws it away.
 
-<span class="only-light"><img src="/img/posts/20261225/bar_sweep.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261225/bar_sweep-dark.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261217/bar_sweep.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261217/bar_sweep-dark.png" alt="Two falling curves of the share of labels flagged as the bar rises. At 0.5 the reviewer flags 84% of wrong labels and 41% of correct ones; at 0.85, where 9 in 10 correct labels pass, it still flags 54% of wrong labels." loading="lazy"></span>
 
 ## Set the bar on labels you trust
 
@@ -155,7 +147,7 @@ flags about half of the mistakes, at least of the kinds I broke.
 "Half of the mistakes" hides a wide spread, though. The bar caught some kinds of mistake far more
 often than others.
 
-<span class="only-light"><img src="/img/posts/20261225/catch_by_type.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261225/catch_by_type-dark.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261217/catch_by_type.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261217/catch_by_type-dark.png" alt="Grouped bars of the share of wrong labels flagged at the 9-in-10 bar: not in the clip 69% with the clip vs 9% from the text alone, wrong hand 65% vs 41%, wrong object 52% vs 34%, wrong verb 29% vs 26%." loading="lazy"></span>
 
 Wrong verbs are the weak spot, at 29%. The gray bars are the next part of the story.
 
@@ -213,8 +205,10 @@ by one person. The labels come
 from one dataset, and most from one of its three labeling vendors. The runs used the early-access endpoint (gemini-decision-2-eap) before
 launch; the released gemini-decision-2 may score a little differently.
 
-The code and the commands to rerun every number are in
-[the repo](https://github.com/bzantium/gemini-decision-2-label-review#reproduce).
+Back to the shirt clip. At the bar, its real label passed with a doubt of 0.07, and the wrong
+hand, the wrong object and the label from another moment all went to a person, but "pull shirt"
+passed at 0.24, the kind of mistake that still needs a person's eye. That clip, like every number
+here, reruns from [the repo](https://github.com/bzantium/gemini-decision-2-label-review#reproduce).
 
 ## Further reading
 
