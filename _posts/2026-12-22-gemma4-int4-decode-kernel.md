@@ -28,13 +28,17 @@ the block scales inside the chip's on-chip scratch memory, the two changes that 
 benchmark that misled me on the way. Then what the online rotation costs on top, what
 half the bytes buy in memory, and whether the group-128 blocks were worth keeping at all.
 
-> **TL;DR: int4 group 128 for Gemma 4 12B on one TPU v5e, decode**
-> - **Through XLA, int4 group 128 decodes slower than int8** (0.58x), mostly because of the
->   per-block scale and zero point.
-> - **A Pallas kernel that unpacks in on-chip memory and scales partial sums makes it 1.68x faster
->   than int8** at batch 1, the ratio of the bytes each step reads. A per-matmul benchmark had said
->   1.10x and pointed at a wall that wasn't there.
-> - **The online rotation costs about 1%,** and half the bytes double the batch at 8k context.
+**Numbers at a glance: Gemma 4 12B decode at batch 1 on one TPU v5e**
+
+| format and path | ms per token | speed vs int8 |
+|---|---:|---:|
+| int4 group 128, XLA | 35.54 | 0.58x |
+| int8 per channel, XLA | 20.66 | 1.00x |
+| int4 group 128, Pallas kernel | **12.31** | **1.68x** |
+
+The kernel's 1.68x is the ratio of the bytes each step reads (1.67), where a per-matmul benchmark
+had predicted 1.10x; the online rotation adds about 1% on top, and half the bytes double the batch
+at 8k context.
 
 ## What a decode step should cost
 
@@ -215,15 +219,13 @@ memory saved doubles the batch at 8k. Three things I would do again:
   constant and subtract the constant later, where it is free.
 
 Apart from the benchmark sums, every decode time, memory figure and KL value here is measured on
-the whole model.
+the whole model, and the code and the commands to rerun each one are in
+[the repo](https://github.com/bzantium/gemma-qwix-v5e#part-3-a-4-bit-decode-kernel).
 
 Looking back over the three posts, the scale kept deciding the outcome. In the first post, the
 format of the scale decided much of the quality. In the previous post, a few loud channels decided
 where the 4-bit model lost its points. Here, the per-block scale is what made 4 bits slower than
 int8, and applying it to partial sums inside the kernel is what won the bytes back.
-
-The code and the commands to rerun every number are in
-[the repo](https://github.com/bzantium/gemma-qwix-v5e#part-3-a-4-bit-decode-kernel).
 
 ## Further reading
 

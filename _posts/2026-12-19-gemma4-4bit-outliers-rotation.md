@@ -14,24 +14,10 @@ inside, and the format sweep could not say where. So this time I held the format
 the two coarse 4-bit formats that hardware and kernels already ship, int4 with groups of 128 and
 MXFP4, and went looking for the place the loss lives.
 
-It lives in a few input channels whose activations are far larger than the rest. That pointed to
-a direct fix, keep the weights that meet those channels exact, and under plain rounding it beat
-the generic fixes. The textbook answer to outliers, a Hadamard rotation that spreads them out, did
-surprisingly little on its own: a sliver better for int4, worse for MXFP4. Then I put GPTQ
-underneath, and the same rotation became the fix that keeps the model's predictions closest to the
-original in both formats, though on a benchmark the 4-bit fixes mostly land within noise of each other.
-The cause I had found is what explains that turn.
-
-> **TL;DR: where Gemma 4 12B loses its 4-bit points, and what brings it closest back**
-> - **The cause:** a few input channels carry activations tens to thousands of times the median,
->   and rounding error on the weights that meet them dominates each layer's error.
-> - **Without GPTQ, aim at the cause.** Keeping the weight rows of the loudest 0.5% of input
->   channels exact beats AWQ and rotation.
-> - **With GPTQ, rotate first.** Rotation plus GPTQ keeps the model closest to bf16 in both formats,
->   roughly halving int4's KL against GPTQ alone. On MMLU-Pro the 4-bit fixes are mostly within noise of
->   each other (AWQ is slightly ahead on int4).
-> - **Why:** rotation spreads each loud channel over many rows, and only GPTQ can then absorb the
->   error in those rows.
+That turns the question around. If the 4-bit grid is not mine to change, which parts of the model
+lose the points, and what wins them back without touching the grid? I took it one step at a time, in the
+order the answers came: where the loss sits, why it sits there, a fix aimed at that cause against
+the generic ones, and then the same fixes with GPTQ underneath.
 
 ## Two formats you can't change, six and five points lost
 
