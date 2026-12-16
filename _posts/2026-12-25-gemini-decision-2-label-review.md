@@ -24,7 +24,7 @@ checks the words.
 
 I work on video language models, and reviewing video labels by hand is part of my job. It is
 slow. If a model could make a fast first pass and tell me which clips to look at first, I could
-put it to real use. Gemini Decision 2, not yet released, looked like a candidate. It is the next model of Google's
+put it to real use. Gemini Decision 2, which I tested in the Gemini API Early Access Program before its December 15 launch, looked like a candidate. It is the next model of Google's
 [Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/),
 which writes no text and instead returns a probability for every option of every question you
 ask. In [my last post](https://bzantium.github.io/posts/gemini-decision-judge/) I tried Decision 1
@@ -88,7 +88,7 @@ reviewer:
 
 ```python
 # pip install google-genai==3.9.0 ; export GEMINI_API_KEY=... DECISION_MODEL=<model name>
-# Decision 2 is pre-release; without access, a Decision 1 model name runs the same code.
+# DECISION_MODEL=gemini-decision-2 (a Decision 1 model name runs the same code)
 import os
 import time
 
@@ -206,8 +206,8 @@ What I'd take from this into a labeling pipeline:
 The reviewer has clear limits. Most of the numbers here come from synthetic mistakes, which may be
 easier than the ones a tired annotator makes; the real-label check above is small, 50 clips judged
 by one person. The labels come
-from one dataset, and most from one vendor. Decision 2 is pre-release, and its numbers may change
-at launch.
+from one dataset, and most from one vendor. The runs used the early-access endpoint (gemini-decision-2-eap) before
+launch; the released gemini-decision-2 may score a little differently.
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemini-decision-2-label-review#reproduce).
