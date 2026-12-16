@@ -29,16 +29,17 @@ a prompted Gemini 3.5 Flash-Lite. The plan ran into a daily quota first, and the
 didn't expect: on calibration, the thing I came for, the two judges tied. What differed was how steady
 the verdict is, and what it costs. The post follows the run in that order.
 
-> **TL;DR: Gemini Decision 1 vs prompted Gemini 3.5 Flash-Lite on HelpSteer3 preference pairs**
-> - **As accurate and as calibrated.** Both agree with the human label on about 78% of pairs
->   (Decision 1 78.6%, Flash-Lite 77.8%), and with each judge's two orders averaged, neither is
->   better calibrated: Decision 1 is underconfident, prompted Flash-Lite overconfident.
-> - **Same answer on a rerun.** Decision 1 returned identical probabilities on every repeat;
->   prompted Flash-Lite changed 7% of its verdicts.
-> - **Steadier under an order swap.** When the two responses trade places, prompted Flash-Lite
->   often reverses with confidence, while Decision 1 mostly wavers on pairs near 0.5 (Flash-Lite
->   flips on 18.3% of pairs, Decision 1 on 13.2%).
-> - **A third of the price.** Prompted Flash-Lite costs 3.3x as much per judged pair.
+**At a glance:** the two judges on 1,000 HelpSteer3 preference pairs, each judged in both orders.
+
+| | Decision 1 | prompted Flash-Lite |
+|---|---:|---:|
+| agrees with the human label | 78.6% | 77.8% |
+| verdicts changed on a rerun | **none** | 7% |
+| pairs that flip when the order is swapped | **13.2%** | 18.3% |
+| cost per verdict | **1x** | 3.3x |
+
+Accuracy is a tie and so is calibration, which the table leaves out (Decision 1 errs underconfident,
+prompted Flash-Lite overconfident), so the bold rows, steadiness and price, are where the choice is made.
 
 ## Probabilities instead of a written verdict
 
