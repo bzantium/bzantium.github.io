@@ -7,9 +7,14 @@ name: Publish
 #
 # GitHub runs a schedule as the user who last changed the cron line, so that change has to
 # come from an account with write access to this repository (bzantium).
+#
+# GitHub delays or drops scheduled runs at busy times (on 2026-12-16 none ran between 01:31 and
+# 14:44 KST, so a 09:00 post went live late). So the schedule asks four times an hour at
+# off-peak minutes; a run with nothing due exits at once. A local timer on the owner's PC also
+# dispatches this workflow hourly as a second path.
 on:
   schedule:
-    - cron: "5 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
