@@ -26,11 +26,14 @@ answer, say what to change, and it sends back the same song with that part redon
 map of which seconds it remade. Every track on the album went through one to three such edits: lines
 rewritten, sleigh bells added, a new verse, a duet voice, a crowd joining the last chorus.
 
-> **TL;DR: Lyria 4 edits the song it just made, so a whole album can be finished by fixing takes instead of rerolling them**
-> - **Fix.** Name the lines or the seconds; Lyria re-sings only those and usually tells you which seconds it remade.
-> - **Add.** Sleigh bells in each genre's own style, a duet voice, a crowd, a new verse, a longer intro.
-> - **Turn.** A song into a music box outro, and a bell riff made in code into an overture.
-> - [Open the album](https://bzantium.github.io/demos/lyria4-christmas-album/) and light the windows.
+**Start here.** [Open the album](https://bzantium.github.io/demos/lyria4-christmas-album/), press
+*Play the album*, or tap a window. Four edits worth hearing first:
+
+- **Window 10, "Pizza Christmas":** swing sleigh bells added to a finished take, then a horn break,
+  a new verse and a big-band ending past the old last chorus.
+- **Window 3, "Ugly Sweater":** a second voice that answers the first, from 1:51.
+- **Window 11, "Lit For Christmas":** the neighbors join the last chorus, from 2:21.
+- **Window 12, the outro:** track 8, "Three AM Tape", turned into a music box.
 
 I learned the edit API during early access and made the album on `lyria-4` right after launch,
 directing the genres, the stories and which lines to fix while coding agents wrote and ran the
