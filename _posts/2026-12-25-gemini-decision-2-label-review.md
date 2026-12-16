@@ -24,7 +24,7 @@ checks the words.
 
 I work on video language models, and reviewing video labels by hand is part of my job. It is
 slow. If a model could make a fast first pass and tell me which clips to look at first, I could
-put it to real use. Gemini Decision 2, which I tested in the Gemini API Early Access Program before its December 15 launch, looked like a candidate. It is the next model of Google's
+put it to real use. Gemini Decision 2, which I tested in the Gemini API Early Access Program before its [December 15 launch](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/), looked like a candidate. It is the next model of Google's
 [Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/),
 which writes no text and instead returns a probability for every option of every question you
 ask. In [my last post](https://bzantium.github.io/posts/gemini-decision-judge/) I tried Decision 1
