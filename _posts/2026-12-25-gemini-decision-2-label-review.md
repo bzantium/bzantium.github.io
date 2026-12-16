@@ -27,7 +27,7 @@ slow. If a model could make a fast first pass and tell me which clips to look at
 put it to real use. Gemini Decision 2, which I tested in the Gemini API Early Access Program before its [December 15 launch](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/), looked like a candidate. It is the next model of Google's
 [Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/),
 which writes no text and instead returns a probability for every option of every question you
-ask. In [my last post](https://bzantium.github.io/posts/gemini-decision-judge/) I tried Decision 1
+ask. In [an earlier post](https://bzantium.github.io/posts/gemini-decision-judge/) I tried Decision 1
 as a judge of text answers. The API also takes video, so I asked Decision 2 the reviewer's question:
 does this label match this clip?
 
@@ -41,7 +41,7 @@ I turned that order into a reviewer, what it catches, and what it can't see.
 >   default 0.5 cutoff it flags 41% of correct labels, yet it still ranks wrong labels above
 >   correct ones.
 > - **Set the bar on labels you trust.** The bar is the score above which a label goes to a
->   person. Put it where 9 in 10 of about 100 trusted labels pass, and about a tenth of the pile
+>   person. Put it where 9 in 10 of about 100 trusted labels pass, and in a pile of mostly right labels about a tenth
 >   goes to a person, holding about half of the wrong labels.
 > - **On real labels, the doubted clips were mostly wrong.** In a blind check of 50 real labels,
 >   17 of the 26 it flagged were wrong, against 3 of the 24 it passed.
@@ -164,7 +164,7 @@ Wrong verbs are the weak spot, at 29%. The gray bars are the next part of the st
 A model can find a wrong label without looking at the clip. "Pick up cup with left hand" might be
 less likely than the right-hand version just because most people are right-handed. To see how much
 of each catch came from the video, I sent every label again with no clip at all and told the model
-to judge from the text alone. Those are the gray bars, and the gap between the two bars of a kind
+to judge from the text alone, with its own bar set the same way on the trusted labels. Those are the gray bars, and the gap between the two bars of a kind
 is what the video added.
 
 A label from another moment reads as fine on its own, so the text alone almost never flags it;
@@ -185,13 +185,17 @@ reviewer over 500 more Human-1M segments with their real labels and the same bar
 them, 13%, a little more than the one in ten the bar was set for. Those are the clips it would
 send to a person.
 
-So I became that person. I mixed flagged clips with an equal number of passed ones, hid which was
+So I became that person. I mixed flagged clips with about as many passed ones, hid which was
 which, and judged each label against its clip myself, 50 in all: 26 flagged and 24 passed. Of the
 26 flagged labels, 17 were really wrong, most often the object (7) or the action (5). Of the 24
 passed labels, 3 were wrong, so it does let some through. Fifty labels is still a small sample: the
-share of wrong labels among flagged ones could be anywhere from about 45% to 85%, and among passed
-ones from about 3% to 30%. But a gap that wide between the two piles is very unlikely by chance
+share of wrong labels among flagged ones could be anywhere from about 44% to 83%, and among passed
+ones from about 3% to 32%. But a gap that wide between the two piles is very unlikely by chance
 (one-sided Fisher p < 0.001): on real labels too, the clips it doubted were the ones worth a look.
+Scaled to all 500 real labels (67 flagged, 433 passed), those rates also say something less
+comfortable: roughly one real label in five may be wrong, and the flagged pile holds a bit under
+half of them. The intervals make both figures rough, but the reviewer is a first pass, not a
+replacement for one.
 
 What I'd take from this into a labeling pipeline:
 
@@ -206,7 +210,7 @@ What I'd take from this into a labeling pipeline:
 The reviewer has clear limits. Most of the numbers here come from synthetic mistakes, which may be
 easier than the ones a tired annotator makes; the real-label check above is small, 50 clips judged
 by one person. The labels come
-from one dataset, and most from one vendor. The runs used the early-access endpoint (gemini-decision-2-eap) before
+from one dataset, and most from one of its three labeling vendors. The runs used the early-access endpoint (gemini-decision-2-eap) before
 launch; the released gemini-decision-2 may score a little differently.
 
 The code and the commands to rerun every number are in
