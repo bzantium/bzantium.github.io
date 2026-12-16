@@ -1,0 +1,1956 @@
+[
+ {
+  "n": 1,
+  "title": "Intro: Holiday Bells",
+  "src": "audio/01-holiday-bells.mp3",
+  "sec": 68.7,
+  "about": "A short overture grown from a bell riff written in code. It runs straight into track 2.",
+  "lines": [],
+  "box": [
+   29.7,
+   26.2,
+   40.8,
+   38.7
+  ],
+  "scene": "img/scene-01.jpg",
+  "video": "video/01.mp4",
+  "edits": [
+   "Grew from a 16 s bell riff written in code",
+   "Lyria wrote a new opening (0:00 to 0:16); a quiet dip and one repeated phrase were cut locally"
+  ]
+ },
+ {
+  "n": 2,
+  "title": "Clocking Out",
+  "src": "audio/02-clocking-out.mp3",
+  "sec": 178.9,
+  "about": "Christmas Eve, last one in the office, finally clocking out.",
+  "lines": [
+   [
+    10.4,
+    "I'm all alone"
+   ],
+   [
+    12.4,
+    "on Christmas Eve"
+   ],
+   [
+    14.3,
+    "A quarter of 11"
+   ],
+   [
+    16.4,
+    "still didn't leave"
+   ],
+   [
+    18.8,
+    "Everyone out here, they've all gone home to their families"
+   ],
+   [
+    23.0,
+    "'Cause the holiday is finally here for me"
+   ],
+   [
+    27.6,
+    "I swear to you I tried so hard"
+   ],
+   [
+    30.1,
+    "Tried to make it work"
+   ],
+   [
+    31.7,
+    "But this thing was just meant to fail"
+   ],
+   [
+    33.8,
+    "I've got to cut my losses"
+   ],
+   [
+    36.4,
+    "Cut through the tape that's wrapping up my whole night"
+   ],
+   [
+    39.4,
+    "That red tape"
+   ],
+   [
+    40.8,
+    "You know that it ain't gonna stop until we say"
+   ],
+   [
+    44.1,
+    "Yeah we say"
+   ],
+   [
+    45.4,
+    "Shut it down and out the door"
+   ],
+   [
+    47.6,
+    "Close the doors, leave work at four"
+   ],
+   [
+    49.8,
+    "Got that Christmas cheer, that holiday vibe"
+   ],
+   [
+    53.1,
+    "Grab my coat and call me a ride"
+   ],
+   [
+    55.2,
+    "I ain't gonna lie"
+   ],
+   [
+    57.4,
+    "I'm already in this mood"
+   ],
+   [
+    59.4,
+    "Get me home in time for the food"
+   ],
+   [
+    62.5,
+    "I hear the printer humming, sounds like the carols"
+   ],
+   [
+    66.7,
+    "I hear the wind, it's whistling"
+   ],
+   [
+    68.7,
+    "Like a sleigh ride down the street"
+   ],
+   [
+    71.0,
+    "I see the tree, it's got no gifts under its branch"
+   ],
+   [
+    74.8,
+    "Now's the time for me to go before I go too far"
+   ],
+   [
+    80.1,
+    "I swear to you, I tried so hard"
+   ],
+   [
+    82.2,
+    "Tried to make it work"
+   ],
+   [
+    84.2,
+    "But this thing was just meant to fail"
+   ],
+   [
+    86.8,
+    "I've got to cut my losses"
+   ],
+   [
+    88.5,
+    "Cut through the tape that's wrapping up my whole night"
+   ],
+   [
+    91.5,
+    "That red tape"
+   ],
+   [
+    93.1,
+    "You know that it ain't gonna stop"
+   ],
+   [
+    95.3,
+    "Until we say, yeah, we say"
+   ],
+   [
+    97.4,
+    "Shut it down and out the door"
+   ],
+   [
+    99.8,
+    "Close the doors, leave work at four"
+   ],
+   [
+    102.0,
+    "Got that Christmas cheer, that holiday vibe"
+   ],
+   [
+    105.3,
+    "Grab my coat and call me a ride"
+   ],
+   [
+    107.2,
+    "I ain't gonna lie"
+   ],
+   [
+    109.6,
+    "I'm already in this mood"
+   ],
+   [
+    111.7,
+    "Get me home in time for the food"
+   ],
+   [
+    115.7,
+    "So let me turn the lights out"
+   ],
+   [
+    118.3,
+    "Go home"
+   ],
+   [
+    119.9,
+    "I know you've got to go home, honey"
+   ],
+   [
+    124.1,
+    "We've still got time to celebrate"
+   ],
+   [
+    127.5,
+    "And kiss under mistletoe by midnight"
+   ],
+   [
+    132.3,
+    "Shut it down and out the door"
+   ],
+   [
+    134.5,
+    "Close the doors, leave work at four"
+   ],
+   [
+    136.8,
+    "Got that Christmas cheer, that holiday vibe"
+   ],
+   [
+    140.3,
+    "Grab my coat and call me a ride"
+   ],
+   [
+    142.6,
+    "I ain't gonna lie"
+   ],
+   [
+    145.0,
+    "I'm already in this mood"
+   ],
+   [
+    146.8,
+    "Get me home in time for the food"
+   ],
+   [
+    153.5,
+    "I'm already in this mood"
+   ],
+   [
+    155.5,
+    "Get me home in time for the food"
+   ],
+   [
+    164.0,
+    "Can we hop on top of the roof, yeah"
+   ]
+  ],
+  "box": [
+   29.7,
+   41.7,
+   40.8,
+   54.2
+  ],
+  "scene": "img/scene-02.jpg",
+  "video": "video/02.mp4",
+  "edits": [
+   "Rewrote lines in verse 1, the choruses, bridge and outro, melody kept",
+   "Added off-beat sleigh bells and a glockenspiel on the horn hook"
+  ]
+ },
+ {
+  "n": 3,
+  "title": "Ugly Sweater",
+  "src": "audio/03-ugly-sweater.mp3",
+  "sec": 180.0,
+  "about": "Met you at the ugly sweater party.",
+  "lines": [
+   [
+    18.0,
+    "Friends are filling up the house, music's pumping"
+   ],
+   [
+    21.8,
+    "It's just that time of year, everybody's feeling something"
+   ],
+   [
+    25.6,
+    "The drinks are flowing and it's all on me"
+   ],
+   [
+    29.0,
+    "Can we make it through the night without a referee?"
+   ],
+   [
+    34.2,
+    "Then you walked right in"
+   ],
+   [
+    37.4,
+    "And I saw your face"
+   ],
+   [
+    42.0,
+    "With a knitted reindeer grinning"
+   ],
+   [
+    45.5,
+    "One eye out of place"
+   ],
+   [
+    49.8,
+    "When you pulled up in your ugly sweater"
+   ],
+   [
+    53.7,
+    "That's the moment that I felt"
+   ],
+   [
+    57.4,
+    "'Cause I never thought that I would ever"
+   ],
+   [
+    60.7,
+    "Find a reason to stay at a party and the reason was you"
+   ],
+   [
+    65.9,
+    "But then I saw you"
+   ],
+   [
+    68.3,
+    "In that ugly sweater"
+   ],
+   [
+    70.0,
+    "At a party and the reason was you"
+   ],
+   [
+    73.6,
+    "That ugly sweater"
+   ],
+   [
+    76.3,
+    "Yeah"
+   ],
+   [
+    79.2,
+    "That ugly sweater"
+   ],
+   [
+    82.7,
+    "That ugly sweater"
+   ],
+   [
+    86.8,
+    "That ugly sweater"
+   ],
+   [
+    111.3,
+    "That ugly sweater"
+   ],
+   [
+    113.5,
+    "Tell me more"
+   ],
+   [
+    115.2,
+    "That ugly sweater"
+   ],
+   [
+    117.1,
+    "Right on the floor"
+   ],
+   [
+    119.1,
+    "That ugly sweater"
+   ],
+   [
+    124.3,
+    "And I swear it's too good to be true"
+   ],
+   [
+    127.6,
+    "'Cause I never thought that I would ever"
+   ],
+   [
+    131.2,
+    "Find a reason to stay at a party"
+   ],
+   [
+    136.8,
+    "but then I saw you in that ugly sweater"
+   ],
+   [
+    139.9,
+    "saw you in that ugly sweater"
+   ],
+   [
+    142.3,
+    "that ugly sweater"
+   ],
+   [
+    146.0,
+    "that ugly sweater"
+   ],
+   [
+    150.3,
+    "that ugly sweater"
+   ],
+   [
+    154.3,
+    "that ugly sweater"
+   ],
+   [
+    158.1,
+    "that ugly sweater"
+   ],
+   [
+    159.9,
+    "Yeah, yeah"
+   ],
+   [
+    162.4,
+    "Ugly sweater"
+   ],
+   [
+    165.9,
+    "That ugly sweater"
+   ],
+   [
+    168.6,
+    "Yeah, yeah"
+   ],
+   [
+    170.3,
+    "Ugly sweater"
+   ],
+   [
+    172.9,
+    "Yeah"
+   ]
+  ],
+  "box": [
+   44.2,
+   41.7,
+   55.5,
+   54.2
+  ],
+  "scene": "img/scene-03.jpg",
+  "video": "video/03.mp4",
+  "edits": [
+   "Added a soul duet voice answering the lead in the bridge and final chorus (1:51 to 2:22)",
+   "Rewrote lines in the pre-chorus and verse; added sleigh bells and tubular chimes"
+  ]
+ },
+ {
+  "n": 4,
+  "title": "Secret Santa",
+  "src": "audio/04-secret-santa.mp3",
+  "sec": 178.3,
+  "about": "The office gift exchange goes very wrong.",
+  "lines": [
+   [
+    13.0,
+    "Everyone at the party got together to play"
+   ],
+   [
+    16.0,
+    "a gift exchanging kind of holiday game."
+   ],
+   [
+    19.3,
+    "Just how it works,"
+   ],
+   [
+    21.7,
+    "everyone knows."
+   ],
+   [
+    24.5,
+    "A little slip of paper with a name for you to choose."
+   ],
+   [
+    27.6,
+    "He didn't need to read it, he could tell what it was."
+   ],
+   [
+    31.5,
+    "Everyone in the office was laugh-"
+   ],
+   [
+    35.6,
+    "Secret Santa"
+   ],
+   [
+    38.3,
+    "you never know what you'll get"
+   ],
+   [
+    41.5,
+    "Secret Santa"
+   ],
+   [
+    44.1,
+    "can be as bad as it gets"
+   ],
+   [
+    47.6,
+    "Secret Santa"
+   ],
+   [
+    50.0,
+    "you never know what you'll get"
+   ],
+   [
+    53.7,
+    "Secret Santa"
+   ],
+   [
+    59.4,
+    "He took off the wrapping with a big old grin"
+   ],
+   [
+    62.6,
+    "Taped on the lid, he found a folded piece of paper"
+   ],
+   [
+    65.8,
+    "On the back was written a note"
+   ],
+   [
+    68.1,
+    "It said to put it on and maybe give me a show"
+   ],
+   [
+    71.1,
+    "He opened the box and saw that a string was wrapped around"
+   ],
+   [
+    74.9,
+    "something made of cloth"
+   ],
+   [
+    77.1,
+    "Curious, he picked it up by the strings to find"
+   ],
+   [
+    80.0,
+    "It was a thong with leopard prints all over"
+   ],
+   [
+    82.5,
+    "Secret Santa"
+   ],
+   [
+    84.7,
+    "You never know what you'll get"
+   ],
+   [
+    88.5,
+    "Secret Santa"
+   ],
+   [
+    90.6,
+    "Can be as bad as it gets"
+   ],
+   [
+    94.1,
+    "Secret Santa"
+   ],
+   [
+    96.2,
+    "You never know what you'll get"
+   ],
+   [
+    100.0,
+    "Secret Santa"
+   ],
+   [
+    101.9,
+    "Can be as bad as it gets"
+   ],
+   [
+    117.7,
+    "He called up his girlfriend on the telephone"
+   ],
+   [
+    120.6,
+    "And whispered, hey, can you take me home?"
+   ],
+   [
+    123.8,
+    "Standing in the kitchen with a cup of punch"
+   ],
+   [
+    126.7,
+    "Scanning the room and he had more than a hunch"
+   ],
+   [
+    129.7,
+    "Turning to the left, he looked back for a sign"
+   ],
+   [
+    132.4,
+    "He saw that older lady with a wink and a smile. Now"
+   ],
+   [
+    135.3,
+    "boys and girls, please play it safe."
+   ],
+   [
+    138.0,
+    "Be sure you can handle that gift exchange."
+   ],
+   [
+    140.9,
+    "Secret Santa,"
+   ],
+   [
+    143.1,
+    "you never know what you'll get."
+   ],
+   [
+    146.0,
+    "Secret Santa"
+   ],
+   [
+    148.2,
+    "can be as bad as it gets."
+   ],
+   [
+    151.7,
+    "Secret Santa,"
+   ],
+   [
+    154.0,
+    "you never know what you'll get."
+   ],
+   [
+    157.2,
+    "Secret Santa,"
+   ],
+   [
+    158.1,
+    "Secrets and lies can be as bad as it gets"
+   ]
+  ],
+  "box": [
+   58.7,
+   41.7,
+   70.0,
+   54.2
+  ],
+  "scene": "img/scene-04.jpg",
+  "video": "video/04.mp4",
+  "edits": [
+   "Swapped the guitar break for a brass section (1:46 to 1:58), everything else copied",
+   "Rewrote verse 2 and bridge lines; added hard sleigh bells to the intro and choruses"
+  ]
+ },
+ {
+  "n": 5,
+  "title": "Last Train Home",
+  "src": "audio/05-last-train-home.mp3",
+  "sec": 190.3,
+  "about": "Racing the snow for the last train home.",
+  "lines": [
+   [
+    18.0,
+    "I'm caught up in a crowd"
+   ],
+   [
+    21.4,
+    "I thought I'd got it figured out"
+   ],
+   [
+    25.7,
+    "A month in advance"
+   ],
+   [
+    29.4,
+    "now I'm late"
+   ],
+   [
+    30.8,
+    "there's no second chance"
+   ],
+   [
+    34.7,
+    "But here I go again"
+   ],
+   [
+    38.3,
+    "racing for the train"
+   ],
+   [
+    43.3,
+    "With a belly full of beer"
+   ],
+   [
+    47.4,
+    "I'm sure I've got enough here"
+   ],
+   [
+    51.4,
+    "To last me through the night"
+   ],
+   [
+    54.6,
+    "And enough to get me home all right"
+   ],
+   [
+    59.7,
+    "And here I go again"
+   ],
+   [
+    63.2,
+    "Racing for the train, yeah"
+   ],
+   [
+    69.2,
+    "Snow's on its way"
+   ],
+   [
+    73.2,
+    "But not so soon I pray"
+   ],
+   [
+    77.7,
+    "Christmas Eve"
+   ],
+   [
+    81.4,
+    "The last train home tonight"
+   ],
+   [
+    85.0,
+    "A thousand little lights shine"
+   ],
+   [
+    88.5,
+    "On a city that feels like mine"
+   ],
+   [
+    92.7,
+    "On Christmas Eve"
+   ],
+   [
+    96.4,
+    "Gifts are slung across my shoulder"
+   ],
+   [
+    102.2,
+    "And the platform's getting colder"
+   ],
+   [
+    105.5,
+    "I could just fall asleep"
+   ],
+   [
+    109.8,
+    "I hope I'm not stuck here"
+   ],
+   [
+    112.9,
+    "I won't be back for quite some years"
+   ],
+   [
+    119.3,
+    "Snow's on its way"
+   ],
+   [
+    123.3,
+    "But not so soon, I pray"
+   ],
+   [
+    127.9,
+    "Christmas Eve"
+   ],
+   [
+    131.5,
+    "The last train home tonight"
+   ],
+   [
+    135.5,
+    "A million stories could be told"
+   ],
+   [
+    139.8,
+    "I'm out of luck and I'm growing old"
+   ],
+   [
+    143.3,
+    "But here I go again"
+   ],
+   [
+    146.4,
+    "Racing for the train"
+   ],
+   [
+    152.8,
+    "Soon it's on its way"
+   ],
+   [
+    156.9,
+    "But not so soon I pray"
+   ],
+   [
+    161.1,
+    "Christmas Eve"
+   ],
+   [
+    165.1,
+    "The last train home tonight"
+   ],
+   [
+    169.3,
+    "The last train home tonight"
+   ],
+   [
+    172.7,
+    "Santa Claus"
+   ],
+   [
+    174.6,
+    "Santa Claus"
+   ],
+   [
+    177.9,
+    "The last train home tonight"
+   ]
+  ],
+  "box": [
+   29.7,
+   57.2,
+   40.8,
+   69.7
+  ],
+  "scene": "img/scene-05.jpg",
+  "video": "video/05.mp4",
+  "edits": [
+   "Re-made the intro (0:00 to 0:18) after a prepend left a silent gap",
+   "New hook \"The last train home tonight\"; added FM bells and sleigh bells"
+  ]
+ },
+ {
+  "n": 6,
+  "title": "Falling Snow",
+  "src": "audio/06-falling-snow.mp3",
+  "sec": 178.3,
+  "about": "First snow in a city where it never snows.",
+  "lines": [
+   [
+    9.8,
+    "Snow in Los Angeles"
+   ],
+   [
+    13.3,
+    "or Sydney or Casablanca"
+   ],
+   [
+    19.3,
+    "Nobody knows what to do"
+   ],
+   [
+    22.8,
+    "So everything stops and just watches the view"
+   ],
+   [
+    28.8,
+    "Snowflakes in slow motion"
+   ],
+   [
+    32.2,
+    "Falling to rest on the palms and the ocean"
+   ],
+   [
+    38.1,
+    "It hasn't snowed here in years"
+   ],
+   [
+    41.3,
+    "But the freeways go still and the noise of the years"
+   ],
+   [
+    46.7,
+    "Just froze here"
+   ],
+   [
+    53.7,
+    "Falling snow"
+   ],
+   [
+    58.3,
+    "like a memory that everyone knows"
+   ],
+   [
+    63.2,
+    "and no one remembers at all"
+   ],
+   [
+    68.0,
+    "Falling snow"
+   ],
+   [
+    72.6,
+    "Snow in Los Angeles"
+   ],
+   [
+    76.2,
+    "or Sydney or Casablanca"
+   ],
+   [
+    81.7,
+    "Everyone knows what to do"
+   ],
+   [
+    85.2,
+    "So all that was fierce just froze here"
+   ],
+   [
+    91.2,
+    "So we could start new"
+   ],
+   [
+    95.5,
+    "Falling snow"
+   ],
+   [
+    99.9,
+    "Like a memory that everyone knows"
+   ],
+   [
+    104.8,
+    "But no one remembers at all"
+   ],
+   [
+    108.6,
+    "The falling snow"
+   ],
+   [
+    113.9,
+    "You are the falling snow"
+   ],
+   [
+    118.7,
+    "Like untrodden roads"
+   ],
+   [
+    123.0,
+    "And no one remembers at all"
+   ],
+   [
+    127.7,
+    "The falling snow"
+   ],
+   [
+    131.7,
+    "Like a memory that's"
+   ],
+   [
+    136.8,
+    "But no one remembers at all"
+   ],
+   [
+    141.6,
+    "Falling snow"
+   ],
+   [
+    145.8,
+    "Falling snow"
+   ],
+   [
+    150.7,
+    "Like a memory that everyone knows"
+   ],
+   [
+    155.4,
+    "But no one remembers at all"
+   ],
+   [
+    160.0,
+    "Falling snow"
+   ],
+   [
+    164.5,
+    "Falling snow"
+   ]
+  ],
+  "box": [
+   58.7,
+   57.2,
+   70.0,
+   69.7
+  ],
+  "scene": "img/scene-06.jpg",
+  "video": "video/06.mp4",
+  "edits": [
+   "Stripped the bridge to piano and voice (1:52 to 2:12)",
+   "Added celesta, a wordless choir and distant sleigh bells; rewrote two lines"
+  ]
+ },
+ {
+  "n": 7,
+  "title": "Christmas On Screen",
+  "src": "audio/07-christmas-on-screen.mp3",
+  "sec": 180.2,
+  "about": "Opening presents on a video call, nine time zones apart.",
+  "lines": [
+   [
+    13.8,
+    "Absence makes the heart grow stronger"
+   ],
+   [
+    18.5,
+    "And I know I can't be with you for so much longer"
+   ],
+   [
+    24.6,
+    "I'm nine time zones behind and about to go to sleep"
+   ],
+   [
+    30.9,
+    "You're starting your morning"
+   ],
+   [
+    32.5,
+    "And about to open my gift to you"
+   ],
+   [
+    37.7,
+    "Wish I was there, I would hold you tight"
+   ],
+   [
+    40.6,
+    "I close my eyes, pretend it's you and I"
+   ],
+   [
+    44.1,
+    "Next year we'll be dancing round the tree"
+   ],
+   [
+    47.8,
+    "But this year we'll have Christmas on the screen"
+   ],
+   [
+    55.7,
+    "Christmas on the screen"
+   ],
+   [
+    60.7,
+    "Christmas on the screen"
+   ],
+   [
+    64.8,
+    "I make myself a cup of Christmas"
+   ],
+   [
+    69.5,
+    "And for a moment pretend you're right by my side"
+   ],
+   [
+    76.3,
+    "Then a notification rings on my phone"
+   ],
+   [
+    81.8,
+    "You're ready to start our festive video call"
+   ],
+   [
+    88.4,
+    "I wish I was there"
+   ],
+   [
+    90.4,
+    "I would hold you tight"
+   ],
+   [
+    92.1,
+    "I close my eyes"
+   ],
+   [
+    93.7,
+    "Pretend it's you and I"
+   ],
+   [
+    95.4,
+    "Next year we'll be dancing 'round the tree"
+   ],
+   [
+    99.2,
+    "But this year we'll have Christmas on screen"
+   ],
+   [
+    106.8,
+    "Christmas on the screen"
+   ],
+   [
+    111.6,
+    "Christmas on the screen"
+   ],
+   [
+    114.3,
+    "I wanna talk about all the things you missed"
+   ],
+   [
+    117.5,
+    "The weather, the gifts, the movies and the list"
+   ],
+   [
+    120.9,
+    "You're the naughty one, so no surprise"
+   ],
+   [
+    124.3,
+    "You only made my nice list in disguise"
+   ],
+   [
+    127.3,
+    "Got a little something hidden in your stocking toe"
+   ],
+   [
+    130.6,
+    "Don't you dare unwrap it till I'm on the call though"
+   ],
+   [
+    132.8,
+    "And if you're wondering who I wrote this for"
+   ],
+   [
+    135.4,
+    "It's you and you know it"
+   ],
+   [
+    137.2,
+    "No other song could mean this to a distant heart"
+   ],
+   [
+    140.6,
+    "I wish I was there, I would hold you tight"
+   ],
+   [
+    143.2,
+    "I close my eyes, pretend it's you and I"
+   ],
+   [
+    146.7,
+    "Next year we'll be dancing 'round the tree"
+   ],
+   [
+    150.8,
+    "But this year we'll have Christmas on a screen"
+   ],
+   [
+    158.1,
+    "Christmas on the screen, yeah"
+   ],
+   [
+    164.6,
+    "Christmas on the screen"
+   ]
+  ],
+  "box": [
+   44.2,
+   57.2,
+   55.5,
+   69.7
+  ],
+  "scene": "img/scene-07.jpg",
+  "video": "video/07.mp4",
+  "edits": [
+   "Re-arranged the R&B original into UK garage, vocals and lyrics kept",
+   "Added chopped choir stabs and glockenspiel; rewrote the bridge; let the last chord ring"
+  ]
+ },
+ {
+  "n": 8,
+  "title": "Three AM Tape",
+  "src": "audio/08-three-am-tape.mp3",
+  "sec": 175.8,
+  "about": "Wrapping presents alone at 3 a.m.",
+  "lines": [
+   [
+    10.0,
+    "There are pine cones glued into a ring"
+   ],
+   [
+    15.5,
+    "I made it out of wire and string"
+   ],
+   [
+    21.0,
+    "But the branches come right off the tree"
+   ],
+   [
+    26.3,
+    "Should have just bought one for twelve ninety-three"
+   ],
+   [
+    32.2,
+    "It's just three"
+   ],
+   [
+    34.4,
+    "and there's no one here"
+   ],
+   [
+    37.4,
+    "but me and my Christmas cheer"
+   ],
+   [
+    42.6,
+    "The house is cold, but still it feels so good"
+   ],
+   [
+    47.8,
+    "Just me, like I knew I would"
+   ],
+   [
+    54.6,
+    "I'm not gonna say I'm fine"
+   ],
+   [
+    59.4,
+    "I'm telling the cat"
+   ],
+   [
+    64.3,
+    "One string of lights is all that shines"
+   ],
+   [
+    69.5,
+    "But we're not so sad"
+   ],
+   [
+    74.3,
+    "I'm wrapping the gifts I didn't get"
+   ],
+   [
+    79.2,
+    "I'm making a point"
+   ],
+   [
+    85.0,
+    "I'm running out of double tape"
+   ],
+   [
+    90.2,
+    "This present's gonna be so late"
+   ],
+   [
+    96.1,
+    "It's just three and there's no one here"
+   ],
+   [
+    101.2,
+    "But me and my Christmas cheer"
+   ],
+   [
+    106.4,
+    "The house is cold, but still it feels so good"
+   ],
+   [
+    111.8,
+    "Just me, like I knew I would"
+   ],
+   [
+    118.2,
+    "I'm not gonna say I'm fine"
+   ],
+   [
+    124.0,
+    "I'm telling the cat"
+   ],
+   [
+    128.5,
+    "One string of lights is all that shines"
+   ],
+   [
+    133.4,
+    "but we're not so sad"
+   ],
+   [
+    138.7,
+    "The socks are hung and the tree is lit"
+   ],
+   [
+    144.1,
+    "There are no photos on the mantelpiece"
+   ],
+   [
+    149.5,
+    "This year is mine and mine only"
+   ],
+   [
+    154.3,
+    "just me like I knew I would"
+   ]
+  ],
+  "box": [
+   58.7,
+   26.2,
+   70.0,
+   38.7
+  ],
+  "scene": "img/scene-08.jpg",
+  "video": "video/08.mp4",
+  "edits": [
+   "Fixed lines across verses, choruses and outro, melody kept",
+   "Added a music box and gentle sleigh bells to the intro and choruses"
+  ]
+ },
+ {
+  "n": 9,
+  "title": "Paper Crowns",
+  "src": "audio/09-paper-crowns.mp3",
+  "sec": 191.2,
+  "about": "Paper crowns and an empty chair at the table.",
+  "lines": [
+   [
+    11.8,
+    "Tinsel on the radiator humming low"
+   ],
+   [
+    14.9,
+    "Cheap poinsettias lined up in a row"
+   ],
+   [
+    17.6,
+    "You burned the candied pecans twice again"
+   ],
+   [
+    20.7,
+    "Swearing like you always did back then"
+   ],
+   [
+    23.6,
+    "Luggage half unpacked across the rug"
+   ],
+   [
+    26.5,
+    "Sipping lukewarm coffee from a chipped green mug"
+   ],
+   [
+    29.5,
+    "Watching all the traffic crawling slow"
+   ],
+   [
+    32.6,
+    "Wondering where the easy Decembers go"
+   ],
+   [
+    35.8,
+    "The clock is ticking on the mantelpiece"
+   ],
+   [
+    38.8,
+    "Nobody wants to be the first to speak"
+   ],
+   [
+    41.8,
+    "I look at you and swallow down the years"
+   ],
+   [
+    44.7,
+    "Reading out the cracker jokes through tears"
+   ],
+   [
+    47.2,
+    "We're wearing paper crowns from the cracker box"
+   ],
+   [
+    50.0,
+    "Sitting in our mismatched woolen socks"
+   ],
+   [
+    53.0,
+    "Trying to pretend that nothing ever changed"
+   ],
+   [
+    55.8,
+    "Even though the chairs got rearranged"
+   ],
+   [
+    59.4,
+    "Paper crowns, paper crowns falling down"
+   ],
+   [
+    65.2,
+    "Still the only royalty in this small town"
+   ],
+   [
+    71.2,
+    "You drop a ceramic plate and brush it off"
+   ],
+   [
+    74.1,
+    "Hiding something heavy in a little cough"
+   ],
+   [
+    77.1,
+    "I pretend I didn't see the shaker shake"
+   ],
+   [
+    83.0,
+    "You tell me that my coat is looking thin"
+   ],
+   [
+    85.7,
+    "And ask me three times where I've really been"
+   ],
+   [
+    88.9,
+    "It's funny how the love is in the fuss"
+   ],
+   [
+    91.7,
+    "Even when there's less of all of us"
+   ],
+   [
+    95.0,
+    "The kitchen timer buzzes right on cue"
+   ],
+   [
+    98.1,
+    "I wouldn't trade this quiet grief with you"
+   ],
+   [
+    101.0,
+    "I take your hand and smooth away the years"
+   ],
+   [
+    103.8,
+    "Reading out the cracker jokes through tears"
+   ],
+   [
+    106.2,
+    "We're wearing paper crowns from the cracker box"
+   ],
+   [
+    109.4,
+    "Sitting in our mismatched woollen socks"
+   ],
+   [
+    112.7,
+    "Trying to pretend that nothing ever changed"
+   ],
+   [
+    115.9,
+    "Even though the chairs got rearranged"
+   ],
+   [
+    118.8,
+    "Paper crowns, paper crowns falling down"
+   ],
+   [
+    124.9,
+    "Still the only royalty in this small town"
+   ],
+   [
+    130.6,
+    "10 years ago we thought we had it all"
+   ],
+   [
+    132.9,
+    "Throwing snowballs hard against the garden wall"
+   ],
+   [
+    136.2,
+    "Now we're just counting up the hours we get"
+   ],
+   [
+    139.3,
+    "Holding on to moments we haven't lost yet"
+   ],
+   [
+    144.7,
+    "We're wearing paper crowns from the cracker box"
+   ],
+   [
+    148.0,
+    "Sitting in our mismatched woolen socks"
+   ],
+   [
+    151.0,
+    "Trying to pretend that nothing ever changed"
+   ],
+   [
+    154.3,
+    "Even though the chairs got rearranged"
+   ],
+   [
+    157.5,
+    "Paper crowns, paper crowns"
+   ],
+   [
+    162.7,
+    "Still the only royalty in this small town"
+   ],
+   [
+    168.8,
+    "Still the only royalty in this small town"
+   ],
+   [
+    185.5,
+    "There were bells on a hill"
+   ]
+  ],
+  "box": [
+   29.7,
+   72.2,
+   40.8,
+   85.3
+  ],
+  "scene": "img/scene-09.jpg",
+  "video": "video/09.mp4",
+  "edits": [
+   "Regenerated three sections with chimes and off-beat sleigh bells, the rest copied",
+   "Grew a longer outro, to 3:11"
+  ]
+ },
+ {
+  "n": 10,
+  "title": "Pizza Christmas",
+  "src": "audio/10-pizza-christmas.mp3",
+  "sec": 220.1,
+  "about": "Dinner burned. Pizza saved Christmas.",
+  "lines": [
+   [
+    13.0,
+    "I thought that I had burned down Christmas"
+   ],
+   [
+    16.5,
+    "I threw out the toast with the Christmas fixings"
+   ],
+   [
+    20.4,
+    "I burned the beef, the potatoes too"
+   ],
+   [
+    23.3,
+    "The kitchen filled with smoke from the roast that got overcooked"
+   ],
+   [
+    26.8,
+    "I wanted everything to be perfect"
+   ],
+   [
+    28.9,
+    "They had a couple too many glasses of wine"
+   ],
+   [
+    32.8,
+    "'Cause my baby's parents were in town for the first time"
+   ],
+   [
+    39.0,
+    "I was a nervous mess"
+   ],
+   [
+    42.2,
+    "My dinner was a big fat fail"
+   ],
+   [
+    45.3,
+    "But pizza saved the day"
+   ],
+   [
+    49.0,
+    "Yeah"
+   ],
+   [
+    51.5,
+    "Oh, pepperoni pizza and pizza so hot and"
+   ],
+   [
+    54.2,
+    "a pizza so hot and fresh and cheesy."
+   ],
+   [
+    57.4,
+    "You came to my rescue,"
+   ],
+   [
+    60.4,
+    "you turned a Christmas disaster"
+   ],
+   [
+    63.2,
+    "into a Christmas that we'll never forget."
+   ],
+   [
+    66.8,
+    "Oh pepperoni pizza,"
+   ],
+   [
+    69.6,
+    "you're so tasty and delicious."
+   ],
+   [
+    73.0,
+    "Thanks for saving Christmas."
+   ],
+   [
+    76.8,
+    "I called them with my order and the driver rang the bell,"
+   ],
+   [
+    79.2,
+    "snow on his sleeves, we cracked the box, still hot."
+   ],
+   [
+    80.2,
+    "We cracked the box, still hot from the oven"
+   ],
+   [
+    83.5,
+    "Yeah, everybody was in love and"
+   ],
+   [
+    87.2,
+    "I guess I'm not such a disaster after all"
+   ],
+   [
+    93.2,
+    "The pizza was a smash hit"
+   ],
+   [
+    96.2,
+    "Even though it came out of a box"
+   ],
+   [
+    99.3,
+    "A big meal don't matter now"
+   ],
+   [
+    102.1,
+    "We don't need no prime rib with wine or beef stroganoff"
+   ],
+   [
+    105.8,
+    "Forget the honey glazed ham or"
+   ],
+   [
+    108.8,
+    "A holiday with a pepperoni pizza"
+   ],
+   [
+    112.8,
+    "Sure tastes so good"
+   ],
+   [
+    158.8,
+    "Now the box is empty"
+   ],
+   [
+    161.4,
+    "and the candle's burning low"
+   ],
+   [
+    164.9,
+    "Your daddy's on the sofa"
+   ],
+   [
+    167.6,
+    "snoring through the Christmas show"
+   ],
+   [
+    171.3,
+    "Your mama found the last slice"
+   ],
+   [
+    174.2,
+    "hiding underneath the lid"
+   ],
+   [
+    177.4,
+    "She said, \"Best dinner ever\""
+   ],
+   [
+    180.5,
+    "and I'm pretty sure she did"
+   ],
+   [
+    183.8,
+    "Yeah"
+   ],
+   [
+    187.6,
+    "Pepperoni pizza"
+   ],
+   [
+    190.4,
+    "and pizza so hot and fresh and cheesy"
+   ],
+   [
+    193.9,
+    "You came to my rescue"
+   ],
+   [
+    196.6,
+    "You turned a Christmas disaster"
+   ],
+   [
+    200.2,
+    "Into a Christmas that we'll never forget"
+   ]
+  ],
+  "box": [
+   44.2,
+   72.2,
+   55.5,
+   85.3
+  ],
+  "scene": "img/scene-10.jpg",
+  "video": "video/10.mp4",
+  "edits": [
+   "Extended from 2:14 with a horn break, a new verse and a last chorus, to 3:40",
+   "Fixed two lines at 1:15 to 1:25; added swing sleigh bells to the first half"
+  ]
+ },
+ {
+  "n": 11,
+  "title": "Lit For Christmas",
+  "src": "audio/11-lit-for-christmas.mp3",
+  "sec": 179.7,
+  "about": "A Christmas lights war with the neighbors.",
+  "lines": [
+   [
+    8.3,
+    "Neighbor on the left, snowman's all aglow"
+   ],
+   [
+    12.6,
+    "I retaliate with Santa, sleigh, and reindeer all in a row"
+   ],
+   [
+    16.6,
+    "Soon it becomes apparent, something got started"
+   ],
+   [
+    20.7,
+    "Ladders up on both roofs, and we've barely started"
+   ],
+   [
+    24.9,
+    "Icicles and angels, nativity scenes"
+   ],
+   [
+    28.8,
+    "Manger and three wise men"
+   ],
+   [
+    30.8,
+    "An angel, carolers in green"
+   ],
+   [
+    32.9,
+    "I got inflatables from Frosty to the Grinch"
+   ],
+   [
+    36.8,
+    "There's not a square foot of our yard that's not lit"
+   ],
+   [
+    40.4,
+    "Lit, lit, lit, lit"
+   ],
+   [
+    44.1,
+    "Lit, lit, lit, lit"
+   ],
+   [
+    48.3,
+    "Lit, lit, lit, lit, lit"
+   ],
+   [
+    52.3,
+    "Lit for Christmas"
+   ],
+   [
+    56.5,
+    "Snowflakes and candy canes, twinkle stars and snowflakes"
+   ],
+   [
+    60.9,
+    "Neighbors are putting on sunglasses and dark shades"
+   ],
+   [
+    65.0,
+    "The glare's so overwhelming you can see it from outer space"
+   ],
+   [
+    68.8,
+    "Meant to look festive, but the floodlights scream prison break"
+   ],
+   [
+    72.9,
+    "Snowmen and Santas, a Rudolph in a fight"
+   ],
+   [
+    76.9,
+    "Plastic deer and Santas and thousands and thousands of colored lights"
+   ],
+   [
+    80.3,
+    "You would think it's Christmas, but it's really the Fourth of July"
+   ],
+   [
+    84.6,
+    "Then all of a sudden"
+   ],
+   [
+    86.8,
+    "Pop go the lights"
+   ],
+   [
+    89.0,
+    "Lit, lit, lit, lit, lit"
+   ],
+   [
+    92.6,
+    "Lit, lit, lit, lit"
+   ],
+   [
+    96.5,
+    "Lit, lit, lit, lit, lit"
+   ],
+   [
+    101.0,
+    "Lit for Christmas"
+   ],
+   [
+    104.6,
+    "Lit, lit, lit, lit, lit"
+   ],
+   [
+    107.9,
+    "Lit, lit, lit, lit, lit for Christmas"
+   ],
+   [
+    112.2,
+    "It's Christmas Eve, no more snowmen"
+   ],
+   [
+    114.6,
+    "or Santas glowing"
+   ],
+   [
+    116.3,
+    "Christmas lights, reindeer or angels,"
+   ],
+   [
+    118.3,
+    "not a lit manger to be seen"
+   ],
+   [
+    120.6,
+    "Just a silent, darkened,"
+   ],
+   [
+    122.8,
+    "short-circuited street"
+   ],
+   [
+    124.6,
+    "The silence was broken"
+   ],
+   [
+    126.5,
+    "and everyone came outside"
+   ],
+   [
+    128.3,
+    "We lit our candles"
+   ],
+   [
+    129.6,
+    "and the neighborhood caroled by candlelight"
+   ],
+   [
+    132.3,
+    "We'd blown the whole street's fuse"
+   ],
+   [
+    134.2,
+    "There wasn't a bulb in sight"
+   ],
+   [
+    136.3,
+    "But peace and friendship were rekindled that night"
+   ],
+   [
+    140.8,
+    "Lit, lit, lit, lit, lit"
+   ],
+   [
+    144.5,
+    "Lit, lit, lit, lit"
+   ],
+   [
+    148.7,
+    "Lit, lit, lit, lit, lit"
+   ],
+   [
+    152.6,
+    "Lit for Christmas"
+   ],
+   [
+    156.6,
+    "Lit, lit, lit, lit, lit"
+   ],
+   [
+    160.3,
+    "Lit, lit, lit, lit"
+   ],
+   [
+    164.5,
+    "Lit for Christmas"
+   ],
+   [
+    168.9,
+    "Merry Christmas, everyone!"
+   ]
+  ],
+  "box": [
+   44.2,
+   26.2,
+   55.5,
+   38.7
+  ],
+  "scene": "img/scene-11.jpg",
+  "video": "video/11.mp4",
+  "edits": [
+   "Turned the final chorus into a neighborhood singalong (2:21 to the end)",
+   "Rewrote lines in both verses and the bridge; added a glockenspiel counter-melody"
+  ]
+ },
+ {
+  "n": 12,
+  "title": "Outro: Three AM Tape",
+  "src": "audio/12-outro-three-am-tape.mp3",
+  "sec": 69.6,
+  "about": "After the party, a music box at 3 a.m. closes the night.",
+  "lines": [],
+  "box": [
+   58.7,
+   72.2,
+   70.0,
+   85.3
+  ],
+  "scene": "img/scene-12.jpg",
+  "video": "video/12.mp4",
+  "edits": [
+   "Lyria swapped the vocals of track 8 for a music box playing the melody",
+   "Cut locally to 1:10 for the outro"
+  ]
+ }
+]
