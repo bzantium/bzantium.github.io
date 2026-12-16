@@ -91,8 +91,8 @@ Write each heading from what the section says:
   functional ones readers scan for: "Further reading", "Try it yourself". Published posts keep
   theirs. Parallel headings inside one post are fine.
 
-The TL;DR, the "three lessons" ending and the italic program line are tools, not a template: use
-the ones this post needs, in the form that fits it.
+The summary block, the "three lessons" ending and the italic program line are tools, not a template: use
+the ones this post needs, in the form that fits it ("The summary block" below).
 
 ## Opening and ending
 
@@ -103,7 +103,7 @@ Opening (drop what doesn't apply; a claim-and-evidence post opens with its own a
    lone line, with its numbers set up first (`owner-feedback.md` F1, F2).
 3. What I did (hardware, software, goal), then the turn if there is one.
 4. One sentence on how the post is laid out.
-5. TL;DR, when the reader can act on the result.
+5. The summary block, in the form that fits the post ("The summary block" below), or none.
 6. Optionally a short command block for readers who only want the recipe.
 
 Ending by style: transferable lessons (investigation, journey), a decision guide (comparison), a
@@ -138,7 +138,7 @@ have one when readers will apply it on hardware of that size; its first line say
 
 Split when the material holds two stories with their own question and reader: the guideline needs
 two promises, two styles fight to be the spine, the draft passes about 5,000 prose words, or one
-part's numbers are final and the other's aren't. Each part stands alone (its own setup and TL;DR,
+part's numbers are final and the other's aren't. Each part stands alone (its own setup and summary block,
 a one-line link to the other), with no "stay tuned" without a plan.
 
 ## Title, subtitle, description
@@ -150,9 +150,44 @@ a one-line link to the other), with no "stay tuned" without a plan.
 - **Description:** one sentence with the one or two concrete findings, about 160 characters.
 - Offer 3-4 candidates in different registers (finding, question, claim) and recommend one.
 
-## TL;DR
+## The summary block: pick a form
 
-Where the reader can act on the result, after the opening paragraphs, as a blockquote:
+Every post has at most one summary block after the opening paragraphs, but it is **not always a
+TL;DR**. Posts that all open with the same `> **TL;DR: ...**` box read like a template (owner
+feedback F12). The forms below are established ones, each from a source that uses or teaches it.
+Pick the form from the narrative style and the flow, then check the last three published posts
+(`grep -n -m1 -E "^> \*\*|^\*\*" _posts/<last three>`): don't use the form all three used unless
+the style below demands it. Record the choice and why in the guideline ("Summary form").
+
+| # | form | fits | shape | source |
+|---|---|---|---|---|
+| S1 | **TL;DR box** | optimization journey, recipe: the reader copies flags or numbers | blockquote, 3-5 bullets (below) | the common tech-blog convention; this blog's posts up to 2026-12 |
+| S2 | **Key takeaways** | investigation, lessons learned, a post with several transferable points | `**Key takeaways**` then 3-5 complete, self-standing sentences, each something to act on or think about, not a teaser | InfoQ article guidelines ([infoq.com/guidelines](https://www.infoq.com/guidelines/)) |
+| S3 | **Bottom line up front** | claim and evidence, explainer: one answer to a question the opening has already posed | one bold-led paragraph of 2-4 sentences (`**The short version:** ...`), no bullets; only after the problem is set up | BLUF, US Army Regulation 25-50 ([overview](https://en.wikipedia.org/wiki/BLUF_(communication))); Garner's caveat: problem first, then the answer |
+| S4 | **What's new / Why it matters** | a first look at a new model, release or API | two or three bold signposts, one or two sentences each: `**What's new:**`, `**Why it matters:**`, optional `**Go deeper:**` with links | Axios Smart Brevity ([axioshq.com/smart-brevity](https://www.axioshq.com/smart-brevity)) |
+| S5 | **Numbers at a glance** | benchmark report, comparison with 3-6 headline numbers | a small table (one row per option, the key column bold) and one sentence on how to read it | NN/g: summaries and bulleted highlights up top ([inverted pyramid](https://www.nngroup.com/articles/inverted-pyramid/)) |
+| S6 | **Decision rule** | comparison, "which should I use" | an `if you need ... / use ... / because ...` table early in the post, not only at the end | the decision-guide ending of this skill, moved up front |
+| S7 | **Start here** | showcase, build story, demo-first posts (an album, a painting, a game) | the demo itself (embed, image or link), then "what to try first": 3-4 things to open, play or look for, each a link or a moment | demo-first launch posts; lead with the artifact (inverted pyramid applied to a demo) |
+| S8 | **What you'll build** | tutorial | the end result (screenshot or output), then the steps as a numbered list that matches the headings | Diátaxis: tutorials teach by doing, the reader sees where they are going ([diataxis.fr](https://diataxis.fr/start-here/)) |
+| S9 | **Questions you might have** | showcase or launch post whose readers will ask the same few things (cost, license, can I use it) | no box up top; near the end, 3-6 bold questions, each answered in one or two sentences | Amazon Working Backwards PR/FAQ ([Working Backwards](https://www.allthingsdistributed.com/2006/11/working_backwards.html)) |
+| S10 | **None** | postmortem, short notes, a narrative that has to build up | the hook paragraph carries the point | inverted pyramid's limit: some stories need the buildup (Garner) |
+
+S9 is an ending form and can pair with S4 or S7 at the top; every other form is used alone.
+
+Rules for every form:
+
+- It sits after the hook and motive (F1, F2), never as the first lines.
+- It says the post's one point; bullets, rows or questions are things the reader can act on, look
+  at or ask.
+- A showcase never opens on a findings list: its summary is the thing to try, and the tips come in
+  the body.
+- The ending varies the same way: "Further reading" stays (readers scan for it), but the line
+  before it fits the post (a repo link for a benchmark, "made with" credits for a showcase, the
+  next step for a tutorial, S9 for a launch) instead of the same repo sentence every time.
+
+### TL;DR box
+
+When the reader copies flags or numbers:
 
 ```markdown
 > **TL;DR: <what, on what>**
@@ -162,5 +197,5 @@ Where the reader can act on the result, after the opening paragraphs, as a block
 ```
 
 Each bullet is something to copy: exact flags, caveats attached to the flag they limit, a PR link
-on any bullet that depends on an unreleased fix. An explainer's TL;DR states the model in three to
-five bullets; a postmortem that has to build up may have none.
+on any bullet that depends on an unreleased fix. An explainer that uses a box states the model in
+three to five bullets.
