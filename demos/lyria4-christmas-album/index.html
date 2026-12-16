@@ -7,7 +7,11 @@
 <meta name="description" content="A Christmas pop album made with Lyria 4. Light up a window to hear its song.">
 <meta property="og:title" content="Twelve Edits of Christmas">
 <meta property="og:description" content="A Christmas pop album made with Lyria 4. Light up a window to hear its song.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bzantium.github.io/demos/lyria4-christmas-album/">
+<meta property="og:image" content="https://bzantium.github.io/demos/lyria4-christmas-album/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1930">
 <link rel="preload" as="image" href="img/hub-closed.webp">
@@ -132,6 +136,15 @@ ol.tracks li.on .t{color:var(--gold);font-weight:600}
 @media (min-width:901px) and (max-height:760px){.wrap{padding-top:44px}.print-col{top:44px}h1{font-size:30px;margin-bottom:10px}.lyr{height:6.4em;font-size:17px}.meta .no{display:none}.now .panel{margin-top:12px}.now{width:min(100%,max(240px,calc((100vh - 460px)*16/9)))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script>
+// GoatCounter: visits are counted on the published site only (shown on bzantium.github.io/stats/).
+if (location.hostname === "bzantium.github.io") {
+  const gc = document.createElement("script");
+  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = "https://bzantium.goatcounter.com/count";
+  document.head.appendChild(gc);
+}
+</script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -181,7 +194,8 @@ const TEST=false;
 const store={get(){try{return JSON.parse(localStorage.getItem("t12-lit")||"[]")}catch(e){return[]}},set(v){if(TEST)return;try{localStorage.setItem("t12-lit",JSON.stringify(v))}catch(e){}}};
 const lit=new Set(TEST?[]:store.get());
 const gapAfter=i=>i===0?0:1.5;   // the intro runs straight into track 2
-const toggle=()=>A.paused?A.play():A.pause();
+// in the gap after a track ends, play/pause starts the next track instead of restarting the old one
+const toggle=()=>{if(A.ended&&cur<T.length-1){play(cur+1,B.src.endsWith(T[cur+1].src));return}A.paused?A.play():A.pause()};
 fetch("tracks.json").then(r=>r.json()).then(d=>{T=d;
   T.forEach((t,i)=>{const [x0,y0,x1,y1]=t.box,w=x1-x0,h=y1-y0;
     const b=document.createElement("button");b.className="win"+(lit.has(t.n)?" lit":"");
@@ -193,13 +207,13 @@ fetch("tracks.json").then(r=>r.json()).then(d=>{T=d;
     const li=document.createElement("li");li.className=lit.has(t.n)?"lit":"";
     li.innerHTML=`<span class="n">${t.n}</span><span class="t"></span><span class="d">${fmt(t.sec)}</span>`;
     li.querySelector(".t").textContent=t.title;li.onclick=()=>{if(cur!==i)play(i);else toggle()};$("list").appendChild(li);items.push(li)});
-  count()});
+  count()}).catch(()=>{$("hint").textContent="The album could not load. Reload the page to try again."});
 function count(){const done=lit.size===T.length,msg="All twelve windows lit. Merry Christmas.";
   if($("count"))$("count").textContent=done?msg:lit.size?`${lit.size} of ${T.length} windows lit so far.`:"Tap any window on the building, or press play.";
   $("hint").textContent=done?msg:lit.size?`${lit.size} of ${T.length} windows lit`:"Every window is a song. Tap one to light it."}
 function light(i){wins[i].classList.add("lit");items[i].classList.add("lit");lit.add(T[i].n);store.set([...lit]);count()}
 // the lit window flies from the building into the screen, then the moving scene takes over
-function fly(i){if(still)return;
+function fly(i){if(still||!wins[i])return;
   const r=wins[i].getBoundingClientRect(),s=$("screen").getBoundingClientRect();if(s.bottom<0||s.top>innerHeight)return;
   const g=document.createElement("div");g.className="ghost";const im=wins[i].querySelector("img").cloneNode();im.style.opacity=1;im.style.transition="none";g.appendChild(im);
   Object.assign(g.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(g);
@@ -228,13 +242,13 @@ const H={
   timeupdate(){const d=A.duration||0;$("cur").textContent=fmt(A.currentTime);$("dur").textContent=fmt(d);$("seek").value=d?A.currentTime/d*1000:0;$("seek").style.setProperty("--p",(d?A.currentTime/d*100:0)+"%")}};
 [A,B].forEach(el=>["play","pause","timeupdate","ended"].forEach(ev=>el.addEventListener(ev,e=>{if(e.target===A)H[ev]()})));
 $("seek").oninput=e=>{e.target.style.setProperty("--p",e.target.value/10+"%");if(A.duration)A.currentTime=e.target.value/1000*A.duration};
-$("pp").onclick=()=>{if(cur<0){fly(0);play(0);return}toggle()};
+$("pp").onclick=()=>{if(!T.length)return;if(cur<0){fly(0);play(0);return}toggle()};
 $("prev").onclick=()=>A.currentTime>3?A.currentTime=0:play(Math.max(0,cur-1));
 $("next").onclick=()=>play(Math.min(T.length-1,cur+1));
-$("playAll").onclick=e=>{e.stopPropagation();fly(0);play(0)};
+$("playAll").onclick=e=>{e.stopPropagation();if(!T.length)return;fly(0);play(0)};
 $("screen").onclick=()=>{if(cur<0)return;const was=A.paused;toggle();const f=$("flash");f.innerHTML=`<svg width="22" height="22" viewBox="0 0 14 14" fill="currentColor">${was?PLAY:PAUSE}</svg>`;f.classList.remove("go");f.offsetWidth;f.classList.add("go")};
-addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
-  if(e.code==="Space"){e.preventDefault();$("pp").click()}
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==="Space"){if(e.target.closest&&e.target.closest("button,a,[tabindex]"))return;e.preventDefault();$("pp").click()}
   if(e.code==="ArrowRight")A.currentTime=Math.min(A.duration||0,A.currentTime+5);
   if(e.code==="ArrowLeft")A.currentTime=Math.max(0,A.currentTime-5);
   if(e.key==="n")$("next").click();if(e.key==="p")$("prev").click()});
