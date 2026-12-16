@@ -34,8 +34,8 @@ can play.
 **Start here.** [Open the album](https://bzantium.github.io/demos/lyria4-christmas-album/), press
 *Play the album*, or tap a window. Four edits worth hearing first:
 
-- **Window 10, "Pizza Christmas":** swing sleigh bells added to a finished take, then a horn break,
-  a new verse and a big-band ending past the old last chorus.
+- **Window 10, "Pizza Christmas":** a horn break, a new verse and a big-band ending past the old
+  last chorus, then swing sleigh bells added to the finished take.
 - **Window 3, "Ugly Sweater":** a second voice that answers the first, from 1:51.
 - **Window 11, "Lit For Christmas":** the neighbors join the last chorus, from 2:21.
 - **Window 12, the outro:** track 8, "Three AM Tape", turned into a music box.
