@@ -2,7 +2,7 @@
 title: "A Second Pair of Eyes for Egocentric Labels: Gemini Decision 2 on NVIDIA Human-1M"
 subtitle: "I asked Gemini Decision 2 whether action labels on NVIDIA's egocentric robot-learning data match their clips. Set the bar on labels you trust and it flags about half of the labels I broke on purpose, but it catches few wrong verbs."
 description: "Gemini Decision 2 as a first-pass reviewer of NVIDIA Human-1M action labels: about half of deliberately broken labels flagged for one correct label in ten, but it catches few wrong verbs."
-date: 2026-12-25 09:00:00 +0900
+date: 2026-12-17 09:00:00 +0900
 image: /img/posts/20261225/cover.png
 thumb: /img/posts/20261225/thumb.jpg
 image_alt: "AI-generated photo: strips of film with first-person shots of hands at work cover a glowing light table, and a loupe rests on one frame for a closer look"
