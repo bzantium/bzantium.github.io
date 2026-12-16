@@ -19,9 +19,9 @@ country, and every song is about a small Christmas moment: the last one out of t
 Christmas Eve, a Secret Santa gone wrong, a dinner that burned and a pizza that saved it. Lyria
 wrote the lyrics and sang them.
 
-What makes it more than twelve generations is that **no track is a first take**. Text-to-music
-models usually hand you a whole song at once, and when one line is wrong the only fix is to roll
-again and lose the take you liked. Lyria 4 can edit a song it made: you point at its earlier
+What makes it more than twelve generations is that **no track is a first take**. My first takes
+were good songs, each with a line or a sound I wanted changed, and with most text-to-music models
+the only fix is to roll again and lose the take you liked. Lyria 4 can edit a song it made: you point at its earlier
 answer, say what to change, and it sends back the same song with that part redone, usually with a
 map of which seconds it remade. Every track on the album went through one to three such edits: lines
 rewritten, sleigh bells added, a new verse, a duet voice, a crowd joining the last chorus.
@@ -55,14 +55,13 @@ Each request took about 35 seconds and came back as a full song of around three 
 song sheet: the title, the sections, a line on how each section is arranged, and the lyrics. One
 prompt went out with no theme and no style at all, after a slip in my batch script, and Lyria wrote
 "Paper Crowns" on its own: paper crowns and an empty chair at the table. It stayed on the album
-as track 9.
+as track 9, after one edit for two lines, soft chimes and a gentler ending.
 
-The first takes were good songs with a few lines that weren't. "Clocking Out" sang *Deck the halls,
+"Clocking Out" sang *Deck the halls,
 but before* in every chorus, despite the prompt's "no references to existing carols". A verse
-line stopped halfway: *'Cause time for the holiday is finally*. Track 7 had *A little bit of
-crypto, in my socks you don't even know*. I went through the sheets with an editor agent and made a
-list of lines to replace. With most music models that list would mean regenerating the songs.
-Here it became the first round of edits.
+line stopped halfway: *'Cause time for the holiday is finally*. Track 7, "Christmas On Screen",
+had *A little bit of crypto, in my socks you don't even know*. I went through the sheets with an
+editor agent and made a list of lines to replace, and that list became the first round of edits.
 
 ## Fix a line, keep the take
 
@@ -100,34 +99,26 @@ Back came the same singer and band, singing the new words on the old melody.
   <figcaption>"Clocking Out", 0:16 to 0:30, before and after the two-line edit.</figcaption>
 </figure>
 
-The song sheet that comes with an edited song starts with a map of what Lyria did, which it calls
-`chunk_mask`. For this edit it reads `COPY [0:00.0-0:10.1], EDIT [0:10.1-0:27.5], COPY
-[0:27.5-0:43.8], EDIT [0:43.8-1:02.8], ...`: four EDIT spans, one around the verse line and one
-around each chorus (about 40% of the song), and everything else kept (COPY). EDIT redoes a span on
-the old material; a third label, GENERATE, marks brand-new music. Each section of the sheet also says what changed
-in it ("From [0:22-0:27], update the lyrics while keeping the vocal melody...") or just "No change."
-So I knew exactly where to listen. The seven maps below all read the same way: the
-marked parts remade, the rest of the take kept.
+The song sheet that comes back with an edit starts with a map of what Lyria did, which it calls
+`chunk_mask`. It marks every second of the song with one of three labels: COPY (kept), EDIT
+(redone on top of the old material) or GENERATE (brand-new music).
+
+For this edit the map shows four EDIT spans, one around the verse line and one around each chorus,
+and COPY everywhere else. So I knew exactly where to listen. The seven maps below all read the same
+way: the marked parts remade, the rest of the take kept.
 
 <span class="only-light"><img src="/img/posts/20261223/edit_maps.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/edit_maps-dark.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span>
 
-Edits chain, too. Two more requests on the same take polished "Clocking Out": one to sing the new
-verse line in full and clearly, one to swap a line in the outro. Three edits, one take.
+Edits chain, too. The new verse line came back missing its word *here*, so a second request on
+the same take asked for that line in full and swapped three more weak lines; a third swapped a line
+in the outro. Three edits, one take.
 
 ## Christmas in every genre
 
 I wanted every song to sound like Christmas in its own genre, so each one got a Christmas sound
-that fits it, added by an edit:
-
-- **Funk pop** ("Clocking Out"): off-beat sleigh bells and a glockenspiel on the horn hook.
-- **Motown soul** ("Ugly Sweater"): sleigh bells on every beat and tubular chimes on the big chorus hits.
-- **Pop punk** ("Secret Santa"): hard sleigh bells in the intro and choruses.
-- **1980s synth pop** ("Last Train Home"): FM bells and sleigh bells.
-- **Dreamy indie pop** ("Falling Snow"): celesta, a wordless choir and distant sleigh bells.
-- **Bedroom pop** ("Three AM Tape"): a soft music box doubling the melody.
-- **Swing** ("Pizza Christmas"): sleigh bells on the swing off-beats.
-
-The requests read like a note to a session player: "From 0:00 to 1:07 only (the Intro, first
+that fits it, added by an edit: off-beat sleigh bells and a glockenspiel for the funk pop, tubular
+chimes for the Motown soul, FM bells for the synth pop, a celesta and a wordless choir for the
+dreamy indie pop, a music box for the bedroom pop. The requests read like a note to a session player: "From 0:00 to 1:07 only (the Intro, first
 Verse, Pre-Chorus and first Chorus), add sleigh bells on the swing off-beats."
 
 <figure class="clips">
@@ -151,15 +142,14 @@ finish. The third asked for one thing only, and said how long the song could get
 Keep this song exactly as it is up to the end of the Bridge; nothing before the end of the Bridge
 changes. Re-make everything after the Bridge. The song may run longer than three minutes, about
 3:40 in total. After the Bridge: 1. A short horn break with sleigh bells. 2. A new sung verse,
-same swing groove, with exactly these words: ... 3. The Chorus once more, sung, with a big key
-change up a whole step, full horn section and sleigh bells. 4. A short brassy big-band ending on a
+same swing groove, with exactly these words: ... 3. The Chorus once more, sung, ... full horn
+section and sleigh bells. 4. A short brassy big-band ending on a
 held chord.
 ```
 
 The map came back as `COPY [0:00.0-2:14.3], GENERATE [2:14.3-3:40.0]`: the first 2:14 kept, 1:26
 of new music after it, and the song now runs 3:40 with the new verse in it. The kept part hands
-over to the new ending with no gap. (The key change stayed on paper: the last chorus is in the
-same key.) The lyric fixes went in as their own edit afterwards.
+over to the new ending with no gap. The lyric fixes went in as their own edit afterwards.
 
 <figure class="clips">
   <div class="clip"><span>Kept, then new</span><audio controls preload="none" src="/img/posts/20261223/audio/join.mp3"></audio></div>
@@ -200,14 +190,15 @@ section, and the bridge of "Falling Snow" dropped to piano and voice.
 
 One went the other way on purpose. "Christmas On Screen" started as a slow R&B ballad, and one
 line, "re-arrange this same song as an upbeat UK garage remix", turned it into an upbeat UK garage
-remix with the same lyrics and tune.
+remix with the same lyrics and tune, and a later edit swapped its crypto line for *Got a little
+something hidden in your stocking toe*.
 
 ## A bell riff and a music box
 
 The album opens and closes with two pieces that aren't songs.
 
-The intro, "Holiday Bells", started outside Lyria: a short bell riff made in code, uploaded with
-the request "arrange a one-minute instrumental Christmas pop overture around this bell riff". Lyria
+The intro, "Holiday Bells", started outside Lyria: a short bell riff made in code, sent as an audio
+part next to the text of the request "arrange a one-minute instrumental Christmas pop overture around this bell riff". Lyria
 kept the riff and built strings, sleigh bells and a warm bass around it. Two more edits re-made
 everything after the riff as a bigger build, then re-made just the first 16 seconds so the bells
 never sound bare. That last request, "Re-make only 0:00 to 0:16 and keep everything after 0:16
@@ -224,23 +215,19 @@ melody." Cut down to 1:10, it closes the night.
   <figcaption>"Outro: Three AM Tape", the melody of track 8 on a music box.</figcaption>
 </figure>
 
-## Four tips for edits that land
+## Three tips for edits that land
 
-Four tips that make an edit land:
+Three tips that make an edit land:
 
 **Name the place.** Give the seconds ("From 0:00 to 1:07 only") or the sections ("in every
 Chorus", "only the Bridge"), and say what stays ("Keep this exact song: same melody, arrangement,
-vocals, key and every other lyric"). On a fresh take Lyria then returns a map that lines up with
+vocals, key and every other lyric"). Lyria then usually returns a map that lines up with
 what you named: "Re-make only 0:00 to 0:16" came back as GENERATE 0:00 to 0:16 and COPY after.
 
 **Split big changes.** Two lyric fixes inside the kept part plus a new ending, in one request, came
 back with every second marked GENERATE; the new ending alone came back as "first 2:14 kept, the
 rest new", and the fixes went in as their own edit. If an edit comes back remade end to end, split
 it and chain the pieces, each on the previous answer.
-
-**Add new layers early.** Sleigh bells and chimes asked for on a first take came back with a map.
-On a song that was already an edit, a new layer often comes back without a map and you check by
-ear instead, so layer first, then fix lines.
 
 **Re-make the intro, don't prepend.** Asking Lyria to re-make the song's own intro, longer, gives
 a new opening that flows into the old song.
@@ -252,8 +239,7 @@ Gemini models.
 [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/)
 drew the building as a three-ink print, in a closed and an open version that line up, so each
 window can light up on its own, plus a scene for every song, with a ginger cat that keeps turning
-up. Gemini Omni Flash turned each scene into a short, silent loop. Some clips drifted into a slow
-push-in, so a local script measured the zoom and took it out to make the loops seamless. The lyrics
+up. Gemini Omni Flash turned each scene into a short, silent loop. The lyrics
 under each scene are timed from Gemini transcripts of the songs.
 
 <figure class="photo">
@@ -263,14 +249,11 @@ under each scene are timed from Gemini transcripts of the songs.
 
 Play the album from the top and it walks from window to window; when all twelve are lit, the
 building wishes you a merry Christmas. It works on a phone.
-A short [ffmpeg](https://ffmpeg.org/ffmpeg-filters.html#ebur128) loudness pass keeps the album at
-one level from window to window.
 
 ## A song you keep working on
 
 Generate a take you like, then keep working on it: a new line, sleigh bells, a new verse, a second
-voice, a crowd for the last chorus. That is how all twelve tracks were finished, at USD 0.10 a
-call and under five dollars of Lyria calls for the whole album. Twelve windows are lit and waiting on
+voice, a crowd for the last chorus. That is how all twelve tracks were finished, for under five dollars of Lyria calls. Twelve windows are lit and waiting on
 [the album page](https://bzantium.github.io/demos/lyria4-christmas-album/), and the code and every
 request are in [the repo](https://github.com/bzantium/lyria4-christmas-album#reproduce).
 
