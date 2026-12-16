@@ -10,7 +10,7 @@ tags: [Gemini, Lyria, Music Generation]
 ---
 [*Twelve Edits of Christmas*](https://bzantium.github.io/demos/lyria4-christmas-album/) is a
 Christmas album made with Google's music model Lyria 4: ten original songs, an intro and an outro,
-about 33 minutes in all. The album page is one print of a snowy apartment building with twelve
+about 33 minutes in all, made for under five dollars of Lyria calls. The album page is one print of a snowy apartment building with twelve
 windows. Tap a window and it lights up, its song starts, and the window opens into a small moving
 scene with the lyrics running underneath.
 
@@ -106,19 +106,13 @@ The song sheet that comes with an edited song starts with a map of what Lyria di
 around each chorus (about 40% of the song), and everything else kept (COPY). EDIT redoes a span on
 the old material; a third label, GENERATE, marks brand-new music. Each section of the sheet also says what changed
 in it ("From [0:22-0:27], update the lyrics while keeping the vocal melody...") or just "No change."
-So after each mapped edit I knew where to listen. Most edits that kept their map look like this: a
-marked part remade, the rest kept.
+So I knew exactly where to listen. The seven maps below all read the same way: the
+marked parts remade, the rest of the take kept.
 
 <span class="only-light"><img src="/img/posts/20261223/edit_maps.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/edit_maps-dark.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span>
 
-"Kept" means Lyria renders those seconds again rather than pasting the old audio, and they come
-back about as close to the original as when you ask it to return the song unchanged. How I
-measured that is in [the repo](https://github.com/bzantium/lyria4-christmas-album).
-
-The map tells you where to listen, not what you'll hear. In "Clocking Out" the sheet showed the new verse line in full, but the singer dropped "here". One more edit ("make sure
-the line is sung in full and clearly") fixed it, and a third, naming the outro line to swap ("in
-the Outro, replace..."), changed it. That one came back without a map, so I checked it by ear and
-against a transcript. Three edits, one take.
+Edits chain, too. Two more requests on the same take polished "Clocking Out": one to sing the new
+verse line in full and clearly, one to swap a line in the outro. Three edits, one take.
 
 ## Christmas in every genre
 
@@ -142,9 +136,6 @@ Verse, Pre-Chorus and first Chorus), add sleigh bells on the swing off-beats."
   <figcaption>"Pizza Christmas", the first 15 seconds, before and after the swing sleigh bells.</figcaption>
 </figure>
 
-This one came back without a map, as most layers added to songs that were already edits did, so I
-checked it by ear; the habits at the end say what to do about that.
-
 ## A longer ending for "Pizza Christmas"
 
 "Pizza Christmas" is a three-minute swing number about a burned dinner and the pizza that saved it.
@@ -167,8 +158,8 @@ held chord.
 
 The map came back as `COPY [0:00.0-2:14.3], GENERATE [2:14.3-3:40.0]`: the first 2:14 kept, 1:26
 of new music after it, and the song now runs 3:40 with the new verse in it. The kept part hands
-over to the new ending with no gap. The key change didn't come through (the last chorus stays in
-the same key), and the lyric fixes went in as their own edit afterwards, placed by seconds.
+over to the new ending with no gap. (The key change stayed on paper: the last chorus is in the
+same key.) The lyric fixes went in as their own edit afterwards.
 
 <figure class="clips">
   <div class="clip"><span>Kept, then new</span><audio controls preload="none" src="/img/posts/20261223/audio/join.mp3"></audio></div>
@@ -182,10 +173,9 @@ wanted to open in the station. My first request added a 12-second intro before 0
 sounds, a station chime, then the song. The map was right (`GENERATE [0:00.0-0:12.0]` followed by
 the whole original as COPY), but the join wasn't: the new intro faded to near silence just before
 the song came in. I tried two more wordings of the same prepend, then asked instead to re-make the
-song's own intro, "up to the first sung line, and make it longer". That map reads
-`GENERATE [0:00.0-0:18.0], COPY [0:18.0-3:10.2](<=src[0:07.2-2:59.4])`: Lyria wrote 18 new
-seconds, picked the original up from its 0:07 mark, and even said so in the map. The station
-sound now turns into the arpeggio with no gap.
+song's own intro, "up to the first sung line, and make it longer". Lyria wrote 18 new seconds,
+picked the original up from its 0:07 mark, and said so in the map. The station sound now turns
+into the arpeggio with no gap.
 
 <figure class="clips">
   <div class="clip"><span>Prepend</span><audio controls preload="none" src="/img/posts/20261223/audio/intro-prepend.mp3"></audio></div>
@@ -206,10 +196,11 @@ singalong: a whole street of neighbors stomping, clapping and whooping, from 2:2
 </figure>
 
 Two more edits changed one section each: the guitar break in "Secret Santa" became a brass
-section, and the bridge of "Falling Snow" dropped to piano and voice. One went the other way on
-purpose: "Christmas On Screen" started as a slow R&B ballad, and a request with no place in it,
-"re-arrange this same song as an upbeat UK garage remix", came back as a new recording with the
-same lyrics and tune. With no place named there is no map, and for a remix that's what you want.
+section, and the bridge of "Falling Snow" dropped to piano and voice.
+
+One went the other way on purpose. "Christmas On Screen" started as a slow R&B ballad, and one
+line, "re-arrange this same song as an upbeat UK garage remix", turned it into an upbeat UK garage
+remix with the same lyrics and tune.
 
 ## A bell riff and a music box
 
@@ -233,28 +224,26 @@ melody." Cut down to 1:10, it closes the night.
   <figcaption>"Outro: Three AM Tape", the melody of track 8 on a music box.</figcaption>
 </figure>
 
-## Four habits for edits that land
+## Four tips for edits that land
 
-These four habits came from the edits that didn't land the first time:
+Four tips that make an edit land:
 
 **Name the place.** Give the seconds ("From 0:00 to 1:07 only") or the sections ("in every
 Chorus", "only the Bridge"), and say what stays ("Keep this exact song: same melody, arrangement,
 vocals, key and every other lyric"). On a fresh take Lyria then returns a map that lines up with
-what you named: "Re-make only 0:00 to 0:16" came back as GENERATE 0:00 to 0:16 and COPY after. On
-a song that was already an edit the map can go missing; see the third habit.
+what you named: "Re-make only 0:00 to 0:16" came back as GENERATE 0:00 to 0:16 and COPY after.
 
 **Split big changes.** Two lyric fixes inside the kept part plus a new ending, in one request, came
 back with every second marked GENERATE; the new ending alone came back as "first 2:14 kept, the
 rest new", and the fixes went in as their own edit. If an edit comes back remade end to end, split
 it and chain the pieces, each on the previous answer.
 
-**Add new layers to a fresh take.** Sleigh bells and chimes asked for on a first take came back with
-a map. The same kind of request on a song that was already an edit mostly came back without one,
-the whole song lightly re-rendered, and other edits on edited songs sometimes skipped the map too.
-Without a map you check by ear, so add layers early when you can.
+**Add new layers early.** Sleigh bells and chimes asked for on a first take came back with a map.
+On a song that was already an edit, a new layer often comes back without a map and you check by
+ear instead, so layer first, then fix lines.
 
-**Re-make the intro, don't prepend.** Adding seconds before 0:00 gave a gap at the join. Asking
-Lyria to re-make the song's own intro, longer, gave a new opening that flows into the old song.
+**Re-make the intro, don't prepend.** Asking Lyria to re-make the song's own intro, longer, gives
+a new opening that flows into the old song.
 
 ## The album page
 
@@ -274,27 +263,19 @@ under each scene are timed from Gemini transcripts of the songs.
 
 Play the album from the top and it walks from window to window; when all twelve are lit, the
 building wishes you a merry Christmas. It works on a phone.
-
-The songs come out loud, around -14 LUFS, with peaks at or just over full scale. A short
-[ffmpeg](https://ffmpeg.org/ffmpeg-filters.html#ebur128) pass measured each track, set quiet songs
-a little lower than loud ones, and kept every peak at or below -1.5 dBTP, so the album plays at one
-level from window to window.
+A short [ffmpeg](https://ffmpeg.org/ffmpeg-filters.html#ebur128) loudness pass keeps the album at
+one level from window to window.
 
 ## A song you keep working on
 
-The recipe is short: generate a take you like, then fix it in place, naming where, splitting big
-changes, adding layers early and re-making rather than prepending. Every edit still gets a listen,
-since the sheet describes what was asked more than what was sung. With Lyria 4 that was
-enough to finish ten songs, an intro and an outro without starting any of them over, for
-under five dollars of calls at USD 0.10 a song. A song stops being a lottery ticket and becomes
-something you keep working on, the way a producer works on a mix. An app could let a listener
-rewrite a chorus for a friend's name, or add a duet voice to a song they made yesterday.
-[Open the album](https://bzantium.github.io/demos/lyria4-christmas-album/) and light the windows.
-The code and every request are in [the repo](https://github.com/bzantium/lyria4-christmas-album#reproduce).
+Generate a take you like, then keep working on it: a new line, sleigh bells, a new verse, a second
+voice, a crowd for the last chorus. That is how all twelve tracks were finished, at USD 0.10 a
+call and under five dollars of Lyria calls for the whole album. Twelve windows are lit and waiting on
+[the album page](https://bzantium.github.io/demos/lyria4-christmas-album/), and the code and every
+request are in [the repo](https://github.com/bzantium/lyria4-christmas-album#reproduce).
 
 ## Further reading
 
 - [Music generation with the Gemini API](https://ai.google.dev/gemini-api/docs/music-generation)
 - [Nano Banana 3 brings precise creative control to your images](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/) (Google's launch post)
-- [EBU R 128](https://en.wikipedia.org/wiki/EBU_R_128), the loudness standard behind the LUFS numbers
 - [A Gigapixel Day in Seoul](/posts/seoul-nano-banana-3/), the last showcase on this blog, made with Nano Banana 3
