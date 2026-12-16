@@ -41,7 +41,7 @@ needs; publishing (step 8) only when the user asks for it.
    - **Narrative style:** the spine (plus at most one borrowed style), with why the material fits.
    - **Structure table:** part, section, job, rough length, following the style's arc.
    - **Title candidates:** 3-4, with a recommendation.
-   - **Cover idea:** the relation the cover draws and its message line (`site.md`).
+   - **Cover idea:** the relation the cover draws, as a picture with no words on it (`site.md`).
    - **Leave out**, and **one post or a series**.
 3. **Draft** against the guideline, `style.md` and the confirmed rules in `owner-feedback.md`. Mark numbers that aren't final with
    `<!-- FINAL -->` and list them for the user.
