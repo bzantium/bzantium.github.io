@@ -58,7 +58,7 @@ prompt went out with no theme and no style at all, after a slip in my batch scri
 as track 9, after one edit for two lines, soft chimes and a gentler ending.
 
 "Clocking Out" sang *Deck the halls,
-but before* in every chorus, despite the prompt's "no references to existing carols". A verse
+but before* in every chorus, a carol phrase I wanted out. A verse
 line stopped halfway: *'Cause time for the holiday is finally*. Track 7, "Christmas On Screen",
 had *A little bit of crypto, in my socks you don't even know*. I went through the sheets with an
 editor agent and made a list of lines to replace, and that list became the first round of edits.
@@ -109,9 +109,10 @@ way: the marked parts remade, the rest of the take kept.
 
 <span class="only-light"><img src="/img/posts/20261223/edit_maps.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/edit_maps-dark.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span>
 
-Edits chain, too. The new verse line came back missing its word *here*, so a second request on
-the same take asked for that line in full and swapped three more weak lines; a third swapped a line
-in the outro. Three edits, one take.
+Edits chain, too. The singer swallowed the last word of the new verse line, *'Cause the holiday
+is finally here for me*, so a second request on the same take asked for that line sung in full,
+swapped three more weak lines and added the sleigh bells; a third swapped the same chorus line
+where it comes back in the outro. Three edits, one take.
 
 ## Christmas in every genre
 
@@ -160,24 +161,21 @@ over to the new ending with no gap. The lyric fixes went in as their own edit af
 
 "Last Train Home" is 1980s synth pop about running for the last train on Christmas Eve, and it
 wanted to open in the station. My first request added a 12-second intro before 0:00: train
-sounds, a station chime, then the song. The map was right (`GENERATE [0:00.0-0:12.0]` followed by
-the whole original as COPY), but the join wasn't: the new intro faded to near silence just before
-the song came in. I tried two more wordings of the same prepend, then asked instead to re-make the
-song's own intro, "up to the first sung line, and make it longer". Lyria wrote 18 new seconds,
-picked the original up from its 0:07 mark, and said so in the map. The station sound now turns
-into the arpeggio with no gap.
+sounds, a station chime, then the song. That intro faded out just before the song came in, so I asked
+instead to re-make the song's own intro, "up to the first sung line, and make it longer". Lyria
+wrote 18 new seconds, picked the original up from its 0:07 mark, and said so in the map. The
+station sound now turns into the arpeggio with no gap.
 
 <figure class="clips">
-  <div class="clip"><span>Prepend</span><audio controls preload="none" src="/img/posts/20261223/audio/intro-prepend.mp3"></audio></div>
-  <div class="clip"><span>Re-made</span><audio controls preload="none" src="/img/posts/20261223/audio/intro-remake.mp3"></audio></div>
-  <figcaption>"Last Train Home": the prepended intro (listen around 0:11), and the re-made one.</figcaption>
+  <div class="clip"><span>New intro</span><audio controls preload="none" src="/img/posts/20261223/audio/intro-remake.mp3"></audio></div>
+  <figcaption>"Last Train Home": the re-made intro, from the station into the song.</figcaption>
 </figure>
 
 New voices went in like this too. "Ugly Sweater", a Motown song about meeting someone at an ugly
 sweater party, got a female soul singer who answers the lead in the bridge and the last chorus and
-joins him on the final line. The map remade 1:51 to 2:22 and kept the rest. "Lit For Christmas", a
-country song about a Christmas lights war between neighbors, got its last chorus re-made as a
-singalong: a whole street of neighbors stomping, clapping and whooping, from 2:21 to the end.
+joins him on the final line. "Lit For Christmas", a country song about a Christmas lights war
+between neighbors, got its last chorus re-made as a singalong: a whole street of neighbors
+stomping, clapping and whooping.
 
 <figure class="clips">
   <div class="clip"><span>Duet</span><audio controls preload="none" src="/img/posts/20261223/audio/duet.mp3"></audio></div>
@@ -185,12 +183,12 @@ singalong: a whole street of neighbors stomping, clapping and whooping, from 2:2
   <figcaption>The new duet voice in "Ugly Sweater" (from 1:51) and the neighbors joining "Lit For Christmas" (from 2:21).</figcaption>
 </figure>
 
-Two more edits changed one section each: the guitar break in "Secret Santa" became a brass
-section, and the bridge of "Falling Snow" dropped to piano and voice.
+In the same way the guitar break in "Secret Santa" became a brass section, and the bridge of
+"Falling Snow" dropped to piano and voice.
 
-One went the other way on purpose. "Christmas On Screen" started as a slow R&B ballad, and one
-line, "re-arrange this same song as an upbeat UK garage remix", turned it into an upbeat UK garage
-remix with the same lyrics and tune, and a later edit swapped its crypto line for *Got a little
+One edit changed a whole song instead of one section. "Christmas On Screen" started as a slow R&B
+ballad, and one line, "re-arrange this same song as an upbeat UK garage remix", turned it into a
+garage track with the same lyrics and tune; a later edit swapped its crypto line for *Got a little
 something hidden in your stocking toe*.
 
 ## A bell riff and a music box
@@ -217,8 +215,6 @@ melody." Cut down to 1:10, it closes the night.
 
 ## Three tips for edits that land
 
-Three tips that make an edit land:
-
 **Name the place.** Give the seconds ("From 0:00 to 1:07 only") or the sections ("in every
 Chorus", "only the Bridge"), and say what stays ("Keep this exact song: same melody, arrangement,
 vocals, key and every other lyric"). Lyria then usually returns a map that lines up with
@@ -239,8 +235,7 @@ Gemini models.
 [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/)
 drew the building as a three-ink print, in a closed and an open version that line up, so each
 window can light up on its own, plus a scene for every song, with a ginger cat that keeps turning
-up. Gemini Omni Flash turned each scene into a short, silent loop. The lyrics
-under each scene are timed from Gemini transcripts of the songs.
+up. Gemini Omni Flash turned each scene into a short, silent loop.
 
 <figure class="photo">
   <video class="anim" data-anim muted loop playsinline preload="none" style="max-width: 640px" poster="/demos/lyria4-christmas-album/img/scene-05.jpg" aria-label="A print-style night scene for Last Train Home: on a snowy elevated platform a man in a red scarf steps into a lit train with open doors, a ginger cat watches from a bench, and snow falls past a street lamp."><source src="/demos/lyria4-christmas-album/video/05.mp4" type="video/mp4"></video>
