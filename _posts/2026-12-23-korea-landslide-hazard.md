@@ -61,11 +61,11 @@ never saw. Then I swap the rain product and do it again, with the same features,
 and the same folds.
 
 The score is the one a warning service lives with. If you may raise an alert on only 2% of
-cell-windows, what share of the real landslides falls inside your alerts? I call that detection
+cell-windows, what share of the landslide cell-windows falls inside your alerts? I call that detection
 at 2%, and report it at 1% and 5% too, along with PR-AUC, which sums up the whole ranking when
 positives are rare (here, one cell-window in 300). Every model is scored on storms it never saw
 in training, every interval is a 95% bootstrap over the 24 storms, and differences are on the 0
-to 1 scale the figures use (+0.18 is 18 more landslides caught per 100). Every number traces to a
+to 1 scale the figures use (+0.18 is 18 more of every 100 landslide cell-windows caught). Every number traces to a
 result file on [the repo's results page](https://github.com/bzantium/korea-landslide-hazard/blob/main/docs/results.md).
 
 ## The swap catches more
