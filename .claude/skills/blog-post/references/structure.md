@@ -110,8 +110,10 @@ Ending by style: transferable lessons (investigation, journey), a decision guide
 model summary (explainer), how to rerun and what the numbers don't cover (benchmark report),
 takeaways and where to start (claim and evidence), next steps (tutorial), what we'd do
 differently (postmortem). The close is earned by the body: no slogan, and no claim larger than
-the results show (`owner-feedback.md` F4). Whatever the style, the last paragraph answers the
-question the opening asked, in a sentence the reader can carry away; a replay of numbers, a list or
+the results show (`owner-feedback.md` F4). Whatever the style, the last paragraph closes what the
+opening set up (its question or motive, or, for a showcase or tutorial with no question, its
+promise: what the thing adds up to, what the reader can now do), in a sentence the reader can
+carry away; a replay of numbers, a list or
 a bare repo pointer is not an ending (`owner-feedback.md` F11). Then, as they apply:
 
 - **What's left:** honest and specific. No other section ends on a list of unfinished ideas.
