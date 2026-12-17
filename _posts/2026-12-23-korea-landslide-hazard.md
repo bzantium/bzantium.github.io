@@ -69,7 +69,7 @@ result file on [the repo's results page](https://github.com/bzantium/korea-lands
 
 With PARDIG under it, the model catches more landslides at every budget. At the tightest budget,
 1% of cell-windows flagged, it catches 64.4% of the landslide cell-windows against 46.0% with
-IMERG Final, a gain of +0.184 (16 points; I write differences on the 0 to 1 scale, as the
+IMERG Final, a gain of +0.184 (18 points; I write differences on the 0 to 1 scale, as the
 figures do) with a 95% interval of [+0.024, +0.506] over the 24 storms. PR-AUC
 nearly triples, from 0.107 to 0.313, and its interval, [+0.052, +0.274], stays well clear of zero. At 5%
 the gain is smaller, +0.042, because both products already catch more than 90%.
