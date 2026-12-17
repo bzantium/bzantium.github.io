@@ -142,8 +142,8 @@ exactly what this test ranks it against. That costs both products alike, so it d
 which one is ahead, but real slide positions might lift both. A probe with mapped slide
 positions from NASA's landslide catalog, [in the repo](https://github.com/bzantium/korea-landslide-hazard/blob/main/docs/figures/nearby-problem.png),
 suggests both costs are real. On one storm day with true positions, PARDIG's one-day rain told
-the ten slide cells from distant cells with an AUC of 0.92, but from their neighbours in the same
-block only 0.78. One day and ten cells can't say which cost is larger.
+the ten slide cells from distant cells with an AUC of 0.95, but from their neighbours in the same
+block only 0.79. One day and ten cells can't say which cost is larger.
 
 ## Worth testing at 9 km, and what finer scale needs
 
