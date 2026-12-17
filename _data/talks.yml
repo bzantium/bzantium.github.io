@@ -5,9 +5,10 @@
   date: 2026-12-12
   location: Surabaya, Indonesia
   kind: Talk
-  url: "https://github.com/bzantium/gemmajev#talk"
-  link_label: Code
-  summary: "How a small model can give an agent fast judgment: Gemma 3 270M scores the actions a game offers, trained with Tunix and run on a Mac with MLX."
+  url: "https://docs.google.com/presentation/d/11pkCUXTNRtzHrBkSRiqQaSB58mF-ZP8e_hJV_Pm-llo/edit?usp=sharing"
+  link_label: Slides
+  code_url: "https://github.com/bzantium/gemmajev"
+  summary: "A chat model writes; a Jev-style model decides. I built one from Gemma 3 270M with a small scoring head, trained in Tunix in about 6 minutes on one GPU. It scores the moves a maze offers, so the agent's code stays in charge, and picks the same direction as a full-map planner on 70.4% of new questions (23.0% before), in about 35 ms on a Mac with MLX. The lesson from what broke: ask one \"which direction?\" question, not four yes/no ones."
 
 - title: "You Only Train Once: Building Kanana SLMs More Efficiently"
   event: if(kakao) 2026

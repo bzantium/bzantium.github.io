@@ -19,7 +19,7 @@ page stays right between builds. {%- endcomment -%}
     {%- if t.summary -%}<p class="talk-up-summary">{{ t.summary }}</p>{%- endif -%}
     <div class="talk-btns">
       <a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>
-      {%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}
+      {%- if t.code_url -%}<a href="{{ t.code_url }}" target="_blank" rel="noopener">Code {% include icon.html name="arrow-up-right" %}</a>{%- endif -%}{%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}
     </div>
   </article>
   {%- endfor -%}
@@ -32,7 +32,7 @@ page stays right between builds. {%- endcomment -%}
     <span class="talk-row-year">{{ t.year }}</span>
     <div><h3 class="talk-row-title">{{ t.title }}</h3><p class="talk-row-event">{{ t.event }}</p>
     {%- if t.summary -%}<p class="talk-row-summary">{{ t.summary }}</p>{%- endif -%}
-    <div class="talk-btns"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>{%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}</div></div>
+    <div class="talk-btns"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>{%- if t.code_url -%}<a href="{{ t.code_url }}" target="_blank" rel="noopener">Code {% include icon.html name="arrow-up-right" %}</a>{%- endif -%}{%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}</div></div>
   </li>
   {%- endfor -%}
   {%- for t in past -%}
@@ -40,7 +40,7 @@ page stays right between builds. {%- endcomment -%}
     <span class="talk-row-year">{{ t.year }}</span>
     <div><h3 class="talk-row-title">{{ t.title }}</h3><p class="talk-row-event">{{ t.event }}{% if t.kind == "Featured" %} <span class="badge badge-alt">Featured</span>{% endif %}</p>
     {%- if t.summary -%}<p class="talk-row-summary">{{ t.summary }}</p>{%- endif -%}
-    <div class="talk-btns"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>{%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}</div></div>
+    <div class="talk-btns"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.link_label | default: "Open" }} {% include icon.html name="arrow-up-right" %}</a>{%- if t.code_url -%}<a href="{{ t.code_url }}" target="_blank" rel="noopener">Code {% include icon.html name="arrow-up-right" %}</a>{%- endif -%}{%- if t.project -%}<a href="{{ '/projects/' | append: t.project | append: '/' | relative_url }}">Project</a>{%- endif -%}</div></div>
   </li>
   {%- endfor -%}
 </ol>
