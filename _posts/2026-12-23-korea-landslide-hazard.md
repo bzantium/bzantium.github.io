@@ -48,7 +48,7 @@ they are wide.
 The test itself fits in a paragraph. A cell-window is one 9 km cell over one window of days. A
 cell-window is positive if a landslide record falls in it during a declared storm, and negative
 otherwise; the negatives are the other cells of each storm plus 164 three-day blocks from the
-June to September rainy seasons of 2021-2025 with no declared disaster. That makes 226,728 cell-windows, 746
+June to September rainy seasons of 2021-2025 with no declared disaster. That makes 226,728 cell-windows, 744
 of them positive. For each one, a small gradient-boosted tree model sees eight rain features
 (the wettest day, the wettest three days, LHASA's seven-day antecedent rain index and the window
 total, each in millimetres and as a percentile of that cell's own rainy-season climate) plus
@@ -65,23 +65,23 @@ result file on [the repo's results page](https://github.com/bzantium/korea-lands
 
 ## The swap catches more
 
-<span class="only-light"><img src="/img/posts/20261223/swap-detection.png" alt="PARDIG minus IMERG Final with the same landslide model, all non-event blocks as negatives, 95% interval over storms: detection at 1% +0.161 [+0.008, +0.458]; detection at 2% +0.066 [-0.012, +0.239]; detection at 5% +0.046 [+0.002, +0.119]; PR-AUC +0.224 [+0.035, +0.294]. Only detection at a 2% budget has an interval that includes zero." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/swap-detection-dark.png" alt="PARDIG minus IMERG Final with the same landslide model, all non-event blocks as negatives, 95% interval over storms: detection at 1% +0.161 [+0.008, +0.458]; detection at 2% +0.066 [-0.012, +0.239]; detection at 5% +0.046 [+0.002, +0.119]; PR-AUC +0.224 [+0.035, +0.294]. Only detection at a 2% budget has an interval that includes zero." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261223/swap-detection.png" alt="PARDIG minus IMERG Final with the same landslide model, all non-event blocks as negatives, 95% interval over storms: detection at 1% +0.184 [+0.024, +0.506]; detection at 2% +0.062 [-0.020, +0.231]; detection at 5% +0.042 [+0.001, +0.119]; PR-AUC +0.205 [+0.052, +0.274]. Only detection at a 2% budget has an interval that includes zero." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/swap-detection-dark.png" alt="PARDIG minus IMERG Final with the same landslide model, all non-event blocks as negatives, 95% interval over storms: detection at 1% +0.184 [+0.024, +0.506]; detection at 2% +0.062 [-0.020, +0.231]; detection at 5% +0.042 [+0.001, +0.119]; PR-AUC +0.205 [+0.052, +0.274]. Only detection at a 2% budget has an interval that includes zero." loading="lazy"></span>
 
 With PARDIG under it, the model catches more landslides at every budget. At the tightest budget,
-1% of cell-windows flagged, it catches 61.7% of the landslide cell-windows against 45.6% with
-IMERG Final, a gain of +0.161 (16 points; I write differences on the 0 to 1 scale, as the
-figures do) with a 95% interval of [+0.008, +0.458] over the 24 storms. PR-AUC
-triples, from 0.109 to 0.333, and its interval, [+0.035, +0.294], stays well clear of zero. At 5%
-the gain is smaller, +0.046, because both products already catch more than 90%.
+1% of cell-windows flagged, it catches 64.4% of the landslide cell-windows against 46.0% with
+IMERG Final, a gain of +0.184 (16 points; I write differences on the 0 to 1 scale, as the
+figures do) with a 95% interval of [+0.024, +0.506] over the 24 storms. PR-AUC
+nearly triples, from 0.107 to 0.313, and its interval, [+0.052, +0.274], stays well clear of zero. At 5%
+the gain is smaller, +0.042, because both products already catch more than 90%.
 
-The one budget where the interval touches zero is 2%: 77.9% against 71.3%, +0.066
-[-0.012, +0.239]. It was the budget I fixed first, and on its own it would have read as "no
+The one budget where the interval touches zero is 2%: 78.9% against 72.7%, +0.062
+[-0.020, +0.231]. It was the budget I fixed first, and on its own it would have read as "no
 difference", so a result that rests on one alert budget is worth checking at its neighbours.
 
 Two storms carrying most of the records could make all of this one storm's story. It isn't:
 dropping any one of the 24 storms from the scoring, or dealing the folds again with five other
 seeds, leaves every one of the four gains positive. The smallest, detection at 5% without the
-September 2022 typhoon, is +0.027.
+September 2022 typhoon, is +0.024.
 
 ## Harder negatives, the same answer
 
@@ -92,19 +92,19 @@ landslide. To pick those blocks without letting either side choose, I judged wet
 product, ECMWF's ERA5 reanalysis, and kept the 94 blocks whose wettest day fell within the range
 of the real storms (at or above their 10th percentile).
 
-<span class="only-light"><img src="/img/posts/20261223/negative-set.png" alt="PARDIG minus IMERG at a 2% warning budget two negative sets against two IMERG versions: IMERG Final, all negatives +0.066 [-0.012, +0.239]; IMERG Final, rain-matched +0.135 [+0.053, +0.344]; IMERG Early, all negatives +0.168 [+0.030, +0.264]; IMERG Early, rain-matched +0.239 [+0.094, +0.394]. Every interval but the first clears zero." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/negative-set-dark.png" alt="PARDIG minus IMERG at a 2% warning budget two negative sets against two IMERG versions: IMERG Final, all negatives +0.066 [-0.012, +0.239]; IMERG Final, rain-matched +0.135 [+0.053, +0.344]; IMERG Early, all negatives +0.168 [+0.030, +0.264]; IMERG Early, rain-matched +0.239 [+0.094, +0.394]. Every interval but the first clears zero." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261223/negative-set.png" alt="PARDIG minus IMERG at a 2% warning budget, two negative sets against two IMERG versions: IMERG Final, all negatives +0.062 [-0.020, +0.231]; IMERG Final, rain-matched +0.126 [+0.044, +0.350]; IMERG Early, all negatives +0.176 [+0.026, +0.275]; IMERG Early, rain-matched +0.200 [+0.082, +0.346]. Every interval but the first clears zero." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/negative-set-dark.png" alt="PARDIG minus IMERG at a 2% warning budget, two negative sets against two IMERG versions: IMERG Final, all negatives +0.062 [-0.020, +0.231]; IMERG Final, rain-matched +0.126 [+0.044, +0.350]; IMERG Early, all negatives +0.176 [+0.026, +0.275]; IMERG Early, rain-matched +0.200 [+0.082, +0.346]. Every interval but the first clears zero." loading="lazy"></span>
 
-Against those wet look-alikes the 2% gap doubles to +0.135 [+0.053, +0.344]. It also grows
+Against those wet look-alikes the 2% gap doubles to +0.126 [+0.044, +0.350]. It also grows
 against the IMERG that a warning system can actually use. IMERG Final arrives about three and a
 half months late, after a gauge correction, so LHASA runs on IMERG Early, the version out within
-hours. Against Early, PARDIG's gain at 2% is +0.168 [+0.030, +0.264] on all negatives and +0.239
-[+0.094, +0.394] on the wet ones. Two negative sets against two IMERG versions make four
+hours. Against Early, PARDIG's gain at 2% is +0.176 [+0.026, +0.275] on all negatives and +0.200
+[+0.082, +0.346] on the wet ones. Two negative sets against two IMERG versions make four
 comparisons; over those and the four metrics, 15 of the 16 intervals clear zero.
 
 Two checks on the results page point the same way: negative blocks cut to the same lengths as
 the storms, and LHASA's own fixed rule, the seven-day antecedent rain percentile with nothing
 fitted. With no model in the way, swapping PARDIG in for IMERG Final moves the rule's detection
-at 2% by +0.261 [+0.108, +0.414] on all negatives, and at that budget the fitted model does no
+at 2% by +0.262 [+0.108, +0.413] on all negatives, and at that budget the fitted model does no
 better than the rule, so the gain is the rain's.
 
 ## Which storm, not which hillside
@@ -116,17 +116,16 @@ about 50 km on a side, which is where "which hillside" starts. The measure is AU
 a random landslide cell ranks above a random quiet cell of the same group; 0.5 is a coin flip.
 To show how much of it is rain, the figure adds the model with terrain only and no rain at all.
 
-<span class="only-light"><img src="/img/posts/20261223/within-storm.png" alt="AUC for ranking landslide cells within a storm. Across a storm's footprint: PARDIG 0.84, IMERG Final 0.75, terrain alone 0.60. Inside one half-degree block: PARDIG 0.65, IMERG Final 0.62, terrain alone 0.59: all three weak." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/within-storm-dark.png" alt="AUC for ranking landslide cells within a storm. Across a storm's footprint: PARDIG 0.84, IMERG Final 0.75, terrain alone 0.60. Inside one half-degree block: PARDIG 0.65, IMERG Final 0.62, terrain alone 0.59: all three weak." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261223/within-storm.png" alt="AUC for ranking landslide cells within a storm. Across a storm's footprint: PARDIG 0.84, IMERG Final 0.75, terrain alone 0.59. Inside one half-degree block: PARDIG 0.65, IMERG Final 0.62, terrain alone 0.59: all three weak." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/within-storm-dark.png" alt="AUC for ranking landslide cells within a storm. Across a storm's footprint: PARDIG 0.84, IMERG Final 0.75, terrain alone 0.59. Inside one half-degree block: PARDIG 0.65, IMERG Final 0.62, terrain alone 0.59: all three weak." loading="lazy"></span>
 
-Across a storm's whole footprint, PARDIG ranks the cells clearly better: AUC 0.839 against 0.747
-for IMERG Final, a difference of +0.092 [+0.044, +0.146]. The better rain map points at the part
+Across a storm's whole footprint, PARDIG ranks the cells clearly better: AUC 0.840 against 0.748
+for IMERG Final, a difference of +0.092 [+0.039, +0.148]. The better rain map points at the part
 of the storm where the slopes failed.
 
-Inside a block that skill mostly runs out. PARDIG scores 0.649, IMERG Final 0.616, and terrain
-alone, which knows nothing about the storm, already reaches 0.586. PARDIG is still measurably
-ahead of IMERG Final, +0.033 [+0.005, +0.066], but measurable is not useful: an AUC of 0.65 means
-that within a 50 km block the model still ranks a quiet cell above the cell that failed about
-one time in three.
+Inside a block that skill runs out. PARDIG scores 0.649, IMERG Final 0.624, and terrain alone,
+which knows nothing about the storm, already reaches 0.588. The gap between the two rain products
+shrinks to +0.024 [-0.005, +0.059], within noise, and an AUC of 0.65 means that within a 50 km
+block the model still ranks a quiet cell above the cell that failed about one time in three.
 
 Part of that is the instrument. Both products deliver one number per 9 km cell, and a slide is a
 scar tens of metres wide on one slope inside it; which slope gives way depends on the ground
@@ -148,7 +147,7 @@ declaration counts as a negative, so every detection number is a lower bound. Th
 I used (2016-2025) is a retrospective run, and its model was trained on spaceborne radar rain
 through 2023, so three of my five label years fall in its training period. That training data is
 rain, not landslides, and on the held-out 2024-2025 storms PARDIG still comes out ahead, but with
-10 storms only its PR-AUC gain, +0.288 [+0.025, +0.384], is clear of noise. I also did not
+10 storms only its PR-AUC gain, +0.288 [+0.027, +0.383], is clear of noise. I also did not
 reproduce Korea's own operational landslide index. PARDIG is Google DeepMind's dataset, released
 under CC BY 4.0; this is my own test on it, not a validation by its authors. The code and the
 commands to rerun every number are in [the repo](https://github.com/bzantium/korea-landslide-hazard#reproduce).
