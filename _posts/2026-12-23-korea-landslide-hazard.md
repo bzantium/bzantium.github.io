@@ -1,6 +1,6 @@
 ---
-title: "Google's AI Rain Map Caught 64% of Korea's Landslide Areas, NASA's 46%"
-subtitle: "One landslide model, two rain maps, 24 Korean storms: Google DeepMind's PARDIG against NASA's IMERG with alerts on 1% of the map, plus a three-day WeatherNext 2 backtest"
+title: "Google's AI Rain Map Caught 64% of Korea's Landslide Areas, NASA's Satellite Rain 46%"
+subtitle: "One landslide model, two rain maps, 24 Korean storms: Google DeepMind's PARDIG against NASA's IMERG with alerts on 1% of 9 km cell-windows, plus a three-day WeatherNext 2 backtest"
 description: "With alerts on 1% of the map, one landslide model caught 64% of Korea's landslide cells on Google DeepMind's PARDIG rain, 46% on NASA's IMERG, over 24 storms."
 date: 2026-12-23 15:00:00 +0900
 image: /img/posts/20261223/cover.png
@@ -17,25 +17,27 @@ its rain from IMERG, a merged satellite precipitation product.
 Google DeepMind has since opened [PARDIG](https://arxiv.org/abs/2611.13941), a global
 precipitation dataset produced by a model trained on spaceborne radar. Over Japan, against the
 Japan Meteorological Agency's ground radar, it scores a critical success index (hits over hits,
-misses and false alarms; 1 is perfect) of 0.51 at 1 mm/h where IMERG Final scores 0.37. A better rain map, then. What I wanted to know was whether
+misses and false alarms; 1 is perfect) of 0.51 at 1 mm/h where IMERG Final scores 0.37, so over Japan it is the better rain map. What I wanted to know was whether
 that difference survives the trip through a landslide model: hold the model fixed, swap only the
 rain, and count how many real Korean landslides each version catches. I had open data, a desktop with no
 accelerator, and no open Korean landslide inventory with real positions, so the test had to work
 within all three.
 
-The difference survives, and by a lot. With alerts allowed on only 1% of the map, the model
-caught 64% of the 9 km cells where landslides were recorded when it read PARDIG's rain, and 46%
-when it read IMERG's, on storms it never saw in training. PARDIG stays ahead against every set of
-non-landslide days I tested, and across a storm it points at the part where slopes failed. A
-backtest on 2022 adds a forecast: Google DeepMind's WeatherNext 2, three days ahead, ranked that
-year's landslide cells nearly as well as the rain that fell. The rest of the post is how I built
+The difference survives, and by a lot. Counting 9 km cells over a storm's days (cell-windows)
+and allowing alerts on only 1% of them, the model caught 64% of the cell-windows with a recorded
+landslide when it read PARDIG's rain, and 46% when it read IMERG's, on storms it never saw in
+training. At a 2% budget, the one I fixed in advance, the gap is smaller and within noise, but
+PARDIG stays ahead against every set of non-landslide days I tested, and across a storm it points
+at the part where slopes failed. A backtest on 2022 adds a forecast: inside each storm, Google
+DeepMind's WeatherNext 2, three days ahead, ranked the cells nearly as well as the rain that fell,
+though one August storm carries most of that result. The rest of the post is how I built
 the test from damage records, what the swap moved, what the forecast kept, and the scale at which
 a rain map stops helping.
 
 > **TL;DR: PARDIG against IMERG under one landslide model, 24 Korean storms, 2021-2025**
 > - **Swap the rain, catch more landslides.** With alerts on 1% of cell-windows, 64.4% of landslide cell-windows caught on PARDIG against 46.0% on IMERG Final; PR-AUC 0.313 against 0.107.
 > - **It holds on harder tests:** wetter non-landslide weeks, IMERG Early, and LHASA's unfitted rule. The one gap within noise is the 2% budget against IMERG Final.
-> - **Three days ahead (backtest, 2022, six storms):** ranking cells inside each storm, WeatherNext 2 reaches AUC 0.830 against 0.867 for observed rain and 0.719 for ECMWF ENS.
+> - **Three days ahead (backtest, 2022, six storms):** ranking cells inside each storm, WeatherNext 2 reaches AUC 0.830 against 0.867 for observed rain and 0.719 for ECMWF ENS, weighted by landslide cells. One storm holds 82 of the 131; weighted equally per storm, the two forecasts are level.
 > - **The right part of the storm, not the hillside:** inside a 50 km block, neither rain map ranks the failing 9 km cells much better than terrain alone.
 
 ## 5,118 records, 24 storms
@@ -162,7 +164,7 @@ one, two or three days ahead, and scored the same AUC inside the storm as above,
 storms with each weighted by its landslide cells (131 in all). ECMWF's ensemble forecast, ENS, is the reference, and the observed
 rain is PARDIG's.
 
-<span class="only-light"><img src="/img/posts/20261223/lead-time.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. WeatherNext 2 three days ahead stays close to observed rain." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/lead-time-dark.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. WeatherNext 2 three days ahead stays close to observed rain." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261223/lead-time.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/lead-time-dark.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span>
 
 Observed rain ranks the cells at 0.867. WeatherNext 2 gives 0.846, 0.825 and 0.830 at one, two
 and three days ahead; ENS gives 0.746, 0.721 and 0.719. Three days out, WeatherNext 2 still
