@@ -30,6 +30,7 @@ How to keep it:
 | F8 | 2026-12-05 | "소개글도 고군분투 했다는 스토리텔링 위주로 ... torchtpu링크드인 글처럼", "처음에 훅이 있으면 좋을듯?" | The LinkedIn intro is a short story with a hook (the struggle, then the turn), like the TorchTPU post's intro (`announce.md`). | always | candidate |
 | F9 | 2026-12-04, 2026-12-05 | "처음 보는 독자 3번 리뷰 거쳤어?", "다시 작성하고 나서 독자 3번 리뷰 진행해줘" | Three fresh-reader rounds on the rendered page before Gate B (or before saying a draft is done), each a new subagent, even when an earlier round already reads straight through. | always | candidate |
 | F10 | 2026-12-14 | "이제 표지에는 그냥 글자없이 가는게 더 좋을 것 같아. 메시지를 잘 드러내는 이미지로만 보여주는 게 더 깔끔해" | Covers carry no words at all: no message line, caption or labels (it replaces the old "one message line" rule). The picture alone states the idea; lettering only when it is part of a drawn object and needed to recognize it. | always | confirmed |
+| F11 | 2026-12-17 | "마지막 문단을 너무 허겁지겁 끝내는것 같은데... 뭔가 결론이 없이 나열만 하고 끝나는느낌?" (Decision 2 post) | The last paragraph concludes: it answers the question or motive the post opened with, in a sentence the reader can carry away. Not a replay of numbers, not a list, not only a pointer to the repo. "No slogan" (F4) is not a reason to end flat: a plain conclusion is neither. | always | confirmed |
 
 ## What the reviewers check
 
@@ -43,6 +44,8 @@ usual questions, and answer each in the revision summary:
   invented or overstated?
 - **F4:** Does the ending (last heading, last paragraph) claim more than the results section shows?
   Any slogan?
+- **F11:** Does the last paragraph conclude, answering the opening's question or motive in a
+  sentence a reader could repeat? Or does it replay numbers, list items, or only point to the repo?
 - **F5:** List every finding left unfixed and why; any left only because the wording was approved
   earlier goes to the owner with a recommendation.
 - **F6:** Cover: a picture, not a number comparison; background and palette differ from the
