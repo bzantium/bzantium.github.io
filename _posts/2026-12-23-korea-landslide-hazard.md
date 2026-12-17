@@ -1,7 +1,7 @@
 ---
-title: "Google's AI Rain Map Caught 64% of Korea's Landslide Areas, NASA's Satellite Rain 46%"
-subtitle: "One landslide model, two rain maps, 24 Korean storms: Google DeepMind's PARDIG against NASA's IMERG with alerts on 1% of 9 km cell-windows, plus a three-day WeatherNext 2 backtest"
-description: "With alerts on 1% of the map, one landslide model caught 64% of Korea's landslide cells on Google DeepMind's PARDIG rain, 46% on NASA's IMERG, over 24 storms."
+title: "Same Landslide Model, Better Rain: Google's PARDIG Beats NASA's IMERG on 24 Korean Storms"
+subtitle: "Swapping NASA's IMERG for Google DeepMind's PARDIG under one landslide model, on Korean damage records from 2021-2025, plus a three-day WeatherNext 2 backtest"
+description: "One landslide model, rain swapped: Google DeepMind's PARDIG lifts PR-AUC from 0.107 to 0.313 over NASA's IMERG on 24 Korean storms and catches more landslide cells."
 date: 2026-12-23 15:00:00 +0900
 image: /img/posts/20261223/cover.png
 thumb: /img/posts/20261223/thumb.jpg
@@ -23,8 +23,9 @@ rain, and count how many real Korean landslides each version catches. I had open
 accelerator, and no open Korean landslide inventory with real positions, so the test had to work
 within all three.
 
-The difference survives, and by a lot. Counting 9 km cells over a storm's days (cell-windows)
-and allowing alerts on only 1% of them, the model caught 64% of the cell-windows with a recorded
+The difference survives, and by a lot. PARDIG's rain nearly triples the model's PR-AUC, a
+summary of how well it ranks rare landslides, from 0.107 to 0.313. Counting 9 km cells over a
+storm's days (cell-windows) and allowing alerts on only 1% of them, the model caught 64% of the cell-windows with a recorded
 landslide when it read PARDIG's rain, and 46% when it read IMERG's, on storms it never saw in
 training. At a 2% budget, the one I fixed in advance, the gap is smaller and within noise, but
 PARDIG stays ahead against every set of non-landslide days I tested, and across a storm it points
