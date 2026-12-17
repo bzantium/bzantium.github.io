@@ -1,6 +1,6 @@
 ---
-title: "Same Landslide Model, Better Rain: Google's PARDIG Beats NASA's IMERG on 24 Korean Storms"
-subtitle: "Swapping NASA's IMERG for Google DeepMind's PARDIG under one landslide model, on Korean damage records from 2021-2025, plus a three-day WeatherNext 2 backtest"
+title: "Google's PARDIG Beats NASA's IMERG at Spotting Korean Landslides"
+subtitle: "One landslide model, two rain maps, 24 Korean storms: swapping NASA's IMERG for Google DeepMind's PARDIG on damage records from 2021-2025, plus a three-day WeatherNext 2 backtest"
 description: "One landslide model, rain swapped: Google DeepMind's PARDIG lifts PR-AUC from 0.107 to 0.313 over NASA's IMERG on 24 Korean storms and catches more landslide cells."
 date: 2026-12-23 15:00:00 +0900
 image: /img/posts/20261223/cover.png
