@@ -2,9 +2,9 @@
 title: "Twelve Edits of Christmas: An Album Made with Lyria 4"
 subtitle: "Ten songs, an intro and an outro, each finished by editing the take instead of rolling a new one: new lines, sleigh bells, a new verse, a duet and a crowd."
 description: "A twelve-track Christmas album made with Lyria 4, every track finished by editing it: fixed lines, genre-fit bells, a new verse, a duet. How each edit was asked."
-date: 2026-12-23 09:00:00 +0900
-image: /img/posts/20261223/cover.jpg
-thumb: /img/posts/20261223/thumb.jpg
+date: 2026-12-18 09:00:00 +0900
+image: /img/posts/20261218/cover.jpg
+thumb: /img/posts/20261218/thumb.jpg
 image_alt: "A print of a snowy apartment building at night with lit windows, each showing a small Christmas scene: a bell with a red bow, a cat on a sill, a couple in ugly sweaters, a model train, a video call."
 tags: [Gemini, Lyria, Music Generation]
 ---
@@ -97,8 +97,8 @@ lyric lines and sing each new line on the melody of the line it replaces:
 Back came the same singer and band, singing the new words on the old melody.
 
 <figure class="clips">
-  <div class="clip"><span>Before</span><audio controls preload="none" src="/img/posts/20261223/audio/lines-before.mp3"></audio></div>
-  <div class="clip"><span>After</span><audio controls preload="none" src="/img/posts/20261223/audio/lines-after.mp3"></audio></div>
+  <div class="clip"><span>Before</span><audio controls preload="none" src="/img/posts/20261218/audio/lines-before.mp3"></audio></div>
+  <div class="clip"><span>After</span><audio controls preload="none" src="/img/posts/20261218/audio/lines-after.mp3"></audio></div>
   <figcaption>"Clocking Out", 0:16 to 0:30, before and after the two-line edit.</figcaption>
 </figure>
 
@@ -110,7 +110,7 @@ For this edit the map shows four EDIT spans, one around the verse line and one a
 and COPY everywhere else. So I knew exactly where to listen. The seven maps below all read the same
 way: the marked parts remade, the rest of the take kept.
 
-<span class="only-light"><img src="/img/posts/20261223/edit_maps.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/edit_maps-dark.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261218/edit_maps.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261218/edit_maps-dark.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span>
 
 Edits chain, too. The singer swallowed the last word of the new verse line, *'Cause the holiday
 is finally here for me*, so a second request on the same take asked for that line sung in full,
@@ -126,8 +126,8 @@ dreamy indie pop, a music box for the bedroom pop. The requests read like a note
 Verse, Pre-Chorus and first Chorus), add sleigh bells on the swing off-beats."
 
 <figure class="clips">
-  <div class="clip"><span>Before</span><audio controls preload="none" src="/img/posts/20261223/audio/bells-before.mp3"></audio></div>
-  <div class="clip"><span>After</span><audio controls preload="none" src="/img/posts/20261223/audio/bells-after.mp3"></audio></div>
+  <div class="clip"><span>Before</span><audio controls preload="none" src="/img/posts/20261218/audio/bells-before.mp3"></audio></div>
+  <div class="clip"><span>After</span><audio controls preload="none" src="/img/posts/20261218/audio/bells-after.mp3"></audio></div>
   <figcaption>"Pizza Christmas", the first 15 seconds, before and after the swing sleigh bells.</figcaption>
 </figure>
 
@@ -156,7 +156,7 @@ of new music after it, and the song now runs 3:40 with the new verse in it. The 
 over to the new ending with no gap. The lyric fixes went in as their own edit afterwards.
 
 <figure class="clips">
-  <div class="clip"><span>Kept, then new</span><audio controls preload="none" src="/img/posts/20261223/audio/join.mp3"></audio></div>
+  <div class="clip"><span>Kept, then new</span><audio controls preload="none" src="/img/posts/20261218/audio/join.mp3"></audio></div>
   <figcaption>"Pizza Christmas", 2:04 to 2:24: the kept song up to 2:14, then the new ending.</figcaption>
 </figure>
 
@@ -170,7 +170,7 @@ wrote 18 new seconds, picked the original up from its 0:07 mark, and said so in 
 station sound now turns into the arpeggio with no gap.
 
 <figure class="clips">
-  <div class="clip"><span>New intro</span><audio controls preload="none" src="/img/posts/20261223/audio/intro-remake.mp3"></audio></div>
+  <div class="clip"><span>New intro</span><audio controls preload="none" src="/img/posts/20261218/audio/intro-remake.mp3"></audio></div>
   <figcaption>"Last Train Home": the re-made intro, from the station into the song.</figcaption>
 </figure>
 
@@ -181,8 +181,8 @@ between neighbors, got its last chorus re-made as a singalong: a whole street of
 stomping, clapping and whooping.
 
 <figure class="clips">
-  <div class="clip"><span>Duet</span><audio controls preload="none" src="/img/posts/20261223/audio/duet.mp3"></audio></div>
-  <div class="clip"><span>Singalong</span><audio controls preload="none" src="/img/posts/20261223/audio/singalong.mp3"></audio></div>
+  <div class="clip"><span>Duet</span><audio controls preload="none" src="/img/posts/20261218/audio/duet.mp3"></audio></div>
+  <div class="clip"><span>Singalong</span><audio controls preload="none" src="/img/posts/20261218/audio/singalong.mp3"></audio></div>
   <figcaption>The new duet voice in "Ugly Sweater" (from 1:51) and the neighbors joining "Lit For Christmas" (from 2:21).</figcaption>
 </figure>
 
@@ -212,7 +212,7 @@ song: same arrangement, tempo, key and structure, no vocals at all; the music bo
 melody." Cut down to 1:10, it closes the night.
 
 <figure class="clips">
-  <div class="clip"><span>Outro</span><audio controls preload="none" src="/img/posts/20261223/audio/musicbox.mp3"></audio></div>
+  <div class="clip"><span>Outro</span><audio controls preload="none" src="/img/posts/20261218/audio/musicbox.mp3"></audio></div>
   <figcaption>"Outro: Three AM Tape", the melody of track 8 on a music box.</figcaption>
 </figure>
 
