@@ -19,7 +19,8 @@ wide: true
     <p class="post-card-excerpt">{{ d.summary }}</p>
     <p class="demo-links">
       <a href="{{ d.path | relative_url }}">Open the demo {% include icon.html name="arrow-right" %}</a>
-      {%- if d.post %}<a href="{{ d.post | relative_url }}">How it was made</a>{% endif -%}
+      {%- assign live_post = site.posts | where: "url", d.post | first -%}
+      {%- if live_post %}<a href="{{ d.post | relative_url }}">How it was made</a>{% endif -%}
       {%- if d.repo %}<a href="{{ d.repo }}" target="_blank" rel="noopener">Code {% include icon.html name="arrow-up-right" %}</a>{% endif -%}
     </p>
   </div>

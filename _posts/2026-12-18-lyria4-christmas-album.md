@@ -1,0 +1,262 @@
+---
+title: "Twelve Edits of Christmas: An Album Made with Lyria 4"
+subtitle: "Ten songs, an intro and an outro, each finished by editing the take instead of rolling a new one: new lines, sleigh bells, a new verse, a duet and a crowd."
+description: "A twelve-track Christmas album made with Lyria 4, every track finished by editing it: fixed lines, genre-fit bells, a new verse, a duet. How each edit was asked."
+date: 2026-12-18 09:00:00 +0900
+image: /img/posts/20261218/cover.jpg
+thumb: /img/posts/20261218/thumb.jpg
+image_alt: "A print of a snowy apartment building at night with lit windows, each showing a small Christmas scene: a bell with a red bow, a cat on a sill, a couple in ugly sweaters, a model train, a video call."
+tags: [Gemini, Lyria, Music Generation]
+---
+[*Twelve Edits of Christmas*](https://bzantium.github.io/demos/lyria4-christmas-album/) is a
+Christmas album made with Google's music model Lyria 4: ten original songs, an intro and an outro,
+about 33 minutes in all, made for under five dollars of Lyria calls. The album page is one print of a snowy apartment building with twelve
+windows. Tap a window and it lights up, its song starts, and the window opens into a small moving
+scene with the lyrics running underneath.
+
+The genres run from funk pop and Motown soul to pop punk, 1980s synth pop, swing and stomping
+country, and every song is about a small Christmas moment: the last one out of the office on
+Christmas Eve, a Secret Santa gone wrong, a dinner that burned and a pizza that saved it. Lyria
+wrote the lyrics and sang them.
+
+What makes it more than twelve generations is that **no track is a first take**. My first takes
+were good songs, each with a line or a sound I wanted changed, and with most text-to-music models
+the only fix is to roll again and lose the take you liked. Lyria 4 can edit a song it made: you point at its earlier
+answer, say what to change, and it sends back the same song with that part redone, usually with a
+map of which seconds it remade. Every track on the album went through one to three such edits: lines
+rewritten, sleigh bells added, a new verse, a duet voice, a crowd joining the last chorus.
+
+I learned the edit API during early access and made the album on `lyria-4` right after launch,
+directing the genres, the stories and which lines to fix while coding agents wrote and ran the
+pipeline. The post follows the build one kind of edit at a time, each with a before and after you
+can play.
+
+**Start here.** [Open the album](https://bzantium.github.io/demos/lyria4-christmas-album/), press
+*Play the album*, or tap a window. Four edits worth hearing first:
+
+- **Window 10, "Pizza Christmas":** a horn break, a new verse and a big-band ending past the old
+  last chorus, then swing sleigh bells added to the finished take.
+- **Window 3, "Ugly Sweater":** a second voice that answers the first, from 1:51.
+- **Window 11, "Lit For Christmas":** the neighbors join the last chorus, from 2:21.
+- **Window 12, the outro:** track 8, "Three AM Tape", turned into a music box.
+
+## Ten songs from ten prompts
+
+Every song started from one short prompt with a theme, a style (genre, tempo, instruments, the
+kind of voice) and a request to write the lyrics. This is the one behind track 2, "Clocking Out":
+
+```text
+Theme: the only one left in the office on Christmas Eve, the printer humming, deciding to finally
+go home. Style: upbeat funk pop, 112 BPM, slap bass, sleigh bells on the backbeat, brass stabs,
+bright female vocal. Write original English lyrics yourself: natural, conversational, specific
+little details and a bit of wit, like a great modern pop songwriter; no quotes from or references
+to existing Christmas songs or carols. A short, catchy title hook repeated in the chorus. A
+complete song of about 3 minutes.
+```
+
+Each request took about 35 seconds and came back as a full song of around three minutes with a
+song sheet: the title, the sections, a line on how each section is arranged, and the lyrics. One
+prompt went out with no theme and no style at all, after a slip in my batch script, and Lyria wrote
+"Paper Crowns" on its own: paper crowns and an empty chair at the table. It stayed on the album
+as track 9, after one edit for two lines, soft chimes and a gentler ending.
+
+"Clocking Out" sang *Deck the halls,
+but before* in every chorus, a carol phrase I wanted out. A verse
+line stopped halfway: *'Cause time for the holiday is finally*. Track 7, "Christmas On Screen",
+had *A little bit of crypto, in my socks you don't even know*. I went through the sheets with an
+editor agent and made a list of lines to replace, and that list became the first round of edits.
+
+## Fix a line, keep the take
+
+An edit is one more request on the same conversation: the new request carries the earlier answer's
+id (`previous_interaction_id`), and Lyria works on that song. In Python (google-genai 3.9.0, the
+Interactions API on `v1beta`, `GEMINI_API_KEY` in the environment):
+
+```python
+import base64
+from google import genai
+
+client = genai.Client(http_options={"api_version": "v1beta"})
+first = client.interactions.create(model="lyria-4", input=open("song_prompt.txt").read())
+edit = client.interactions.create(model="lyria-4", input=open("edit_prompt.txt").read(),
+                                  previous_interaction_id=first.id)
+open("edit.mp3", "wb").write(base64.b64decode(edit.output_audio.data))
+print(edit.output_text)  # the song sheet, with the map of what changed
+```
+
+For "Clocking Out" the whole edit request was:
+
+```text
+Keep this exact song: same melody, arrangement, vocals, key and every other lyric. Change only two
+lyric lines and sing each new line on the melody of the line it replaces:
+1. In the first Verse, replace "'Cause time for the holiday is finally" with "'Cause the holiday
+   is finally here for me".
+2. In every Chorus, replace "Deck the halls, but before" with "Shut it down and out the door".
+```
+
+Back came the same singer and band, singing the new words on the old melody.
+
+<figure class="clips">
+  <div class="clip"><span>Before</span><audio controls preload="none" src="/img/posts/20261218/audio/lines-before.mp3"></audio></div>
+  <div class="clip"><span>After</span><audio controls preload="none" src="/img/posts/20261218/audio/lines-after.mp3"></audio></div>
+  <figcaption>"Clocking Out", 0:16 to 0:30, before and after the two-line edit.</figcaption>
+</figure>
+
+The song sheet that comes back with an edit starts with a map of what Lyria did, which it calls
+`chunk_mask`. It marks every second of the song with one of three labels: COPY (kept), EDIT
+(redone on top of the old material) or GENERATE (brand-new music).
+
+For this edit the map shows four EDIT spans, one around the verse line and one around each chorus,
+and COPY everywhere else. So I knew exactly where to listen. The seven maps below all read the same
+way: the marked parts remade, the rest of the take kept.
+
+<span class="only-light"><img src="/img/posts/20261218/edit_maps.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261218/edit_maps-dark.png" alt="Seven album edits on one time axis. Two lyric lines in Clocking Out remade four spans; Pizza Christmas kept its first 2:14 and got 1:26 of new music; Last Train Home got an 18-second new intro with the rest kept; the duet, the singalong, the piano bridge and the brass break each remade one section and kept the rest." loading="lazy"></span>
+
+Edits chain, too. The singer swallowed the last word of the new verse line, *'Cause the holiday
+is finally here for me*, so a second request on the same take asked for that line sung in full,
+swapped three more weak lines and added the sleigh bells; a third swapped the same chorus line
+where it comes back in the outro. Three edits, one take.
+
+## Christmas in every genre
+
+I wanted every song to sound like Christmas in its own genre, so each one got a Christmas sound
+that fits it, added by an edit: off-beat sleigh bells and a glockenspiel for the funk pop, tubular
+chimes for the Motown soul, FM bells for the synth pop, a celesta and a wordless choir for the
+dreamy indie pop, a music box for the bedroom pop. The requests read like a note to a session player: "From 0:00 to 1:07 only (the Intro, first
+Verse, Pre-Chorus and first Chorus), add sleigh bells on the swing off-beats."
+
+<figure class="clips">
+  <div class="clip"><span>Before</span><audio controls preload="none" src="/img/posts/20261218/audio/bells-before.mp3"></audio></div>
+  <div class="clip"><span>After</span><audio controls preload="none" src="/img/posts/20261218/audio/bells-after.mp3"></audio></div>
+  <figcaption>"Pizza Christmas", the first 15 seconds, before and after the swing sleigh bells.</figcaption>
+</figure>
+
+## A longer ending for "Pizza Christmas"
+
+"Pizza Christmas" is a three-minute swing number about a burned dinner and the pizza that saved it.
+It got a longer ending: a horn break, one more verse after dinner, and a last big-band chorus. That
+took three tries, and each taught me something about how to ask.
+
+The first request asked Lyria to replace the outro with a new verse. The song came back the same
+length with an ad-lib outro, and no new verse. The second asked for two lyric fixes and the new
+ending in one request; its map marked the whole song GENERATE, a different recording from start to
+finish. The third asked for one thing only, and said how long the song could get:
+
+```text
+Keep this song exactly as it is up to the end of the Bridge; nothing before the end of the Bridge
+changes. Re-make everything after the Bridge. The song may run longer than three minutes, about
+3:40 in total. After the Bridge: 1. A short horn break with sleigh bells. 2. A new sung verse,
+same swing groove, with exactly these words: ... 3. The Chorus once more, sung, ... full horn
+section and sleigh bells. 4. A short brassy big-band ending on a
+held chord.
+```
+
+The map came back as `COPY [0:00.0-2:14.3], GENERATE [2:14.3-3:40.0]`: the first 2:14 kept, 1:26
+of new music after it, and the song now runs 3:40 with the new verse in it. The kept part hands
+over to the new ending with no gap. The lyric fixes went in as their own edit afterwards.
+
+<figure class="clips">
+  <div class="clip"><span>Kept, then new</span><audio controls preload="none" src="/img/posts/20261218/audio/join.mp3"></audio></div>
+  <figcaption>"Pizza Christmas", 2:04 to 2:24: the kept song up to 2:14, then the new ending.</figcaption>
+</figure>
+
+## A new intro, a duet and a singalong
+
+"Last Train Home" is 1980s synth pop about running for the last train on Christmas Eve, and it
+wanted to open in the station. My first request added a 12-second intro before 0:00: train
+sounds, a station chime, then the song. That intro faded out just before the song came in, so I asked
+instead to re-make the song's own intro, "up to the first sung line, and make it longer". Lyria
+wrote 18 new seconds, picked the original up from its 0:07 mark, and said so in the map. The
+station sound now turns into the arpeggio with no gap.
+
+<figure class="clips">
+  <div class="clip"><span>New intro</span><audio controls preload="none" src="/img/posts/20261218/audio/intro-remake.mp3"></audio></div>
+  <figcaption>"Last Train Home": the re-made intro, from the station into the song.</figcaption>
+</figure>
+
+New voices went in like this too. "Ugly Sweater", a Motown song about meeting someone at an ugly
+sweater party, got a female soul singer who answers the lead in the bridge and the last chorus and
+joins him on the final line. "Lit For Christmas", a country song about a Christmas lights war
+between neighbors, got its last chorus re-made as a singalong: a whole street of neighbors
+stomping, clapping and whooping.
+
+<figure class="clips">
+  <div class="clip"><span>Duet</span><audio controls preload="none" src="/img/posts/20261218/audio/duet.mp3"></audio></div>
+  <div class="clip"><span>Singalong</span><audio controls preload="none" src="/img/posts/20261218/audio/singalong.mp3"></audio></div>
+  <figcaption>The new duet voice in "Ugly Sweater" (from 1:51) and the neighbors joining "Lit For Christmas" (from 2:21).</figcaption>
+</figure>
+
+In the same way the guitar break in "Secret Santa" became a brass section, and the bridge of
+"Falling Snow" dropped to piano and voice.
+
+One edit changed a whole song instead of one section. "Christmas On Screen" started as a slow R&B
+ballad, and one line, "re-arrange this same song as an upbeat UK garage remix", turned it into a
+garage track with the same lyrics and tune; a later edit swapped its crypto line for *Got a little
+something hidden in your stocking toe*.
+
+## A bell riff and a music box
+
+The album opens and closes with two pieces that aren't songs.
+
+The intro, "Holiday Bells", started outside Lyria: a short bell riff made in code, sent as an audio
+part next to the text of the request "arrange a one-minute instrumental Christmas pop overture around this bell riff". Lyria
+kept the riff and built strings, sleigh bells and a warm bass around it. Two more edits re-made
+everything after the riff as a bigger build, then re-made just the first 16 seconds so the bells
+never sound bare. That last request, "Re-make only 0:00 to 0:16 and keep everything after 0:16
+completely unchanged", came back with exactly `GENERATE [0:00.0-0:16.0]` and the rest as COPY.
+Two short cuts at bar lines tightened it to 1:09, and it runs straight into track 2.
+
+The outro comes from track 8, "Three AM Tape", a whispery bedroom pop song about wrapping presents
+at 3 a.m. One request turned it into a music box: "Make the instrumental version of this exact
+song: same arrangement, tempo, key and structure, no vocals at all; the music box carries the vocal
+melody." Cut down to 1:10, it closes the night.
+
+<figure class="clips">
+  <div class="clip"><span>Outro</span><audio controls preload="none" src="/img/posts/20261218/audio/musicbox.mp3"></audio></div>
+  <figcaption>"Outro: Three AM Tape", the melody of track 8 on a music box.</figcaption>
+</figure>
+
+## Three tips for edits that land
+
+**Name the place.** Give the seconds ("From 0:00 to 1:07 only") or the sections ("in every
+Chorus", "only the Bridge"), and say what stays ("Keep this exact song: same melody, arrangement,
+vocals, key and every other lyric"). Lyria then usually returns a map that lines up with
+what you named: "Re-make only 0:00 to 0:16" came back as GENERATE 0:00 to 0:16 and COPY after.
+
+**Split big changes.** Two lyric fixes inside the kept part plus a new ending, in one request, came
+back with every second marked GENERATE; the new ending alone came back as "first 2:14 kept, the
+rest new", and the fixes went in as their own edit. If an edit comes back remade end to end, split
+it and chain the pieces, each on the previous answer.
+
+**Re-make the intro, don't prepend.** Asking Lyria to re-make the song's own intro, longer, gives
+a new opening that flows into the old song.
+
+## The album page
+
+The [album page](https://bzantium.github.io/demos/lyria4-christmas-album/) is built with two more
+Gemini models.
+[Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/)
+drew the building as a three-ink print, in a closed and an open version that line up, so each
+window can light up on its own, plus a scene for every song, with a ginger cat that keeps turning
+up. Gemini Omni Flash turned each scene into a short, silent loop.
+
+<figure class="photo">
+  <video class="anim" data-anim muted loop playsinline preload="none" style="max-width: 640px" poster="/demos/lyria4-christmas-album/img/scene-05.jpg" aria-label="A print-style night scene for Last Train Home: on a snowy elevated platform a man in a red scarf steps into a lit train with open doors, a ginger cat watches from a bench, and snow falls past a street lamp."><source src="/demos/lyria4-christmas-album/video/05.mp4" type="video/mp4"></video>
+  <figcaption>Window 5, "Last Train Home", as it plays on the page.</figcaption>
+</figure>
+
+Play the album from the top and it walks from window to window; when all twelve are lit, the
+building wishes you a merry Christmas. It works on a phone.
+
+## A song you keep working on
+
+Generate a take you like, then keep working on it: a new line, sleigh bells, a new verse, a second
+voice, a crowd for the last chorus. That is how all twelve tracks were finished, for under five dollars of Lyria calls. Twelve windows are lit and waiting on
+[the album page](https://bzantium.github.io/demos/lyria4-christmas-album/), and the code and every
+request are in [the repo](https://github.com/bzantium/lyria4-christmas-album#reproduce).
+
+## Further reading
+
+- [Music generation with the Gemini API](https://ai.google.dev/gemini-api/docs/music-generation)
+- [Nano Banana 3 brings precise creative control to your images](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/) (Google's launch post)
+- [A Gigapixel Day in Seoul](/posts/seoul-nano-banana-3/), the last showcase on this blog, made with Nano Banana 3

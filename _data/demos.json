@@ -1,5 +1,18 @@
 [
   {
+    "path": "/demos/lyria4-christmas-album/",
+    "title": "Twelve Edits of Christmas",
+    "date": "2026-12-18",
+    "image": "/demos/lyria4-christmas-album/img/og.jpg",
+    "summary": "A twelve-track Christmas album made with Lyria 4, every track finished by editing it. Tap a window on the snowy building to hear its song.",
+    "post": "/posts/lyria4-christmas-album/",
+    "repo": "https://github.com/bzantium/lyria4-christmas-album",
+    "tags": [
+      "Gemini",
+      "Lyria 4"
+    ]
+  },
+  {
     "path": "/demos/seoul-nano-banana-3/",
     "title": "A Day in Seoul",
     "title_ko": "서울의 하루",
@@ -8,6 +21,9 @@
     "summary": "Seoul from dawn to night in one zoomable handscroll, painted with Nano Banana 3. Follow Cheese the cat, or hunt for hidden Korean folk tales.",
     "post": "/posts/seoul-nano-banana-3/",
     "repo": "https://github.com/bzantium/seoul-nano-banana-3",
-    "tags": ["Gemini", "Nano Banana 3"]
+    "tags": [
+      "Gemini",
+      "Nano Banana 3"
+    ]
   }
 ]
