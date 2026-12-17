@@ -1,7 +1,7 @@
 ---
-title: "A Better Rain Map Finds More Landslides, Not Which Hillside"
-subtitle: "Swapping Google DeepMind's PARDIG for NASA's IMERG under one landslide model, on 24 Korean storms"
-description: "Same landslide model, one rain product swapped: PARDIG catches more Korean landslides than IMERG on every negative set, but inside a 50 km block neither ranks the failing 9 km cells much better than terrain alone."
+title: "Google's AI Rain Map Caught 64% of Korea's Landslide Areas, NASA's 46%"
+subtitle: "One landslide model, two rain maps, 24 Korean storms: Google DeepMind's PARDIG against NASA's IMERG with alerts on 1% of the map, plus a three-day WeatherNext 2 backtest"
+description: "With alerts on 1% of the map, one landslide model caught 64% of Korea's landslide cells on Google DeepMind's PARDIG rain, 46% on NASA's IMERG, over 24 storms."
 date: 2026-12-23 15:00:00 +0900
 image: /img/posts/20261223/cover.png
 thumb: /img/posts/20261223/thumb.jpg
@@ -23,13 +23,20 @@ rain, and count how many real Korean landslides each version catches. I had open
 accelerator, and no open Korean landslide inventory with real positions, so the test had to work
 within all three.
 
-The difference survives. On the same model and features, PARDIG catches more Korean landslides than IMERG against
-every set of non-landslide days I tested and on every metric; at one alert budget against the
-easiest set it is still ahead, but within noise. Across a storm, the better map also points at
-the right area; inside a 50 km block, neither ranks the failing 9 km cells much better than
-terrain alone. The
-rest of the post is how I built the test from damage records, what the swap moved, and the scale
-at which it stops mattering.
+The difference survives, and by a lot. With alerts allowed on only 1% of the map, the model
+caught 64% of the 9 km cells where landslides were recorded when it read PARDIG's rain, and 46%
+when it read IMERG's, on storms it never saw in training. PARDIG stays ahead against every set of
+non-landslide days I tested, and across a storm it points at the part where slopes failed. A
+backtest on 2022 adds a forecast: Google DeepMind's WeatherNext 2, three days ahead, ranked that
+year's landslide cells nearly as well as the rain that fell. The rest of the post is how I built
+the test from damage records, what the swap moved, what the forecast kept, and the scale at which
+a rain map stops helping.
+
+> **TL;DR: PARDIG against IMERG under one landslide model, 24 Korean storms, 2021-2025**
+> - **Swap the rain, catch more landslides.** With alerts on 1% of cell-windows, 64.4% of landslide cell-windows caught on PARDIG against 46.0% on IMERG Final; PR-AUC 0.313 against 0.107.
+> - **It holds on harder tests:** wetter non-landslide weeks, IMERG Early, and LHASA's unfitted rule. The one gap within noise is the 2% budget against IMERG Final.
+> - **Three days ahead (backtest, 2022, six storms):** ranking cells inside each storm, WeatherNext 2 reaches AUC 0.830 against 0.867 for observed rain and 0.719 for ECMWF ENS.
+> - **The right part of the storm, not the hillside:** inside a 50 km block, neither rain map ranks the failing 9 km cells much better than terrain alone.
 
 ## 5,118 records, 24 storms
 
@@ -145,6 +152,27 @@ suggests both costs are real. On one storm day with true positions, PARDIG's one
 the ten slide cells from distant cells with an AUC of 0.95, but from their neighbours in the same
 block only 0.79. One day and ten cells can't say which cost is larger.
 
+## Three days before the rain
+
+Everything so far reads rain that has already fallen. A warning wants it days earlier, so I ran
+one historical backtest on Google DeepMind's [WeatherNext 2](https://deepmind.google/science/weathernext/)
+forecasts. Their open archive covers 2022 only, which holds six of my 24 storms. For each storm I
+ranked the cells by one day of forecast rain (the ensemble mean, with no model on top), issued
+one, two or three days ahead, and scored the same AUC inside the storm as above, averaging the
+storms with each weighted by its landslide cells (131 in all). ECMWF's ensemble forecast, ENS, is the reference, and the observed
+rain is PARDIG's.
+
+<span class="only-light"><img src="/img/posts/20261223/lead-time.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. WeatherNext 2 three days ahead stays close to observed rain." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/lead-time-dark.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. WeatherNext 2 three days ahead stays close to observed rain." loading="lazy"></span>
+
+Observed rain ranks the cells at 0.867. WeatherNext 2 gives 0.846, 0.825 and 0.830 at one, two
+and three days ahead; ENS gives 0.746, 0.721 and 0.719. Three days out, WeatherNext 2 still
+points at nearly the same cells as the rain that fell.
+
+Six storms is a small sample, and one of them, August 8-17, holds 82 of the 131 landslide cells.
+Weighted equally storm by storm, the two forecasts are level (0.727 and 0.732 one day ahead), so
+this is one storm's case study, not a ranking of forecasts. WeatherNext's real-time terms list
+Korea as restricted, so this is a backtest on the archive, not something that runs live here.
+
 ## Worth testing at 9 km, and what finer scale needs
 
 Four limits belong next to these numbers. I compared neither product with Korea's rain gauges,
@@ -160,8 +188,9 @@ commands to rerun every number are in [the repo](https://github.com/bzantium/kor
 At the scale it works on, the better rain map paid off: with the same model, on nearly every
 metric and negative set, it found more of the landslide cells and the parts of a storm where
 slopes failed. If you run a model like this on IMERG, PARDIG is worth testing as a drop-in input. I tested its
-archive; its live feed, in 15-minute frames about two hours old, is untested here.
-It won't tell you which hillside: a 9 km cell can't see one. Getting there needs what this test
+archive; its live feed, in 15-minute frames about two hours old, is untested here. The
+2022 backtest hints that the same ranking can come three days early from WeatherNext 2, a lead
+worth testing on more than one season. None of it will tell you which hillside: a 9 km cell can't see one. Getting there needs what this test
 didn't have: rain finer than a 9 km cell, a landslide inventory with real positions instead of
 damage records at village centers, and the static layers (soil depth, land cover, roads) that
 decide which slope goes first.
