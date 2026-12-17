@@ -205,17 +205,17 @@ by one person. The labels come
 from one dataset, and most from one of its three labeling vendors. The runs used the early-access endpoint (gemini-decision-2-eap) before
 launch; the released gemini-decision-2 may score a little differently.
 
-The shirt clip from the top tells the whole story in one place. At the bar, its real label
-passed with a doubt of 0.07. The wrong hand, the wrong object and the label from another moment
-all went to a person. "Pull shirt" passed at 0.24.
+Within those limits, the shirt clip from the top tells the whole story in one place. Its real
+label passed, the wrong hand, the wrong object and the label from another moment all went to a
+person, and "pull shirt" slipped through.
 
 That is what Decision 2 changes about the check I started with. It doesn't make the check
-unnecessary; it changes where my time goes. Instead of watching every clip, I start with the
-tenth it doubts, where two in three labels in my blind check were really wrong. And I know what
-it can't see: when the hands and the object are right, the verb is still mine to read. One
-question, about 100 labels you trust and a probability instead of a yes or no is all it takes to
-get there, and every clip and number in this post reruns from
-[the repo](https://github.com/bzantium/gemini-decision-2-label-review#reproduce).
+unnecessary; it changes where my time goes. Instead of watching every clip, I start with the one
+in eight it doubts, where about two in three labels in my small blind check were really wrong.
+And I know what it can't see: when the hands and the object are right, the verb is still mine to
+read. Setting it up takes one question and about 100 labels you trust (every clip and number
+here reruns from [the repo](https://github.com/bzantium/gemini-decision-2-label-review#reproduce));
+the rest of the pile still needs a person, just later.
 
 ## Further reading
 
