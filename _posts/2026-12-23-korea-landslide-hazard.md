@@ -29,7 +29,8 @@ on storms it never saw: its PR-AUC, a summary of how well it ranks rare events, 
 from 0.107 to 0.313. If a warning service may alert on only 2% of the map, the budget I fixed in
 advance, the gap is small and within noise; at a tighter 1% it is 64% of landslide cells caught
 against 46%. And in a 2022 backtest, Google DeepMind's WeatherNext 2 forecast pointed at nearly
-the same places three days early, a promising lead resting mostly on one August storm.
+the same places three days early; one August storm carries most of that, and storm by storm it
+is level with ECMWF's forecast.
 
 The rest of the post is the evidence in order: how I built the test from damage records, what the
 swap moved, the harder tests it holds up under, and what the forecast adds.
