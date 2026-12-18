@@ -136,7 +136,7 @@ gauges report within minutes. (I logged those delays from late October to mid-De
 outside the rainy season, so summer delays may differ.) Counted from when each source is
 actually available, the typical warning on the rises where it fired:
 
-| source | warning before the river's flood level, after its publishing delay |
+| source | warning, once published |
 |---|---:|
 | KMA gauges in the basin | **3.8 h** |
 | IMERG Early | 0.7 h |
