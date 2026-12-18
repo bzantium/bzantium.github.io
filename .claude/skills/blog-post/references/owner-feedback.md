@@ -31,6 +31,8 @@ How to keep it:
 | F9 | 2026-12-04, 2026-12-05 | "처음 보는 독자 3번 리뷰 거쳤어?", "다시 작성하고 나서 독자 3번 리뷰 진행해줘" | Three fresh-reader rounds on the rendered page before Gate B (or before saying a draft is done), each a new subagent, even when an earlier round already reads straight through. | always | candidate |
 | F10 | 2026-12-14 | "이제 표지에는 그냥 글자없이 가는게 더 좋을 것 같아. 메시지를 잘 드러내는 이미지로만 보여주는 게 더 깔끔해" | Covers carry no words at all: no message line, caption or labels (it replaces the old "one message line" rule). The picture alone states the idea; lettering only when it is part of a drawn object and needed to recognize it. | always | confirmed |
 | F11 | 2026-12-17 | "첫머리에 질문이 없을 수도 있지않나" (follow-up); "마지막 문단을 너무 허겁지겁 끝내는것 같은데... 뭔가 결론이 없이 나열만 하고 끝나는느낌?" (Decision 2 post) | The last paragraph concludes: it closes what the post set out to do, in a sentence the reader can carry away. That is the question or motive it opened with when there is one; otherwise the promise of the opening (for a showcase, what the thing adds up to or what the reader can now make; for a tutorial, what the reader can now do and where to go next). Not a replay of numbers, not a list, not only a pointer to the repo. "No slogan" (F4) is not a reason to end flat: a plain conclusion is neither. | always | confirmed |
+| F12 | 2026-12-16 | "포맷이 매 번 너무 똑같은거 아닌지? 'TL;DR:' 등? 뭔가 variation이 몇 가지 존재하면 좋을 것 같은데 글 주제와 흐름 맞게 선택되도록 하고", "한 5개에서 최대 10개 정도의 템플릿이 있으면 좋겠어. 그것도 충분히 검증된 애들로 조사해서 만들어줘", "TL;DR쪽 뿐만 아니라 전체 흐름 전개에 대한 템플릿 말한거야" | The summary block (and the line before "Further reading") and the whole flow of the post are picked from established templates (flows T1-T10, summary forms S1-S10, each with its source) by the post's style and material, and don't repeat what all of the last three posts used: `structure.md` "Flow templates" and "The summary block". | always | confirmed |
+| F13 | 2026-12-16 | "뭔가 더 임팩트있고 홍보하는 느낌으로 글을 써줬으면 좋겠어. 뭔가 비판적인 느낌보다는 저번 서울의 하루 글처럼", "구글 제품 홍보하는 느낌의 글이니까" | A post about something made with a new model is a showcase (`structure.md` style 9): upbeat, limits phrased as tips, verification in the repo, and every model that did a job named where it did it. | always (showcases) | confirmed |
 
 ## What the reviewers check
 
@@ -52,3 +54,9 @@ usual questions, and answer each in the revision summary:
   previous 2 covers.
 - **F10:** Cover: no words on it (no message line, caption or labels); does the picture alone
   give the idea?
+- **F12:** Which flow (T1-T10) and summary form (S1-S10) does the post use; is the flow the one all
+  of the last three posts used? Which summary form, does it fit the style and flow, and is it
+  different from the form all of the last three posts used? Does the line before "Further
+  reading" fit this post rather than repeat the usual repo sentence?
+- **F13:** In a showcase, does any section read as a critique of the model (a twist about what
+  broke, a list of failures) rather than a tip? Is each model or tool named where it did its job?
