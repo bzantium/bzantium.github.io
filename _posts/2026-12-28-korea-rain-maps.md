@@ -31,7 +31,8 @@ so those two years are the honest test: rain it has never seen, at gauges it was
 |---|---|---|
 | hourly rain history, 2016 on | **PARDIG NRT** | it catches the most rain hours at every intensity, in years it never trained on |
 | hourly rain history, 1999-2015 | **PARDIG LR** | the only PARDIG for those years; where it overlaps NRT it is nearly as good |
-| heavy rain, 10 mm/h and up | PARDIG, read as the wettest of the 3x3 cells around your point | it catches almost twice as many heavy hours that way |
+| to know whether it poured nearby (10 mm/h and up) | PARDIG, read as the wettest of the 3x3 cells around your point | it catches almost twice as many heavy hours that way, at the price of more false alarms |
+| summer or event rain totals | **IMERG Final** | PARDIG's totals run about a quarter below the gauges'; IMERG Final's are within about 10% |
 | a warning that a river is rising | a real-time gauge in the basin | the maps see the rain as early as the gauges do, but arrive about five hours later |
 
 The rest of the post is the evidence for each row: what the four maps are, how often each one
@@ -39,7 +40,7 @@ sees rain, how hard it thinks it is raining, and what that buys a river watcher.
 
 ## Four rain maps and 639 gauges
 
-The four maps are all free, global and hourly or finer, and each is built differently.
+The four maps (PARDIG NRT, IMERG Early, IMERG Final and ERA5) are all free, global and hourly or finer, and each is built differently.
 
 - **PARDIG NRT** (Google DeepMind) is an AI model that reads geostationary satellite images
   (Google's SatWeave mosaic, 11 channels) and ECMWF's HRES weather analysis and outputs a rain
@@ -70,11 +71,10 @@ and correct "no rain" hours don't count, so a dry summer can't flatter a map.
 
 ## PARDIG catches the most rain hours
 
-At 1 mm/h, the line between a dry hour and a real shower, PARDIG NRT scores 0.55 in 2024-2025.
-IMERG Final, the best of the rest, scores 0.38; ERA5 0.35 and IMERG Early 0.33. That gap, 0.16
-over IMERG Final, has an interval of 0.15-0.18, so it is not a lucky summer. It is close to the
-gap the PARDIG paper found against Japan's radar (0.51 against 0.37), here on another country's
-gauges.
+At the line between a dry hour and a real shower, 1 mm/h, PARDIG gets far more of the rain hours
+right than any other map, and in years it never trained on: 0.55 against 0.38 for IMERG Final,
+the best of the rest, with the interval nowhere near zero. That is close to the gap the PARDIG
+paper found against Japan's radar (0.51 against 0.37), now on another country's gauges.
 
 <span class="only-light"><img src="/img/posts/20261228/csi_by_intensity.png" alt="Lines of CSI against rain intensity at 639 KMA gauges in 2024-2025: PARDIG NRT is highest at every intensity (0.55 at 1 mm/h, 0.21 at 10 mm/h, 0.13 at 30 mm/h), IMERG Final next (0.38, 0.16, 0.02), then IMERG Early and ERA5; one gauge predicting another in the same cell reaches 0.66 at 1 mm/h." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261228/csi_by_intensity-dark.png" alt="Lines of CSI against rain intensity at 639 KMA gauges in 2024-2025: PARDIG NRT is highest at every intensity (0.55 at 1 mm/h, 0.21 at 10 mm/h, 0.13 at 30 mm/h), IMERG Final next (0.38, 0.16, 0.02), then IMERG Early and ERA5; one gauge predicting another in the same cell reaches 0.66 at 1 mm/h." loading="lazy"></span>
 
@@ -105,8 +105,9 @@ PARDIG draws the band of heavy rain right where the darkest gauges are. Its cell
 downpour is often a few kilometres across, so the peak lands in a neighbouring cell or spreads
 thin. Reading the wettest of the 3x3 cells around a point gives that peak back: over 2024-2025,
 it lets PARDIG catch almost twice as many of the hours with 10 mm or more at a gauge (from 24% to
-44%), and it raises PARDIG's score at 10 mm/h from 0.21 to 0.28. It is a habit for heavy rain only:
-at 1 mm/h it adds false alarms, so for ordinary rain keep the cell.
+44%), and it raises PARDIG's score at 10 mm/h from 0.21 to 0.28. The price is more false alarms
+and a value that overstates the rain at your exact point, so use it to ask "did it pour
+nearby?", and keep the cell for amounts and for ordinary rain.
 
 Every map reads a downpour low, and PARDIG the least. Part of that is the cell, not the map: I
 compared each gauge with the average of the other gauges in its own cell, which is what a perfect
@@ -114,9 +115,10 @@ compared each gauge with the average of the other gauges in its own cell, which 
 
 <span class="only-light"><img src="/img/posts/20261228/heavy_ratio.png" alt="Bars of the median gauge-to-map ratio in hours with at least 30 mm/h at a gauge, 2024-2025: PARDIG NRT 3.1x, IMERG Final 4.7x, IMERG Early 7.1x, ERA5 19x; a perfect 10 km map would still read 1.3x." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261228/heavy_ratio-dark.png" alt="Bars of the median gauge-to-map ratio in hours with at least 30 mm/h at a gauge, 2024-2025: PARDIG NRT 3.1x, IMERG Final 4.7x, IMERG Early 7.1x, ERA5 19x; a perfect 10 km map would still read 1.3x." loading="lazy"></span>
 
-These are the hours a gauge picked out as heavy, so they include the downpours a map put a cell
-away. The other way round, when PARDIG itself shows 30 mm/h, the gauges in that cell typically
-caught a little less. So PARDIG's heavy cells are real; what it misses is where some of them fall.
+These are the hours a gauge picked out as heavy, so they include downpours a map put a cell away;
+the 3x3 habit closes a bit over half of PARDIG's gap to the 1.3x floor. The rest is PARDIG
+reading heavy rain light, and over a whole summer its totals come out about a quarter below the
+gauges', which is why the table above sends totals to IMERG Final.
 
 ## A river rise, seen from orbit
 
@@ -128,8 +130,9 @@ three hours, tuned so every source fires about equally often (details in the rep
 is how long before the river crossed its level the alarm went off.
 
 The maps see the rain in time. PARDIG's and IMERG Early's alarms came a median 5 h before the
-river's level, and the KMA gauges' 4 h. Rise by rise, PARDIG and IMERG Early were level (0 h
-apart, interval -1 to +1 h): they see the same rain at the same moment.
+river's level, and the KMA gauges' 4 h. On the rises where both maps fired, PARDIG and IMERG
+Early were level (0 h apart, interval -1 to +1 h): they see the same rain at the same moment.
+PARDIG fired on more of the rises (87% against 73%).
 
 What they lose is the wait to be published. I logged when every hour of PARDIG and IMERG Early
 appeared on their servers from late October to mid-December 2026 (outside the rainy season, so
@@ -143,9 +146,8 @@ minutes. With those delays counted:
 | IMERG Early | 0.7 h |
 | PARDIG NRT | 0.5 h |
 
-That is the river clause of this post in one table: PARDIG and IMERG Early see a rise equally,
-PARDIG is published about an hour later, and a gauge on the ground stays hours ahead. For flood
-warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
+After the delay, the gauges still gave some warning on about three rises in four, either map on
+fewer than half. So for flood warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
 score). A global map earns its place where there is no gauge to read, and in history.
 
 ## Ten years at one gauge in two seconds
@@ -188,13 +190,13 @@ print(hourly["2022-08-08 18:00":"2022-08-08 23:00"].round(1))
 
 On my desktop it printed `350,657 frames in 2.1 s` and 24.1 mm/h for the hour ending 21:00.
 
-## A better foundation than the landslide result
+## What the landslide result now stands on
 
 I started from a landslide result I couldn't fully explain and wanted to know whether PARDIG
 really sees Korean rain better, or only happened to help one model. The gauges answer it plainly:
 in two summers it never trained on, PARDIG caught more of the rain hours than NASA's best
-satellite map at every intensity, and when it poured it lost the least of the rain. That is a
-better foundation for the landslide result than the landslide result was for itself. It does not
+satellite map at every intensity, and when it poured it lost the least of the rain. So the
+landslide result now rests on rain checked at Korean gauges, not only on the model it improved. It does not
 replace a gauge on the ground, in amount or in time; it is the rain map to reach for wherever you
 can't read one, now or in the past.
 
