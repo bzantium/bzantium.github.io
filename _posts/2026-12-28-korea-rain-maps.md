@@ -17,7 +17,7 @@ do with whether its rain is right, and anyone who wants to use PARDIG for someth
 model, an insurance trigger, a flood app) needs the direct answer.
 
 South Korea is a good place to get it. The Korea Meteorological Administration (KMA) runs about
-700 rain gauges across the country, and reports each one's total for every hour. So
+700 rain gauges across the country (639 pass my quality checks), and reports each one's total for every hour. So
 I took the free global rain maps a developer would actually reach for, read each one at every
 gauge for every summer hour, and asked the question a user has: **which free rain map should I
 use for Korea, and how far can I trust it when it really pours?**
@@ -31,7 +31,7 @@ so those two years are the honest test: rain it has never seen, at gauges it was
 |---|---|---|
 | hourly rain history, 2016 on | **PARDIG NRT** (near-real-time) | it catches the most rain hours at every intensity, in years it never trained on |
 | hourly rain history, 1999-2015 | **PARDIG LR** (long-record) | the only PARDIG for those years; where it overlaps NRT it is nearly as good |
-| to know whether it poured nearby (10 mm/h and up) | PARDIG, read as the wettest of the 3x3 cells around your point | it catches almost twice as many heavy hours that way, at the price of more false alarms |
+| to know whether it poured nearby (10 mm/h and up) | PARDIG, read as the wettest of the 3x3 cells around your point | a downpour is often smaller than a cell; read this way it catches almost twice as many heavy hours, at the price of more false alarms |
 | summer or event rain totals | **IMERG Final** | PARDIG's totals run about a quarter below the gauges'; IMERG Final's are within about 10% |
 | a warning that a river is rising | a real-time gauge in the basin | the maps see the rain as early as the gauges do, but arrive about five hours later |
 
@@ -116,10 +116,9 @@ compared each gauge with the average of the other gauges in its own cell, which 
 <span class="only-light"><img src="/img/posts/20261228/heavy_ratio.png" alt="Bars of the median gauge-to-map ratio in hours with at least 30 mm/h at a gauge, 2024-2025: PARDIG NRT 3.1x, IMERG Final 4.7x, IMERG Early 7.1x, ERA5 19x; a perfect 10 km map would still read 1.3x." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261228/heavy_ratio-dark.png" alt="Bars of the median gauge-to-map ratio in hours with at least 30 mm/h at a gauge, 2024-2025: PARDIG NRT 3.1x, IMERG Final 4.7x, IMERG Early 7.1x, ERA5 19x; a perfect 10 km map would still read 1.3x." loading="lazy"></span>
 
 So in a hard downpour PARDIG typically shows about a third of what the gauge collects, and the
-others a fifth or less. These are the hours a gauge picked out as heavy, so they include downpours a map put a cell away;
-the 3x3 habit closes a bit over half of PARDIG's gap to the 1.3x floor. The rest is PARDIG
-reading heavy rain light, and over a whole summer its totals come out about a quarter below the
-gauges', which is why the table above sends totals to IMERG Final.
+others a fifth or less. Some of that is a downpour landing a cell away, which the 3x3 habit above recovers in part; the
+rest is PARDIG reading heavy rain light. Over a whole summer its totals come out about a quarter
+below the gauges', which is why the table above sends totals to IMERG Final.
 
 ## A river rise, seen from orbit
 
@@ -130,18 +129,12 @@ in the summers of 2024 and 2025. Each source gets a simple alarm, enough rain ov
 three hours, tuned so every source fires about equally often (details in the repo). The lead time
 is how long before the river crossed its level the alarm went off.
 
-In short: the maps see the rain as early as the gauges, but they are published about five hours
-late, and that wait eats almost all of the lead. Going by when the rain fell, the typical alarm from PARDIG or IMERG
-Early came 5 h before the river's level, a little earlier than the KMA gauges' 4 h, and on the
-rises where both maps fired they fired in the same hour. PARDIG fired on more of the rises (87%
-against 73%).
-
-What they lose is the wait to be published. I logged when every hour of PARDIG and IMERG Early
-appeared on their servers from late October to mid-December 2026 (outside the rainy season, so
-summer delays may differ). An IMERG Early hour lands a median 4.4 h after it ends and a PARDIG
-hour 5.4 h, so for the same hour PARDIG comes about one hour later. KMA's gauges report within
-minutes. With those delays counted, here is the typical (median) warning on the rises where each
-source fired:
+In short: the maps see the rain as early as the gauges (by when the rain fell, they even came
+an hour ahead), but they are published hours late, and that wait eats almost all of the lead. An
+IMERG Early hour lands on its server a median 4.4 h after it ends and a PARDIG hour 5.4 h, about an hour later; KMA's
+gauges report within minutes. (I logged those delays from late October to mid-December 2026,
+outside the rainy season, so summer delays may differ.) Counted from when each source is
+actually available, the typical warning on the rises where it fired:
 
 | source | warning before the river's flood level, after its publishing delay |
 |---|---:|
@@ -149,8 +142,9 @@ source fired:
 | IMERG Early | 0.7 h |
 | PARDIG NRT | 0.5 h |
 
-Counting every rise, after the delay the gauges still came before the river on about three rises
-in four, and either map on fewer than half. So for flood warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
+Over all 70 rises, the gauges gave any warning at all on about three in four, either map on
+fewer than half; where both maps fired, they typically fired in the same hour.
+So for flood warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
 score). A global map earns its place where there is no gauge to read, and in history.
 
 ## Ten years at one gauge in a few seconds
