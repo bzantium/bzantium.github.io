@@ -48,13 +48,14 @@ Keeping the ledger:
 | F5 | 2026-12-05 | (relayed, paraphrase: show reader findings even on approved wording) | SKILL.md step 5, pass 3 | always | confirmed |
 | F6 | 2026-12-05 | "글자보다는 이미지로", "표지 배경이 gemini-decision-judge/ 글이랑 색이 너무 똑같은데?", "아이디어가 너무 내가말한거에만 갇혀있는데" | `site.md` "Cover image": the idea, the candidates | always | confirmed |
 | F7 | 2026-12-03 | "산으로 가지 않게", "독자가 술술 읽으면서 주제에 맞게 내용이 들어오느냐" | `style.md` "Voice" and "Numbers and verification" | always | confirmed |
-| F8 | 2026-12-05 | "소개글도 고군분투 했다는 스토리텔링 위주로 ... torchtpu링크드인 글처럼", "처음에 훅이 있으면 좋을듯?" | Proposed: the LinkedIn intro is a short story with a hook (the struggle, then the turn), like the TorchTPU post's intro. `announce.md` "LinkedIn post" already has the hook and the story shape. | always | candidate |
-| F9 | 2026-12-04, 2026-12-05 | "처음 보는 독자 3번 리뷰 거쳤어?", "다시 작성하고 나서 독자 3번 리뷰 진행해줘" | Proposed: three fresh-reader rounds on the rendered page before Gate B (or before saying a draft is done), each a new subagent, even when an earlier round already reads straight through. As written, step 5, pass 3, stops at the first reader that reads straight through (at most 3). | always | candidate |
+| F8 | 2026-12-05, 2026-12-18 | "소개글도 고군분투 했다는 스토리텔링 위주로 ... torchtpu링크드인 글처럼", "처음에 훅이 있으면 좋을듯?" | `announce.md` "LinkedIn post": the hook, the struggle as a story | always | confirmed |
+| F9 | 2026-12-04, 2026-12-05, 2026-12-18 | "처음 보는 독자 3번 리뷰 거쳤어?", "다시 작성하고 나서 독자 3번 리뷰 진행해줘" | SKILL.md step 5, pass 3: three reader rounds | always | confirmed |
 | F10 | 2026-12-14 | "이제 표지에는 그냥 글자없이 가는게 더 좋을 것 같아. 메시지를 잘 드러내는 이미지로만 보여주는 게 더 깔끔해" | `site.md` "Cover image": no words | always | confirmed |
 | F11 | 2026-12-17 | "첫머리에 질문이 없을 수도 있지않나"; "마지막 문단을 너무 허겁지겁 끝내는것 같은데... 뭔가 결론이 없이 나열만 하고 끝나는느낌?" (Decision 2 post) | `structure.md` "Ending": the last paragraph | always | confirmed |
 | F12 | 2026-12-16 | "포맷이 매 번 너무 똑같은거 아닌지? 'TL;DR:' 등? 뭔가 variation이 몇 가지 존재하면 좋을 것 같은데 글 주제와 흐름 맞게 선택되도록 하고", "한 5개에서 최대 10개 정도의 템플릿이 있으면 좋겠어. 그것도 충분히 검증된 애들로 조사해서 만들어줘", "TL;DR쪽 뿐만 아니라 전체 흐름 전개에 대한 템플릿 말한거야" | `structure.md` "Flow templates" and "The summary block" | always | confirmed |
 | F13 | 2026-12-16 | "뭔가 더 임팩트있고 홍보하는 느낌으로 글을 써줬으면 좋겠어. 뭔가 비판적인 느낌보다는 저번 서울의 하루 글처럼", "구글 제품 홍보하는 느낌의 글이니까" | `structure.md` style 9, Showcase | always (showcases) | confirmed |
 | F14 | 2026-12-18 | "너무 숫자 나열하는 거나 단순 fact 나열은 피하라" | `style.md` "Argue, don't list" | always | confirmed |
+| F14-P | 2026-12-18 | (none: a proposal for F14, not the owner's words) | Proposed, for the owner to accept or drop: under "Argue, don't list", (1) say the point in words first, then the number that proves it; a number with no sentence saying what it shows is cut or goes to a table or the repo; (2) join facts with because, which means, so; a fact that moves no point is cut; (3) many numbers in one comparison become a table or figure with one sentence saying what to look at; (4) the test "can you say what the paragraph shows without its numbers? If not, it is a list", also as a pre-publish item; (5) the same rule named for the summary block, the ending and the LinkedIn intro. These were in the rule text from #115 to #117. | always | candidate |
 
 ## What the reviewers check
 

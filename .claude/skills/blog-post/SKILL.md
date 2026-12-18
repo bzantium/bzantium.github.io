@@ -47,6 +47,8 @@ Where the rules that most often cost a rewrite live:
 | Argue, don't list numbers or facts | `style.md` "Argue, don't list" |
 | The cover is a picture of the idea, with no words, unlike the last two covers | `site.md` "Cover image" |
 | A reviewer finding is never dropped because the wording was approved | step 5, pass 3, below |
+| Three fresh readers, each a new subagent, before a draft is done | step 5, pass 3, below |
+| The LinkedIn intro tells the struggle, opening on a hook | `announce.md` "LinkedIn post" |
 | Never rename a shared post's file; mark updates to a published post | `site.md` "File and URL" |
 
 ## Workflow
@@ -61,7 +63,7 @@ needs; publishing (step 8) only when the user asks for it.
 - [ ] 2. Guideline, then wait for the user
 - [ ] 3. Draft
 - [ ] 4. Figures
-- [ ] 5. Revise in three passes (structure and sources, sentences, fresh eyes)
+- [ ] 5. Revise in three passes (structure and sources, sentences, fresh eyes: three readers)
 - [ ] 6. Verify
 - [ ] 7. Preview
 - [ ] 8. Review and publish (merge only when the user says so)
@@ -113,11 +115,13 @@ needs; publishing (step 8) only when the user asks for it.
 
       Fix what blocks the reader, overstates, or pulls the post off its promise (cut before
       adding); don't add sections or material because a reviewer asked a question. Then rebuild
-      the preview and run a new *reader* (a fresh subagent, never the same one) on the revised
-      page; repeat until a reader says it reads straight through and its remembered point is the
-      promise, at most 3 readers. Tell the user what you left and why. A finding is never dropped
-      because the user approved that wording earlier (F5): bring it to the user with the finding,
-      a recommendation and the alternative wording, and let them decide.
+      the preview and run the next *reader*. A draft gets three reader rounds before it is called
+      done (in a `research-post` run, before Gate B), each a new subagent (never the same one) on
+      the page as revised after the round before, even when an earlier reader already read
+      straight through and remembered the promise (F9).
+      Tell the user what you left and why. A finding is never dropped because the user approved
+      that wording earlier (F5): bring it to the user with the finding, a recommendation and the
+      alternative wording, and let them decide.
 6. **Verify.** Run every code block, and the Try it yourself commands if there are any, as
    written (TPU commands on real hardware, or say in the post what wasn't run). Numbers match the
    results file; links resolve. When a `<!-- FINAL -->` number changes, recheck the claims on it.

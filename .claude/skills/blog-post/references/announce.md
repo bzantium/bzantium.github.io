@@ -12,9 +12,10 @@ post's job is to earn the click; the blog post carries the evidence.
   on a tension a reader can feel without context: a contradiction ("same model, same math, four
   times slower"), a surprise, or a question they have asked themselves. Never the title, a
   greeting, "I wrote a post about", or a version string.
-- **Tell it as a story, in order:** the situation (what I tried, on what, in words a
-  non-specialist follows), the turn (what I expected vs what happened, or the one thing that
-  explained it), where it ends up and why it matters to the reader.
+- **Tell the struggle as a story, in order (F8):** the situation (what I tried, on what, in words
+  a non-specialist follows), the wall and the turn (what I expected vs what happened, or the one
+  thing that explained it), where it ends up and why it matters to the reader. The example below
+  (the TorchTPU post's intro) is the model: a hook, then how the problem was worked through.
 - **Leave the ending to the post.** Name what was found without giving every answer away ("the
   rest came from small things almost nobody checks"), so the link is the way to finish the story.
 - **At most one number**, the one that makes the hook land. No lists of measurements, no tables,
