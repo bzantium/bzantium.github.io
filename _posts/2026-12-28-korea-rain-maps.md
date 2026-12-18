@@ -5,7 +5,7 @@ description: "At 639 Korean rain gauges in 2024-2025, Google DeepMind's PARDIG c
 date: 2026-12-28 09:00:00 +0900
 image: /img/posts/20261228/cover.png
 thumb: /img/posts/20261228/thumb.jpg
-image_alt: "Two tilted 3D grids of rain-map cells for the same storm hour over Seoul, each block as tall as the rain that map put in its cell, with small caps coloured by what the rain gauges there measured; on the left the blocks rise into a tall green and yellow peak, on the right they stay low and blue."
+image_alt: "Night aerial of Seoul and the Han River under a heavy summer storm, with rain veils over the distant city. AI-generated photo (Gemini); signs removed in code."
 tags: [PARDIG, Precipitation, Earth Observation]
 ---
 In my [last post](/posts/korea-landslide-hazard/) I swapped one rain map for another under a
