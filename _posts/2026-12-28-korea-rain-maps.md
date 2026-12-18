@@ -33,7 +33,7 @@ so those two years are the honest test: rain it has never seen, at gauges it was
 | hourly rain history, 1999-2015 | **PARDIG LR** (long-record) | the only PARDIG for those years; where it overlaps NRT it is nearly as good |
 | to know whether it poured nearby (10 mm/h and up) | PARDIG, read as the wettest of the 3x3 cells around your point | a downpour is often smaller than a cell; read this way it catches almost twice as many heavy hours, at the price of more false alarms |
 | summer or event rain totals | **IMERG Final** | PARDIG's totals run about a quarter below the gauges'; IMERG Final's are within about 10% |
-| a warning that a river is rising | a real-time gauge in the basin | the maps see the rain as early as the gauges do, but arrive about five hours later |
+| a warning that a river is rising | a real-time gauge in the basin | real-time gauges keep about 4 hours of warning; the maps, published hours late, give under an hour |
 
 The rest of the post is the evidence for each row: what the four maps are, how often each one
 sees rain, how hard it thinks it is raining, and what that buys a river watcher.
@@ -144,7 +144,8 @@ actually available, the typical warning on the rises where it fired:
 
 Over all 70 rises, the gauges gave any warning at all on about three in four, either map on
 fewer than half; where both maps fired, they typically fired in the same hour.
-So for flood warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
+Real-time gauges keep about 4 hours of warning; the maps give under an hour. So for flood
+warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
 score). A global map earns its place where there is no gauge to read, and in history.
 
 ## Ten years at one gauge in a few seconds
