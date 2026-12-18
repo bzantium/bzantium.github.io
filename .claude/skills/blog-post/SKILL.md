@@ -1,6 +1,6 @@
 ---
 name: blog-post
-description: Plans, writes, revises and publishes a post on bzantium.github.io (Jekyll, English body), and drafts the LinkedIn and X posts that announce it. Use when the user wants a new blog post, a draft from experiment results, notes or an event, a rewrite or restructure of an existing post, a new title, TL;DR or ending, figures or a cover for a post, a local preview, or the announcement text. Picks a narrative style from the material (investigation, optimization journey, explainer, comparison, benchmark report, claim and evidence, tutorial, postmortem) and holds the blog's style rules, front matter, cover rules, figure markup and publish flow.
+description: Plans, writes, revises and publishes a post on bzantium.github.io (Jekyll, English body), and drafts the LinkedIn and X posts that announce it. Use when the user wants a new blog post, a draft from experiment results, notes or an event, a rewrite or restructure of an existing post, a new title, TL;DR or ending, figures or a cover for a post, a local preview, or the announcement text. Picks a narrative style from the material (investigation, optimization journey, explainer, comparison, benchmark report, claim and evidence, tutorial, postmortem, showcase) and holds the blog's style rules, front matter, cover rules, figure markup and publish flow.
 ---
 
 # Writing a post for bzantium.github.io
@@ -13,7 +13,7 @@ The post's shape comes from its material, not from earlier posts. Read one or tw
 
 | Reference | Read it when |
 |---|---|
-| `references/structure.md` | Step 2: picking the narrative style, headings, opening and ending, Try it yourself, series, title, TL;DR |
+| `references/structure.md` | Step 2: picking the narrative style, headings, opening and ending, Try it yourself, series, title, the summary block (TL;DR and other forms) |
 | `references/style.md` | Steps 3 and 5: voice, sentences, numbers, tables, figures, code, what to leave out; the pre-publish checklist before step 8 |
 | `references/site.md` | Steps 4, 7, 8: front matter, tags, cover, figure/photo/animation markup, local preview, PR and merge |
 | `references/announce.md` | Step 9: the LinkedIn and X posts and replies to comments |
@@ -52,7 +52,7 @@ needs; publishing (step 8) only when the user asks for it.
    `dataviz` and use plotkit's colors and fonts. Cover, photos and animations: `site.md`.
 5. **Revise in three passes**, after the figures are in so captions and alt text are revised too.
    Keep the passes separate and tell the user in Korean, in a few lines, what each changed. For a
-   small edit (a title, TL;DR, ending, one paragraph), run only pass 1's claim check on the
+   small edit (a title, summary block, ending, one paragraph), run only pass 1's claim check on the
    changed text.
    1. **Structure and sources.** Does the draft keep the promise and follow the structure table,
       and does each section earn its place? Then check every claim, captions and alt text
@@ -63,7 +63,7 @@ needs; publishing (step 8) only when the user asks for it.
    2. **Paragraphs and sentences** against `style.md`.
    3. **Fresh eyes.** Two subagents with no other context. The *reader* gets the post as a
       reader meets it: the rendered page from the local preview (cover, title, description,
-      TL;DR, body, figures) and the guideline's Reader line, nothing else. It answers, in order:
+      summary block, body, figures) and the guideline's Reader line, nothing else. It answers, in order:
       (a) from the cover and title alone, what does it expect the post to claim, and would it
       click; (b) after reading, the one thing it remembers, and whether that is the promise;
       (c) where it got lost; (d) where it started skimming, and whether the story turned into a

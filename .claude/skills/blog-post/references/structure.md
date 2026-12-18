@@ -27,6 +27,7 @@ the product or evidence for a story.
 | **6. Claim and evidence** | An event, a talk, a period of work, an opinion from several sources | One idea, argued with evidence |
 | **7. Tutorial** | A task the reader wants to do, the steps and errors you hit | Working code and the way around each error |
 | **8. Postmortem** | Something that didn't work, or worked worse than expected | What to avoid, and why it failed |
+| **9. Showcase** | Something made with a new model or tool (an album, a painting, a game) and a demo page | The thing itself, how each part was made, and the urge to try it |
 
 One style is the spine; another may lend one section (a journey with one investigation section
 at its core, a comparison that opens with an explainer section). Never more than two. When two
@@ -67,9 +68,54 @@ tutorial; readers who want to understand want the investigation or explainer.
 8. **Postmortem:** what we expected and why it was reasonable → what we tried → what happened →
    why it failed → what we'd do differently → what still might work. Pitfall: an apology; state
    causes and evidence.
+9. **Showcase:** the thing and its demo link, with the models that made it → why I made it (F2)
+   → one section per part of the build, in the order it was made, each leaning on one feature of
+   the model and showing it (a clip, an image, a before and after) → practical tips that made it
+   work, phrased as what works → the demo page and the other tools behind it → a short "what's
+   still not right" (two or three items) → what this opens up. Upbeat and promotional: limits
+   become tips, measurements stay in the repo behind one "how I checked" line, and there is no
+   twist section about what broke. Model: [A Gigapixel Day in Seoul](/posts/seoul-nano-banana-3/).
+   Pitfall: turning into an investigation of the model's flaws, or a credits list with no build
+   story.
+
+## Flow templates: how the post unfolds
+
+The style says what the material is; the flow says in what order the reader meets it. Posts that
+all unfold the same way (hook, motive, TL;DR, one wall per section, what's left, repo line,
+further reading) read like one template, whatever their topics (owner feedback F12). Each flow
+below is an established structure, with its source. Pick one per post from the ones its style
+allows, then check the last three published posts' flows (recorded in their guidelines, or read
+their openings and headings): don't use the flow all three used. Record it in the guideline
+("Flow") with why.
+
+| # | flow | the order | fits styles | source |
+|---|---|---|---|---|
+| T1 | **Scene, nut graf, themes, circle kicker** | a concrete scene or moment → the nut graf: what this is about and why read on → body by theme → an ending that returns to the opening scene | 6, 9, 3 | the Wall Street Journal feature formula ([nut graph](https://en.wikipedia.org/wiki/Nut_graph); [Poynter](https://www.poynter.org/archive/2003/the-nut-graf-part-i/)) |
+| T2 | **And, But, Therefore** | context (and) → the wall (but) → what I did about it (therefore), repeated per section, each therefore leading to the next but | 2, 1, 8 | Randy Olson, *Houston, We Have a Narrative* ([NCSE](https://ncse.ngo/and-therefore-randy-olson-and-art-science-storytelling-part-1)) |
+| T3 | **SCQA, then the pyramid** | situation → complication → the question it raises → the answer → two to four supporting sections that don't overlap → what to do | 4, 6, 1 | Barbara Minto, *The Pyramid Principle* ([Monash guide](https://www.monash.edu/student-academic-success/excel-at-writing/how-to-write/business-paper-using-the-minto-approach)) |
+| T4 | **Inverted pyramid** | the result and what it means first → the most important details → background and the rest, so any cut from the bottom still leaves a whole post | 5, 4, 3 | news writing; NN/g ([inverted pyramid](https://www.nngroup.com/articles/inverted-pyramid/)) |
+| T5 | **Ki, seung, jeon, gyeol (기승전결)** | set up the thing → develop it → a turn that changes how you see it (a new angle, not a failure) → bring the parts together | 9, 3 | kishōtenketsu, from classical four-line poetry ([overview](https://en.wikipedia.org/wiki/Kish%C5%8Dtenketsu)) |
+| T6 | **IMRaD** | why this question → how it was measured, before any number → results by dimension → what explains them and what they don't cover | 5, 4 | the research-article norm ([JMLA study](https://pmc.ncbi.nlm.nih.gov/articles/PMC442179)) |
+| T7 | **AIDA** | attention (the thing at its best) → interest (how it works) → desire (what you could make with it) → action (try it, with the link and the first step) | 9 | E. St. Elmo Lewis's sales funnel ([AIDA](https://en.wikipedia.org/wiki/AIDA_(marketing))) |
+| T8 | **Learn by doing** | what you'll have → prerequisites → steps, each with what it should print → errors and fixes → next steps | 7 | Diátaxis tutorials ([diataxis.fr](https://diataxis.fr/start-here/)) |
+| T9 | **Blameless postmortem** | summary and impact → timeline → root causes → what went well, what went wrong, where we got lucky → action items | 8 | Google SRE ([postmortem culture](https://sre.google/sre-book/postmortem-culture/)) |
+| T10 | **Press release, then FAQ** | the launch as a short news story (what, for whom, a quote, how to start) → the questions readers will ask, answered | 9, 6 | Amazon Working Backwards ([Werner Vogels](https://www.allthingsdistributed.com/2006/11/working_backwards.html)) |
+
+Pairings that work: T1 with summary S3 or S7; T2 with S1 or S2; T3 with S3 or S6; T4 and T6 with
+S5; T5 and T7 with S7; T8 with S8; T9 with S10; T10 with S4 and S9.
+
+Rules for every flow:
+
+- The owner's standing rules hold in every flow: the motive in the author's own situation (F2),
+  the walls in the order they were hit when there are walls (F3), no lone hook line (F1), an ending
+  earned by the body (F4).
+- A flow decides the order, not the voice: a T9 postmortem still reads as a story, a T7 showcase
+  still has a build story in its interest part.
+- The arcs above are the default flow of each style; a different flow from the table is fine when
+  it fits the material better, and preferred when the last three posts all used the default.
 
 **Lengths** (prose only): investigation, journey 3,000-4,000 words; explainer, comparison
-2,500-3,500; benchmark report, claim and evidence, postmortem 1,500-2,500; tutorial as long as
+2,500-3,500; showcase 2,000-3,000; benchmark report, claim and evidence, postmortem 1,500-2,500; tutorial as long as
 the steps need. The core section is the longest and holds the main figure.
 
 ## Headings
@@ -91,8 +137,8 @@ Write each heading from what the section says:
   functional ones readers scan for: "Further reading", "Try it yourself". Published posts keep
   theirs. Parallel headings inside one post are fine.
 
-The TL;DR, the "three lessons" ending and the italic program line are tools, not a template: use
-the ones this post needs, in the form that fits it.
+The summary block, the "three lessons" ending and the italic program line are tools, not a template: use
+the ones this post needs, in the form that fits it ("The summary block" below).
 
 ## Opening and ending
 
@@ -103,14 +149,18 @@ Opening (drop what doesn't apply; a claim-and-evidence post opens with its own a
    lone line, with its numbers set up first (`owner-feedback.md` F1, F2).
 3. What I did (hardware, software, goal), then the turn if there is one.
 4. One sentence on how the post is laid out.
-5. TL;DR, when the reader can act on the result.
+5. The summary block, in the form that fits the post ("The summary block" below), or none.
 6. Optionally a short command block for readers who only want the recipe.
 
 Ending by style: transferable lessons (investigation, journey), a decision guide (comparison), a
 model summary (explainer), how to rerun and what the numbers don't cover (benchmark report),
 takeaways and where to start (claim and evidence), next steps (tutorial), what we'd do
 differently (postmortem). The close is earned by the body: no slogan, and no claim larger than
-the results show (`owner-feedback.md` F4). Then, as they apply:
+the results show (`owner-feedback.md` F4). Whatever the style, the last paragraph closes what the
+opening set up (its question or motive, or, for a showcase or tutorial with no question, its
+promise: what the thing adds up to, what the reader can now do), in a sentence the reader can
+carry away; a replay of numbers, a list or
+a bare repo pointer is not an ending (`owner-feedback.md` F11). Then, as they apply:
 
 - **What's left:** honest and specific. No other section ends on a list of unfinished ideas.
 - **Upstream:** a table of change → PR link.
@@ -134,7 +184,7 @@ have one when readers will apply it on hardware of that size; its first line say
 
 Split when the material holds two stories with their own question and reader: the guideline needs
 two promises, two styles fight to be the spine, the draft passes about 5,000 prose words, or one
-part's numbers are final and the other's aren't. Each part stands alone (its own setup and TL;DR,
+part's numbers are final and the other's aren't. Each part stands alone (its own setup and summary block,
 a one-line link to the other), with no "stay tuned" without a plan.
 
 ## Title, subtitle, description
@@ -146,9 +196,44 @@ a one-line link to the other), with no "stay tuned" without a plan.
 - **Description:** one sentence with the one or two concrete findings, about 160 characters.
 - Offer 3-4 candidates in different registers (finding, question, claim) and recommend one.
 
-## TL;DR
+## The summary block: pick a form
 
-Where the reader can act on the result, after the opening paragraphs, as a blockquote:
+Every post has at most one summary block after the opening paragraphs, but it is **not always a
+TL;DR**. Posts that all open with the same `> **TL;DR: ...**` box read like a template (owner
+feedback F12). The forms below are established ones, each from a source that uses or teaches it.
+Pick the form from the narrative style and the flow, then check the last three published posts
+(`grep -n -m1 -E "^> \*\*|^\*\*" _posts/<last three>`): don't use the form all three used unless
+the style below demands it. Record the choice and why in the guideline ("Summary form").
+
+| # | form | fits | shape | source |
+|---|---|---|---|---|
+| S1 | **TL;DR box** | optimization journey, recipe: the reader copies flags or numbers | blockquote, 3-5 bullets (below) | the common tech-blog convention; this blog's posts up to 2026-12 |
+| S2 | **Key takeaways** | investigation, lessons learned, a post with several transferable points | `**Key takeaways**` then 3-5 complete, self-standing sentences, each something to act on or think about, not a teaser | InfoQ article guidelines ([infoq.com/guidelines](https://www.infoq.com/guidelines/)) |
+| S3 | **Bottom line up front** | claim and evidence, explainer: one answer to a question the opening has already posed | one bold-led paragraph of 2-4 sentences (`**The short version:** ...`), no bullets; only after the problem is set up | BLUF, US Army Regulation 25-50 ([overview](https://en.wikipedia.org/wiki/BLUF_(communication))); Garner's caveat: problem first, then the answer |
+| S4 | **What's new / Why it matters** | a first look at a new model, release or API | two or three bold signposts, one or two sentences each: `**What's new:**`, `**Why it matters:**`, optional `**Go deeper:**` with links | Axios Smart Brevity ([axioshq.com/smart-brevity](https://www.axioshq.com/smart-brevity)) |
+| S5 | **Numbers at a glance** | benchmark report, comparison with 3-6 headline numbers | a small table (one row per option, the key column bold) and one sentence on how to read it | NN/g: summaries and bulleted highlights up top ([inverted pyramid](https://www.nngroup.com/articles/inverted-pyramid/)) |
+| S6 | **Decision rule** | comparison, "which should I use" | an `if you need ... / use ... / because ...` table early in the post, not only at the end | the decision-guide ending of this skill, moved up front |
+| S7 | **Start here** | showcase (style 9), build story, demo-first posts (an album, a painting, a game) | the demo itself (embed, image or link), then "what to try first": 3-4 things to open, play or look for, each a link or a moment | demo-first launch posts; lead with the artifact (inverted pyramid applied to a demo) |
+| S8 | **What you'll build** | tutorial | the end result (screenshot or output), then the steps as a numbered list that matches the headings | Diátaxis: tutorials teach by doing, the reader sees where they are going ([diataxis.fr](https://diataxis.fr/start-here/)) |
+| S9 | **Questions you might have** | showcase or launch post whose readers will ask the same few things (cost, license, can I use it) | no box up top; near the end, 3-6 bold questions, each answered in one or two sentences | Amazon Working Backwards PR/FAQ ([Working Backwards](https://www.allthingsdistributed.com/2006/11/working_backwards.html)) |
+| S10 | **None** | postmortem, short notes, a narrative that has to build up | the hook paragraph carries the point | inverted pyramid's limit: some stories need the buildup (Garner) |
+
+S9 is an ending form and can pair with S4 or S7 at the top; every other form is used alone.
+
+Rules for every form:
+
+- It sits after the hook and motive (F1, F2), never as the first lines.
+- It says the post's one point; bullets, rows or questions are things the reader can act on, look
+  at or ask.
+- A showcase never opens on a findings list: its summary is the thing to try, and the tips come in
+  the body.
+- The ending varies the same way: "Further reading" stays (readers scan for it), but the line
+  before it fits the post (a repo link for a benchmark, "made with" credits for a showcase, the
+  next step for a tutorial, S9 for a launch) instead of the same repo sentence every time.
+
+### TL;DR box
+
+When the reader copies flags or numbers:
 
 ```markdown
 > **TL;DR: <what, on what>**
@@ -158,5 +243,5 @@ Where the reader can act on the result, after the opening paragraphs, as a block
 ```
 
 Each bullet is something to copy: exact flags, caveats attached to the flag they limit, a PR link
-on any bullet that depends on an unreleased fix. An explainer's TL;DR states the model in three to
-five bullets; a postmortem that has to build up may have none.
+on any bullet that depends on an unreleased fix. An explainer that uses a box states the model in
+three to five bullets.
