@@ -204,8 +204,8 @@ in mind that in a hard downpour it shows about a third of what a gauge collects;
 when you need season totals; the wettest of nine PARDIG cells when you need to know whether
 it poured nearby; and a gauge on the ground whenever one is close enough to read.
 
-The next step is a forecast. Google's WeatherNext 3 has a rain head trained on PARDIG, which would
-turn "where it rained" into "where it will rain", and that is a separate post. The code, the
+The natural next question is a forecast. Google's WeatherNext 3 has a rain head trained on PARDIG,
+which turns "where it rained" into "where it will rain". The code, the
 gauge quality control and the commands to rerun every number are in
 [korea-rain-maps](https://github.com/bzantium/korea-rain-maps#reproduce).
 
