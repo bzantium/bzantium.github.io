@@ -44,60 +44,55 @@ file instead. It has no coordinates at all. It has an address down to the
 village (리) on 96% of the rows, and a column naming the declared disaster each record belongs
 to, such as "2023-07-09~07-19 호우" (heavy rain).
 
-So I placed each record at the center of its village. 4,928 of the 5,118 found a place, and the
-villages have a median radius of about 1.4 km. That is coarse for a hillside but small next to the
-grid the rain products share, cells of about 9 km. The disaster column gave something more
-useful than dates: 24 declared storm windows, from a single day to twelve days long. Those 24
-windows, not the 5,118 records, are the real sample. Two of them, July 2025 and July 2024, hold
-3,548 of the records, so every interval in this post comes from resampling whole storms, and
-they are wide.
+So I placed each record at the center of its village, which worked for 4,928 of them. A village is
+coarse for a hillside but small next to the cells of about 9 km that both rain products share, so
+the placement costs little at the scale this test works on. The disaster column gave something more
+useful than dates: 24 declared storm windows. Those storms, not the records, are the real sample,
+and two of them (July 2025 and July 2024) hold most of the records. That is why every interval in
+this post comes from resampling whole storms, and why the intervals are wide.
 
-The test itself fits in a paragraph. A cell-window is one 9 km cell over one window of days. A
-cell-window is positive if a landslide record falls in it during a declared storm, and negative
-otherwise. Negatives come from two places: the cells of each storm where no record fell, and 164
-three-day blocks from the June to September rainy seasons of 2021-2025 with no declared disaster.
-That makes 226,728 cell-windows, 744
-of them positive. For each one, a small gradient-boosted tree model sees eight rain features
-(the wettest day, the wettest three days, LHASA's seven-day antecedent rain index and the window
-total, each in millimetres and as a percentile of that cell's own rainy-season climate) plus
-terrain from a 30 m elevation model. The model is trained on some storms and scored on storms it
-never saw. Then I swap the rain product and do it again, with the same features, the same terrain
-and the same folds.
+The test itself fits in a paragraph. A cell-window is one 9 km cell over one window of days, and it
+is positive if a landslide record falls in it during a declared storm. Negatives are everything
+else: the cells of each storm where no record fell, plus three-day blocks from the rainy seasons of
+2021-2025 with no declared disaster, so landslides are rare, about one cell-window in 300. For each
+cell-window a small gradient-boosted tree model reads a handful of rain features (the wettest day,
+the wettest three days, LHASA's seven-day antecedent rain index, the window total) plus terrain.
+It is trained on some storms and scored on storms it never saw. Then I swap the rain product and
+do it again, with the same features, the same terrain and the same folds, so the rain is the only
+thing that changes.
 
 The score is the one a warning service lives with. If you may raise an alert on only 2% of
-cell-windows, what share of the landslide cell-windows falls inside your alerts? I call that detection
-at 2%, and report it at 1% and 5% too, along with PR-AUC, which sums up the whole ranking when
-positives are rare (here, one cell-window in 300). Every model is scored on storms it never saw
-in training, every interval is a 95% bootstrap over the 24 storms, and differences are on the 0
-to 1 scale the figures use (+0.18 is 18 more of every 100 landslide cell-windows caught). Every number traces to a
-result file on [the repo's results page](https://github.com/bzantium/korea-landslide-hazard/blob/main/docs/results.md).
+cell-windows, what share of the landslide cell-windows falls inside your alerts? I call that
+detection at 2%, and report it at 1% and 5% too. Alongside it I report PR-AUC, which sums up the
+whole ranking when positives are rare and needs no budget. Intervals are 95% bootstraps over the
+24 storms, and differences are on the 0 to 1 scale the figures use (+0.18 is 18 more of every 100
+landslide cell-windows caught). The full feature list and every number are on
+[the repo's results page](https://github.com/bzantium/korea-landslide-hazard/blob/main/docs/results.md).
 
 ## The swap catches more
 
 <span class="only-light"><img src="/img/posts/20261223/swap-detection.png" alt="PARDIG minus IMERG Final with the same landslide model, all non-event blocks as negatives, 95% interval over storms: detection at 1% +0.184 [+0.024, +0.506]; detection at 2% +0.062 [-0.020, +0.231]; detection at 5% +0.042 [+0.001, +0.119]; PR-AUC +0.205 [+0.052, +0.274]. Only detection at a 2% budget has an interval that includes zero." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/swap-detection-dark.png" alt="PARDIG minus IMERG Final with the same landslide model, all non-event blocks as negatives, 95% interval over storms: detection at 1% +0.184 [+0.024, +0.506]; detection at 2% +0.062 [-0.020, +0.231]; detection at 5% +0.042 [+0.001, +0.119]; PR-AUC +0.205 [+0.052, +0.274]. Only detection at a 2% budget has an interval that includes zero." loading="lazy"></span>
 
-With PARDIG under it, the model ranks landslides better on every measure. PR-AUC nearly triples,
-from 0.107 to 0.313, a gain of +0.205 [+0.052, +0.274] that stays well clear of zero, and it needs
-no alert budget at all. With a budget, the gain is largest where alerts are scarcest: flagging 1%
-of cell-windows, the model catches 64.4% of the landslide cell-windows against 46.0% with IMERG
-Final, +0.184 [+0.024, +0.506]. At 5% it is smaller, +0.042, because both products already catch
-more than 90%.
+With PARDIG under it, the same model ranks landslides better on every measure, and the figure
+shows each gain with its interval. The clearest is PR-AUC, the one that needs no budget: it nearly
+triples, from 0.107 to 0.313. Where alerts are scarcest the gain is largest, because that is where
+a better rain map decides which few cells get flagged: at a 1% budget the model catches 64% of the
+landslide cell-windows instead of 46%. At 5% both products already catch more than 90%, so there
+is little left to gain.
 
-At 2%, the budget I fixed as the headline before the run, it is 78.9% against 72.7%, +0.062
-[-0.020, +0.231]: ahead, but within noise. Against harder negatives, two sections down, that gap opens up.
+At 2%, the budget I fixed as the headline before the run, PARDIG is ahead (79% against 73%) but
+within noise. Against harder negatives, two sections down, that gap opens up.
 
 Two storms carrying most of the records could make all of this one storm's story. It isn't:
-dropping any one of the 24 storms from the scoring, or dealing the folds again with five other
-seeds, leaves every one of the four gains positive. The smallest, detection at 5% without the
-September 2022 typhoon, is +0.024.
+dropping any one of the 24 storms, or dealing the folds again with other seeds, leaves every one
+of the four gains positive.
 
-The better rain also points at the right part of a storm. Ranking all the cells of one storm, the
-ones that slid above the ones that didn't, PARDIG reaches an AUC (the chance that a random
-landslide cell ranks above a random quiet one; 0.5 is a coin flip) of 0.840 against 0.748 for
-IMERG Final, +0.092 [+0.039, +0.148], where terrain alone reaches 0.592. That is the right scale to
-ask of a 9 km rain map. Picking the one slope that fails inside a 50 km block is beyond either
-product (0.649 against 0.624): that takes soil, slope and real slide positions, which a rain map
-doesn't carry.
+The better rain also points at the right part of a storm. Ranking the cells of one storm, the ones
+that slid above the ones that didn't, PARDIG scores an AUC (the chance that a random landslide
+cell ranks above a random quiet one; 0.5 is a coin flip) of 0.84 against 0.75 for IMERG Final. That
+is the right scale to ask of a 9 km rain map. Picking the one slope that fails inside a 50 km block
+is beyond either product, because which slope goes depends on soil, slope and drainage, which a
+rain map doesn't carry.
 
 ## Harder negatives, the same answer
 
@@ -139,14 +134,14 @@ with each storm weighted by its landslide cells (131 in all).
 
 <span class="only-light"><img src="/img/posts/20261223/lead-time.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/lead-time-dark.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span>
 
-Observed rain ranks the cells at 0.867. WeatherNext 2 gives 0.846, 0.825 and 0.830 at one, two
-and three days ahead, so three days out it still points at nearly the same cells as the rain that
-fell. ENS gives 0.746, 0.721 and 0.719 (at three days, on five of the six storms).
+The figure's point is how flat the WeatherNext 2 line is. Three days out, it still ranks the cells
+almost as well as the rain that actually fell (0.83 against 0.87), so its forecast points at
+nearly the same places. ECMWF's ENS sits lower at every lead.
 
-Read it as a promising case study rather than a ranking of forecasts: one storm, August 8-17,
-holds 82 of the 131 landslide cells, and weighted equally storm by storm the two forecasts are
-level (0.727 and 0.732 one day ahead). It is also a backtest on the archive only: WeatherNext's
-real-time terms list Korea as restricted, so it doesn't run live here.
+Read it as a promising case study rather than a ranking of forecasts. One storm, August 8-17, holds
+most of the landslide cells (82 of 131), and when each storm counts equally the two forecasts are
+level. It is also a backtest on the archive only: WeatherNext's real-time terms list Korea as
+restricted, so it doesn't run live here.
 
 ## A drop-in for IMERG at 9 km
 
