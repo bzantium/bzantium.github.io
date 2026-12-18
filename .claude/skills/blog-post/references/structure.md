@@ -78,6 +78,42 @@ tutorial; readers who want to understand want the investigation or explainer.
    Pitfall: turning into an investigation of the model's flaws, or a credits list with no build
    story.
 
+## Flow templates: how the post unfolds
+
+The style says what the material is; the flow says in what order the reader meets it. Posts that
+all unfold the same way (hook, motive, TL;DR, one wall per section, what's left, repo line,
+further reading) read like one template, whatever their topics (owner feedback F12). Each flow
+below is an established structure, with its source. Pick one per post from the ones its style
+allows, then check the last three published posts' flows (recorded in their guidelines, or read
+their openings and headings): don't use the flow all three used. Record it in the guideline
+("Flow") with why.
+
+| # | flow | the order | fits styles | source |
+|---|---|---|---|---|
+| T1 | **Scene, nut graf, themes, circle kicker** | a concrete scene or moment → the nut graf: what this is about and why read on → body by theme → an ending that returns to the opening scene | 6, 9, 3 | the Wall Street Journal feature formula ([nut graph](https://en.wikipedia.org/wiki/Nut_graph); [Poynter](https://www.poynter.org/archive/2003/the-nut-graf-part-i/)) |
+| T2 | **And, But, Therefore** | context (and) → the wall (but) → what I did about it (therefore), repeated per section, each therefore leading to the next but | 2, 1, 8 | Randy Olson, *Houston, We Have a Narrative* ([NCSE](https://ncse.ngo/and-therefore-randy-olson-and-art-science-storytelling-part-1)) |
+| T3 | **SCQA, then the pyramid** | situation → complication → the question it raises → the answer → two to four supporting sections that don't overlap → what to do | 4, 6, 1 | Barbara Minto, *The Pyramid Principle* ([Monash guide](https://www.monash.edu/student-academic-success/excel-at-writing/how-to-write/business-paper-using-the-minto-approach)) |
+| T4 | **Inverted pyramid** | the result and what it means first → the most important details → background and the rest, so any cut from the bottom still leaves a whole post | 5, 4, 3 | news writing; NN/g ([inverted pyramid](https://www.nngroup.com/articles/inverted-pyramid/)) |
+| T5 | **Ki, seung, jeon, gyeol (기승전결)** | set up the thing → develop it → a turn that changes how you see it (a new angle, not a failure) → bring the parts together | 9, 3 | kishōtenketsu, from classical four-line poetry ([overview](https://en.wikipedia.org/wiki/Kish%C5%8Dtenketsu)) |
+| T6 | **IMRaD** | why this question → how it was measured, before any number → results by dimension → what explains them and what they don't cover | 5, 4 | the research-article norm ([JMLA study](https://pmc.ncbi.nlm.nih.gov/articles/PMC442179)) |
+| T7 | **AIDA** | attention (the thing at its best) → interest (how it works) → desire (what you could make with it) → action (try it, with the link and the first step) | 9 | E. St. Elmo Lewis's sales funnel ([AIDA](https://en.wikipedia.org/wiki/AIDA_(marketing))) |
+| T8 | **Learn by doing** | what you'll have → prerequisites → steps, each with what it should print → errors and fixes → next steps | 7 | Diátaxis tutorials ([diataxis.fr](https://diataxis.fr/start-here/)) |
+| T9 | **Blameless postmortem** | summary and impact → timeline → root causes → what went well, what went wrong, where we got lucky → action items | 8 | Google SRE ([postmortem culture](https://sre.google/sre-book/postmortem-culture/)) |
+| T10 | **Press release, then FAQ** | the launch as a short news story (what, for whom, a quote, how to start) → the questions readers will ask, answered | 9, 6 | Amazon Working Backwards ([Werner Vogels](https://www.allthingsdistributed.com/2006/11/working_backwards.html)) |
+
+Pairings that work: T1 with summary S3 or S7; T2 with S1 or S2; T3 with S3 or S6; T4 and T6 with
+S5; T5 and T7 with S7; T8 with S8; T9 with S10; T10 with S4 and S9.
+
+Rules for every flow:
+
+- The owner's standing rules hold in every flow: the motive in the author's own situation (F2),
+  the walls in the order they were hit when there are walls (F3), no lone hook line (F1), an ending
+  earned by the body (F4).
+- A flow decides the order, not the voice: a T9 postmortem still reads as a story, a T7 showcase
+  still has a build story in its interest part.
+- The arcs above are the default flow of each style; a different flow from the table is fine when
+  it fits the material better, and preferred when the last three posts all used the default.
+
 **Lengths** (prose only): investigation, journey 3,000-4,000 words; explainer, comparison
 2,500-3,500; showcase 2,000-3,000; benchmark report, claim and evidence, postmortem 1,500-2,500; tutorial as long as
 the steps need. The core section is the longest and holds the main figure.
