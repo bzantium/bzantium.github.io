@@ -1,6 +1,6 @@
 ---
 name: blog-post
-description: Plans, writes, revises and publishes a post on bzantium.github.io (Jekyll, English body), and drafts the LinkedIn and X posts that announce it. Use when the user wants a new blog post, a draft from experiment results, notes or an event, a rewrite or restructure of an existing post, a new title, TL;DR or ending, figures or a cover for a post, a local preview, or the announcement text. Picks a narrative style from the material (investigation, optimization journey, explainer, comparison, benchmark report, claim and evidence, tutorial, postmortem) and holds the blog's style rules, front matter, cover rules, figure markup and publish flow.
+description: Plans, writes, revises and publishes a post on bzantium.github.io (Jekyll, English body), and drafts the LinkedIn and X posts that announce it. Use when the user wants a new blog post, a draft from experiment results, notes or an event, a rewrite or restructure of an existing post, a new title, TL;DR or ending, figures or a cover for a post, a local preview, or the announcement text. Picks a narrative style from the material (investigation, optimization journey, explainer, comparison, benchmark report, claim and evidence, tutorial, postmortem, showcase) and holds the blog's style rules, front matter, cover rules, figure markup and publish flow.
 ---
 
 # Writing a post for bzantium.github.io

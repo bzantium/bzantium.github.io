@@ -27,6 +27,7 @@ the product or evidence for a story.
 | **6. Claim and evidence** | An event, a talk, a period of work, an opinion from several sources | One idea, argued with evidence |
 | **7. Tutorial** | A task the reader wants to do, the steps and errors you hit | Working code and the way around each error |
 | **8. Postmortem** | Something that didn't work, or worked worse than expected | What to avoid, and why it failed |
+| **9. Showcase** | Something made with a new model or tool (an album, a painting, a game) and a demo page | The thing itself, how each part was made, and the urge to try it |
 
 One style is the spine; another may lend one section (a journey with one investigation section
 at its core, a comparison that opens with an explainer section). Never more than two. When two
@@ -67,9 +68,18 @@ tutorial; readers who want to understand want the investigation or explainer.
 8. **Postmortem:** what we expected and why it was reasonable → what we tried → what happened →
    why it failed → what we'd do differently → what still might work. Pitfall: an apology; state
    causes and evidence.
+9. **Showcase:** the thing and its demo link, with the models that made it → why I made it (F2)
+   → one section per part of the build, in the order it was made, each leaning on one feature of
+   the model and showing it (a clip, an image, a before and after) → practical tips that made it
+   work, phrased as what works → the demo page and the other tools behind it → a short "what's
+   still not right" (two or three items) → what this opens up. Upbeat and promotional: limits
+   become tips, measurements stay in the repo behind one "how I checked" line, and there is no
+   twist section about what broke. Model: [A Gigapixel Day in Seoul](/posts/seoul-nano-banana-3/).
+   Pitfall: turning into an investigation of the model's flaws, or a credits list with no build
+   story.
 
 **Lengths** (prose only): investigation, journey 3,000-4,000 words; explainer, comparison
-2,500-3,500; benchmark report, claim and evidence, postmortem 1,500-2,500; tutorial as long as
+2,500-3,500; showcase 2,000-3,000; benchmark report, claim and evidence, postmortem 1,500-2,500; tutorial as long as
 the steps need. The core section is the longest and holds the main figure.
 
 ## Headings
@@ -167,7 +177,7 @@ the style below demands it. Record the choice and why in the guideline ("Summary
 | S4 | **What's new / Why it matters** | a first look at a new model, release or API | two or three bold signposts, one or two sentences each: `**What's new:**`, `**Why it matters:**`, optional `**Go deeper:**` with links | Axios Smart Brevity ([axioshq.com/smart-brevity](https://www.axioshq.com/smart-brevity)) |
 | S5 | **Numbers at a glance** | benchmark report, comparison with 3-6 headline numbers | a small table (one row per option, the key column bold) and one sentence on how to read it | NN/g: summaries and bulleted highlights up top ([inverted pyramid](https://www.nngroup.com/articles/inverted-pyramid/)) |
 | S6 | **Decision rule** | comparison, "which should I use" | an `if you need ... / use ... / because ...` table early in the post, not only at the end | the decision-guide ending of this skill, moved up front |
-| S7 | **Start here** | showcase, build story, demo-first posts (an album, a painting, a game) | the demo itself (embed, image or link), then "what to try first": 3-4 things to open, play or look for, each a link or a moment | demo-first launch posts; lead with the artifact (inverted pyramid applied to a demo) |
+| S7 | **Start here** | showcase (style 9), build story, demo-first posts (an album, a painting, a game) | the demo itself (embed, image or link), then "what to try first": 3-4 things to open, play or look for, each a link or a moment | demo-first launch posts; lead with the artifact (inverted pyramid applied to a demo) |
 | S8 | **What you'll build** | tutorial | the end result (screenshot or output), then the steps as a numbered list that matches the headings | Diátaxis: tutorials teach by doing, the reader sees where they are going ([diataxis.fr](https://diataxis.fr/start-here/)) |
 | S9 | **Questions you might have** | showcase or launch post whose readers will ask the same few things (cost, license, can I use it) | no box up top; near the end, 3-6 bold questions, each answered in one or two sentences | Amazon Working Backwards PR/FAQ ([Working Backwards](https://www.allthingsdistributed.com/2006/11/working_backwards.html)) |
 | S10 | **None** | postmortem, short notes, a narrative that has to build up | the hook paragraph carries the point | inverted pyramid's limit: some stories need the buildup (Garner) |
