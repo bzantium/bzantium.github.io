@@ -5,7 +5,7 @@ description: "One landslide model, rain swapped: Google DeepMind's PARDIG lifts 
 date: 2026-12-23 15:00:00 +0900
 image: /img/posts/20261223/cover.png
 thumb: /img/posts/20261223/thumb.jpg
-image_alt: "The same shaded mountain map twice. On the left a coarse rain grid lights three big cells, which hold only some of the orange landslide scars; on the right a fine grid follows a diagonal rain band and lights many small cells that hold more of the scars"
+image_alt: "The same shaded mountain map twice, cut into the same grid, with the same number of cells lit on each side. On the left the lit cells sit in smeared blobs, partly off the rain bands, and hold fewer of the orange landslide scars; on the right they follow the narrow rain bands and hold more"
 tags: [PARDIG, Precipitation, Landslides, Earth Observation]
 ---
 Between July 16 and 20, 2025, a run of heavy rain over South Korea left 2,599 landslide damage
@@ -134,11 +134,12 @@ WeatherNext 2's open archive covers 2022 only, so this uses the six storms of th
 by their landslide cells; that is why the observed rain scores a little differently here than over
 all 24 storms.
 
-<span class="only-light"><img src="/img/posts/20261223/lead-time.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/lead-time-dark.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20261223/lead-time.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719; at three days ENS covers five of the six storms, and on those five WeatherNext 2 gives 0.833. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261223/lead-time-dark.png" alt="AUC for ranking landslide cells inside each storm, pooled over the landslide cells of 2022's six storms. Observed rain: 0.867. WeatherNext 2 forecasts: 0.846, 0.825 and 0.830 at one, two and three days ahead. ECMWF ENS: 0.746, 0.721 and 0.719; at three days ENS covers five of the six storms, and on those five WeatherNext 2 gives 0.833. One storm holds most of the landslide cells; weighted equally per storm, the two forecasts are level." loading="lazy"></span>
 
 The figure's point is how flat the WeatherNext 2 line is. Three days out, it still ranks the cells
 almost as well as the rain that actually fell (0.83 against 0.87), so its forecast points at
-nearly the same places. ECMWF's ENS sits lower at every lead.
+nearly the same places. ECMWF's ENS sits lower at every lead, including on the five storms its
+three-day archive covers.
 
 Read it as a promising case study rather than a ranking of forecasts. One storm, August 8-17, holds
 most of the landslide cells (82 of 131), and when each storm counts equally the two forecasts are
