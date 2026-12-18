@@ -1,10 +1,24 @@
 # Site mechanics
 
+## Contents
+
+- File and URL (and editing a published post)
+- Front matter
+- Cover image
+- Photos
+- Charts and diagrams (light and dark)
+- Animations
+- Shareable preview
+- Local preview (macOS, Linux)
+- Branch, PR, merge
+
 ## File and URL
 
 - `_posts/YYYY-MM-DD-<slug>.md`. The URL is `/posts/<slug>/`, so the title can change after
-  sharing, but the file name cannot (add `redirect_from` if it must).
+  sharing, but never rename a shared post's file; if it is unavoidable, add `redirect_from`.
 - Images go in `img/posts/YYYYMMDD/` with descriptive names.
+- Editing a published post: `*Updated <Month Year>: ...*` at the top, and "Update:" on later
+  changes.
 
 ## Front matter
 
@@ -42,26 +56,28 @@ Other supported keys: `image_caption`, `toc: true`, `math: true`, `comments: tru
 event or a place may use a photo from it (processed as below); every other post gets a drawn cover.
 Draw one for a new post, or for an existing post only when the user asks.
 
-- **No words on the cover.** The title already sits next to the cover everywhere (above the post,
-  beside a card, under a LinkedIn or Slack preview), and the owner wants the picture alone to carry
-  the idea (`owner-feedback.md` F10). So the cover has no title, subtitle, blog name, message line,
-  caption or labels. The only lettering allowed is lettering that belongs to a drawn object and
-  that the object can't be recognized without (a word written on a prop, the face of a dial), at
-  most a word or two, and none is better. If the picture needs words to be understood, draw a
-  clearer picture.
-- **Draw the post's one idea** as a relation ("1 program against 438", "300 of 8,192 tokens do
-  work"): the real object in real proportions where it fits, one accent element carrying the
-  difference. Not the topic in general, not a chart screenshot, no third-party logos. When it looks
-  bare, draw a fuller picture rather than adding words.
+- **No words on the cover** (F10). The title already sits next to the cover everywhere (above the
+  post, beside a card, under a LinkedIn or Slack preview), and the owner wants the picture alone to
+  carry the idea. So the cover has no title, subtitle, blog name, message line, caption or labels.
+  The only lettering allowed is lettering that belongs to a drawn object and that the object can't
+  be recognized without (a word written on a prop, the face of a dial), at most a word or two, and
+  none is better. If the picture needs words to be understood, draw a clearer picture.
+- **Draw the post's one idea** (F6), a picture of the story's idea rather than a comparison of
+  numbers, as a relation ("1 program against 438", "300 of 8,192 tokens do work"): the real object
+  in real proportions where it fits, one accent element carrying the difference. Not the topic in
+  general, not a chart screenshot, no third-party logos. When it looks bare, draw a fuller picture
+  rather than adding words.
 - **Follow plotkit's Covers section** (the `plotkit` skill, v0.4.0 or later): the layouts in
-  `examples/covers.py`, picture ideas by kind of relation, the surfaces, composing without any text, and the checks (swap, title, picture, card, caption).
-- **Three candidates.** Write five or six one-line picture ideas, draw the three that differ most
-  in layout and surface, and don't reuse the latest post's layout or surface (check the home
-  page); the background color and palette also differ from the previous 2 posts' covers, and the
-  picture tells the story's idea rather than comparing numbers (`owner-feedback.md` F6). Show them on one `pk.contact_sheet(..., title="<the post's title>")`, which marks them A,
-  B, C and shows each as a card with the title under it; give one line per candidate and recommend
-  one. Also put the full-size candidates on a small page the user can open from their own
-  machine. Keep the unchosen ones in the same folder as the chosen one.
+  `examples/covers.py`, picture ideas by kind of relation, the surfaces, composing without any
+  text, and the checks (swap, title, picture, card, caption).
+- **Three candidates** (F6). Write five or six one-line picture ideas that go beyond the user's
+  first suggestion, draw the three that differ most in layout and surface, and don't reuse the
+  latest post's layout or surface (check the home page). The background color and palette differ
+  from the previous 2 posts' covers (look at them on the home page or in `img/posts/`). Show them
+  on one `pk.contact_sheet(..., title="<the post's title>")`, which marks them A, B, C and shows
+  each as a card with the title under it; give one line per candidate and recommend one. Also put
+  the full-size candidates on a small page the user can open from their own machine. Keep the
+  unchosen ones in the same folder as the chosen one.
 - Draw it with code: `analysis/cover.py` in the companion repo, or `scripts/posts/<slug>/cover.py`
   in the blog repo when there is none. One PNG, no dark pair (`image:` takes a single file).
   Balanced margins; keep the key element at least 8 units (80 px) from the edges, where cards may crop.
@@ -149,7 +165,7 @@ must not be read before launch.
 
 ## Local preview
 
-Port 4000. On this Mac, Homebrew Ruby 4 can't install the `github-pages` gem, so use a separate
+Port 4000. On macOS, Homebrew Ruby 4 can't install the `github-pages` gem, so use a separate
 Gemfile in the scratchpad:
 
 ```ruby

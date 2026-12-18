@@ -3,12 +3,31 @@
 Decide what story the material holds, pick the narrative style that tells it, then fill the
 style's arc with this post's own sections. Past posts show the voice, not a template.
 
-Good technical posts, whatever the style, have one question that carries the post, show where
-expectation and reality split (or another pull: a model that clicks, a decision the reader
-faces), explain the mechanism with a picture, keep the real dead ends, and use two or three
-decisive tables; everything else is a figure or one number in a sentence. Models of the voice:
-Horace He's [Making Deep Learning Go Brrrr](https://horace.io/brrr_intro.html) (explainer),
-Thinking Machines' [Defeating Nondeterminism](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)
+## Contents
+
+- What every post does
+- Pick the narrative style (styles 1-9 and their arcs)
+- Flow templates (T1-T10) and lengths
+- Headings
+- Opening
+- Ending, and when a post gets "Try it yourself"
+- One post or a series
+- Title, subtitle, description
+- The summary block (S1-S10) and the TL;DR box
+
+## What every post does
+
+- **A story, not a changelog.** One question carries the post; show where expectation and
+  reality split (or another pull: a model that clicks, a decision the reader faces), explain the
+  mechanism with a picture, and keep the real dead ends. Contributions are the ending, not the
+  headline.
+- **The struggle, told plainly** (F3). The walls come in the order they were hit, each with how it
+  was solved. Plain feelings, no melodrama, nothing invented: every event comes from the journal,
+  the logs or the owner.
+- **Two or three decisive tables;** everything else is a figure or one number in a sentence.
+
+Models of the voice: Horace He's [Making Deep Learning Go Brrrr](https://horace.io/brrr_intro.html)
+(explainer), Thinking Machines' [Defeating Nondeterminism](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)
 (investigation), PyTorch's [GPT, Fast](https://pytorch.org/blog/accelerating-generative-ai-2/)
 (optimization journey).
 
@@ -68,13 +87,14 @@ tutorial; readers who want to understand want the investigation or explainer.
 8. **Postmortem:** what we expected and why it was reasonable → what we tried → what happened →
    why it failed → what we'd do differently → what still might work. Pitfall: an apology; state
    causes and evidence.
-9. **Showcase:** the thing and its demo link, with the models that made it → why I made it (F2)
+9. **Showcase** (F13): the thing and its demo link, with the models that made it → why I made it (the motive, "Opening")
    → one section per part of the build, in the order it was made, each leaning on one feature of
    the model and showing it (a clip, an image, a before and after) → practical tips that made it
    work, phrased as what works → the demo page and the other tools behind it → a short "what's
    still not right" (two or three items) → what this opens up. Upbeat and promotional: limits
    become tips, measurements stay in the repo behind one "how I checked" line, and there is no
-   twist section about what broke. Model: [A Gigapixel Day in Seoul](/posts/seoul-nano-banana-3/).
+   twist section about what broke. Every model or tool is named where it did its job. Model:
+   [A Gigapixel Day in Seoul](/posts/seoul-nano-banana-3/).
    Pitfall: turning into an investigation of the model's flaws, or a credits list with no build
    story.
 
@@ -82,7 +102,7 @@ tutorial; readers who want to understand want the investigation or explainer.
 
 The style says what the material is; the flow says in what order the reader meets it. Posts that
 all unfold the same way (hook, motive, TL;DR, one wall per section, what's left, repo line,
-further reading) read like one template, whatever their topics (owner feedback F12). Each flow
+further reading) read like one template, whatever their topics (F12). Each flow
 below is an established structure, with its source. Pick one per post from the ones its style
 allows, then check the last three published posts' flows (recorded in their guidelines, or read
 their openings and headings): don't use the flow all three used. Record it in the guideline
@@ -106,9 +126,7 @@ S5; T5 and T7 with S7; T8 with S8; T9 with S10; T10 with S4 and S9.
 
 Rules for every flow:
 
-- The owner's standing rules hold in every flow: the motive in the author's own situation (F2),
-  the walls in the order they were hit when there are walls (F3), no lone hook line (F1), an ending
-  earned by the body (F4).
+- "What every post does", "Opening" and "Ending" hold in every flow.
 - A flow decides the order, not the voice: a T9 postmortem still reads as a story, a T7 showcase
   still has a build story in its interest part.
 - The arcs above are the default flow of each style; a different flow from the table is fine when
@@ -140,27 +158,40 @@ Write each heading from what the section says:
 The summary block, the "three lessons" ending and the italic program line are tools, not a template: use
 the ones this post needs, in the form that fits it ("The summary block" below).
 
-## Opening and ending
+## Opening
 
-Opening (drop what doesn't apply; a claim-and-evidence post opens with its own arc instead):
+Drop what doesn't apply; a claim-and-evidence post opens with its own arc instead.
 
 1. *An italic line* when the work belongs to a program, with a clause saying what the program is.
-2. The hook: what the thing is in plain terms, and the question, inside the narrative, never a
-   lone line, with its numbers set up first (`owner-feedback.md` F1, F2).
-3. What I did (hardware, software, goal), then the turn if there is one.
-4. One sentence on how the post is laid out.
-5. The summary block, in the form that fits the post ("The summary block" below), or none.
-6. Optionally a short command block for readers who only want the recipe.
+2. **The hook** (F1): what the thing is in plain terms, and the question. It sits inside the
+   narrative, never as a lone line at the top, and any number in it is set up first (what the
+   recipe needed, what I had) so the reader knows what it measures.
+3. **The motive** (F2), in the author's real situation: I wanted to reproduce X; I didn't have Y;
+   so I tried Z. Never abstract curiosity ("I wanted to know how much hardware it really needs"),
+   and only a motive the user stated.
+4. What I did (hardware, software, goal), then the turn if there is one.
+5. One sentence on how the post is laid out.
+6. The summary block, in the form that fits the post ("The summary block" below), or none.
+7. Optionally a short command block for readers who only want the recipe.
+
+## Ending
 
 Ending by style: transferable lessons (investigation, journey), a decision guide (comparison), a
 model summary (explainer), how to rerun and what the numbers don't cover (benchmark report),
 takeaways and where to start (claim and evidence), next steps (tutorial), what we'd do
-differently (postmortem). The close is earned by the body: no slogan, and no claim larger than
-the results show (`owner-feedback.md` F4). Whatever the style, the last paragraph closes what the
-opening set up (its question or motive, or, for a showcase or tutorial with no question, its
-promise: what the thing adds up to, what the reader can now do), in a sentence the reader can
-carry away; a replay of numbers, a list or
-a bare repo pointer is not an ending (`owner-feedback.md` F11). Then, as they apply:
+differently (postmortem).
+
+- **Earned by the body** (F4): no slogan, and no claim larger than the results show. If the body
+  says "most of the way", the close can't say the hardware was "optional". Check the last
+  paragraph and the last heading against the results section.
+- **The last paragraph concludes** (F11): it closes what the post set out to do, in a sentence the
+  reader can carry away. That is the question or motive it opened with when there is one;
+  otherwise the opening's promise (for a showcase, what the thing adds up to or what the reader
+  can now make; for a tutorial, what the reader can now do and where to go next). A replay of
+  numbers, a list or a bare repo pointer is not an ending, and "no slogan" is not a reason to end
+  flat: a plain conclusion is neither.
+
+Then, as they apply:
 
 - **What's left:** honest and specific. No other section ends on a list of unfinished ideas.
 - **Upstream:** a table of change → PR link.
@@ -199,15 +230,14 @@ a one-line link to the other), with no "stay tuned" without a plan.
 ## The summary block: pick a form
 
 Every post has at most one summary block after the opening paragraphs, but it is **not always a
-TL;DR**. Posts that all open with the same `> **TL;DR: ...**` box read like a template (owner
-feedback F12). The forms below are established ones, each from a source that uses or teaches it.
+TL;DR**. Posts that all open with the same `> **TL;DR: ...**` box read like a template (F12). The forms below are established ones, each from a source that uses or teaches it.
 Pick the form from the narrative style and the flow, then check the last three published posts
 (`grep -n -m1 -E "^> \*\*|^\*\*" _posts/<last three>`): don't use the form all three used unless
 the style below demands it. Record the choice and why in the guideline ("Summary form").
 
 | # | form | fits | shape | source |
 |---|---|---|---|---|
-| S1 | **TL;DR box** | optimization journey, recipe: the reader copies flags or numbers | blockquote, 3-5 bullets (below) | the common tech-blog convention; this blog's posts up to 2026-12 |
+| S1 | **TL;DR box** | optimization journey, recipe: the reader copies flags or numbers | blockquote, 3-5 bullets (below) | the common tech-blog convention; this blog's earlier posts |
 | S2 | **Key takeaways** | investigation, lessons learned, a post with several transferable points | `**Key takeaways**` then 3-5 complete, self-standing sentences, each something to act on or think about, not a teaser | InfoQ article guidelines ([infoq.com/guidelines](https://www.infoq.com/guidelines/)) |
 | S3 | **Bottom line up front** | claim and evidence, explainer: one answer to a question the opening has already posed | one bold-led paragraph of 2-4 sentences (`**The short version:** ...`), no bullets; only after the problem is set up | BLUF, US Army Regulation 25-50 ([overview](https://en.wikipedia.org/wiki/BLUF_(communication))); Garner's caveat: problem first, then the answer |
 | S4 | **What's new / Why it matters** | a first look at a new model, release or API | two or three bold signposts, one or two sentences each: `**What's new:**`, `**Why it matters:**`, optional `**Go deeper:**` with links | Axios Smart Brevity ([axioshq.com/smart-brevity](https://www.axioshq.com/smart-brevity)) |
@@ -222,7 +252,7 @@ S9 is an ending form and can pair with S4 or S7 at the top; every other form is 
 
 Rules for every form:
 
-- It sits after the hook and motive (F1, F2), never as the first lines.
+- It sits after the hook and motive ("Opening"), never as the first lines.
 - It says the post's one point; bullets, rows or questions are things the reader can act on, look
   at or ask.
 - A showcase never opens on a findings list: its summary is the thing to try, and the tips come in
