@@ -5,7 +5,7 @@ description: "RL against a physics simulator lifted Gemma 4 26B from 10% to 74% 
 date: 2026-12-31 09:00:00 +0900
 image: /img/posts/20261231/cover.png
 thumb: /img/posts/20261231/thumb.jpg
-image_alt: "Two real simulator scenes on warm paper, drawn to the same scale. Left: a green box on two orange motor wheels crosses a red strip and reaches a blue wall, its earlier positions fading behind it. Right: the model's orange ball knocks a tall green block off its gray pedestal, but the block falls away from the blue tile."
+image_alt: "A small clay robot in a leather pilot cap and goggles grips the steering wheel of a green box car on orange wheels that has crossed a red strip and stopped at a blue wall. It squints over the wall at a contraption it has never seen: a green block on a gray pedestal, an orange ball under a green plank and a small blue tile. AI-generated image (Gemini)."
 tags: [Gemma, TPU, Tunix, Reinforcement Learning]
 ---
 Most reinforcement learning on language models today grades text with text. The model writes an
