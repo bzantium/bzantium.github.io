@@ -16,6 +16,19 @@ How to keep it:
   A rule the owner reverses: mark it `retired` with the date, don't delete it.
 - Rules that already live elsewhere in the skill link there instead of restating them.
 
+Before adding a row, turn what the owner said into a rule; don't paste it in:
+
+- **Quote the feedback, not the conversation.** "Owner's words" is the clause that states the
+  direction ("숫자 나열은 피하라"), not the question or request around it ("...반영되어있지?").
+- **Add nothing the owner didn't say.** No thresholds, counts or examples of your own in the
+  rule. If a threshold would help, propose it to the owner and mark the row `candidate`.
+- **Merge before adding.** Search the skill for rules on the same idea (SKILL.md, `style.md`,
+  `structure.md`, `announce.md`, this ledger). Put the rule in the one place a writer reads it,
+  reword or fold in the scattered pieces, and make the others point there. The row then names
+  that place in one line.
+- **Show the owner the result** (the row, the section and what it replaced) before the PR is
+  merged.
+
 ## Rules
 
 | # | Date | Owner's words | Rule | Scope | Status |
