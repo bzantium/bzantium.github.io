@@ -5,7 +5,7 @@ description: "One landslide model, rain swapped: Google DeepMind's PARDIG lifts 
 date: 2026-12-23 15:00:00 +0900
 image: /img/posts/20261223/cover.png
 thumb: /img/posts/20261223/thumb.jpg
-image_alt: "The same shaded mountain map twice, cut into the same grid, with the same number of cells lit on each side. On the left the lit cells sit in smeared blobs, partly off the rain bands, and hold fewer of the orange landslide scars; on the right they follow the narrow rain bands and hold more"
+image_alt: "The same shaded mountain map twice, with the same faint rain bands, the same orange landslide scars and the same grid, and the same number of cells lit on each side. On the left the lit cells sit in blocky clusters, partly off the rain bands, and cover fewer of the scars; on the right they follow the rain bands and cover more"
 tags: [PARDIG, Precipitation, Landslides, Earth Observation]
 ---
 Between July 16 and 20, 2025, a run of heavy rain over South Korea left 2,599 landslide damage
