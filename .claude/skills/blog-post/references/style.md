@@ -35,6 +35,20 @@
 - Don't narrate setup work ("to make them comparable I pinned X, then aligned Y"): give the result
   and, once, what makes it fair. The steps belong in the repo.
 
+## Argue, don't list
+
+A paragraph makes a point; numbers and facts are its evidence, not its content.
+
+- Say the point in words first, then the number that proves it. A number with no sentence saying
+  what it shows is cut, or goes to a table or the repo.
+- Join facts with why and so (because, which means, so); a fact that moves no point is cut.
+- When a comparison needs many numbers, that is a table or figure with one sentence saying what to
+  look at, not a run of figures in the prose.
+- Test: can you say what the paragraph shows without its numbers? If not, it is a list.
+
+The same holds for the summary block (`structure.md`), the ending (F11) and the LinkedIn
+intro (`announce.md`).
+
 ## Tables
 
 At most five columns, a sentence above saying what to look at, bold only the best value per
@@ -75,6 +89,7 @@ sources; 3-6 in "Further reading".
 ## Pre-publish checklist
 
 - [ ] Numbers match the results file; no `<!-- FINAL -->` markers left.
+- [ ] Every paragraph's point can be said without its numbers ("Argue, don't list").
 - [ ] Every claim, captions and alt text included, traces to the results file, logs or the user's
       notes; untraced ones were cut or listed for the user.
 - [ ] Every code block (and Try it yourself command) was run as written, or the post says what

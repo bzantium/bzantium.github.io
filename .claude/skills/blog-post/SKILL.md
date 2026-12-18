@@ -101,6 +101,8 @@ feedback there.
 - The reader reads straight through and gets what the title promised. Setup work, verification
   and side comparisons live in the companion repo; the post states the method and its fairness
   checks once (`style.md`).
+- Argue, don't list: each paragraph says its point in words, and numbers are the evidence
+  (`style.md`).
 - Every post reads like itself: headings carry this post's content, never a role or an earlier
   post's heading (`structure.md`, "Headings").
 - First person: "I" for the author's own work ("we" only when the user says the work was
