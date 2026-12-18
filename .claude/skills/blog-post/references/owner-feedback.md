@@ -54,8 +54,7 @@ Keeping the ledger:
 | F11 | 2026-12-17 | "첫머리에 질문이 없을 수도 있지않나"; "마지막 문단을 너무 허겁지겁 끝내는것 같은데... 뭔가 결론이 없이 나열만 하고 끝나는느낌?" (Decision 2 post) | `structure.md` "Ending": the last paragraph | always | confirmed |
 | F12 | 2026-12-16 | "포맷이 매 번 너무 똑같은거 아닌지? 'TL;DR:' 등? 뭔가 variation이 몇 가지 존재하면 좋을 것 같은데 글 주제와 흐름 맞게 선택되도록 하고", "한 5개에서 최대 10개 정도의 템플릿이 있으면 좋겠어. 그것도 충분히 검증된 애들로 조사해서 만들어줘", "TL;DR쪽 뿐만 아니라 전체 흐름 전개에 대한 템플릿 말한거야" | `structure.md` "Flow templates" and "The summary block" | always | confirmed |
 | F13 | 2026-12-16 | "뭔가 더 임팩트있고 홍보하는 느낌으로 글을 써줬으면 좋겠어. 뭔가 비판적인 느낌보다는 저번 서울의 하루 글처럼", "구글 제품 홍보하는 느낌의 글이니까" | `structure.md` style 9, Showcase | always (showcases) | confirmed |
-| F14 | 2026-12-18 | "너무 숫자 나열하는 거나 단순 fact 나열은 피하라" | `style.md` "Argue, don't list" | always | confirmed |
-| F14-P | 2026-12-18 | (none: a proposal for F14, not the owner's words) | Proposed, for the owner to accept or drop: under "Argue, don't list", (1) say the point in words first, then the number that proves it; a number with no sentence saying what it shows is cut or goes to a table or the repo; (2) join facts with because, which means, so; a fact that moves no point is cut; (3) many numbers in one comparison become a table or figure with one sentence saying what to look at; (4) the test "can you say what the paragraph shows without its numbers? If not, it is a list", also as a pre-publish item; (5) the same rule named for the summary block, the ending and the LinkedIn intro. These were in the rule text from #115 to #117. | always | candidate |
+| F14 | 2026-12-18 | "너무 숫자 나열하는 거나 단순 fact 나열은 피하라"; the criteria in `style.md` approved by the owner 2026-12-18 ("다 추천대로 반영하고 병합해줘") | `style.md` "Argue, don't list" | always | confirmed |
 
 ## What the reviewers check
 

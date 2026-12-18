@@ -118,7 +118,8 @@ needs; publishing (step 8) only when the user asks for it.
       the preview and run the next *reader*. A draft gets three reader rounds before it is called
       done (in a `research-post` run, before Gate B), each a new subagent (never the same one) on
       the page as revised after the round before, even when an earlier reader already read
-      straight through and remembered the promise (F9).
+      straight through and remembered the promise (F9). When `research-post` drives the post,
+      its cover loop is this pass: its three readers are these three.
       Tell the user what you left and why. A finding is never dropped because the user approved
       that wording earlier (F5): bring it to the user with the finding, a recommendation and the
       alternative wording, and let them decide.

@@ -41,6 +41,16 @@ Side comparisons and verification live in the companion repo (F7); the post keep
 Don't string numbers or bare facts together (F14): a paragraph makes a point, and its numbers and
 facts are the evidence for it.
 
+- Say the point in words first, then the number that proves it. A number with no sentence saying
+  what it shows is cut, or goes to a table or the repo.
+- Join facts with why and so (because, which means, so); a fact that moves no point is cut.
+- When a comparison needs many numbers, that is a table or figure with one sentence saying what to
+  look at, not a run of figures in the prose.
+- Test: can you say what the paragraph shows without its numbers? If not, it is a list.
+
+The same holds for the summary block and the ending (`structure.md`) and the LinkedIn intro
+(`announce.md`).
+
 ## Tables
 
 At most five columns, a sentence above saying what to look at, bold only the best value per
@@ -81,7 +91,7 @@ sources; 3-6 in "Further reading".
 ## Pre-publish checklist
 
 - [ ] Numbers match the results file; no `<!-- FINAL -->` markers left.
-- [ ] No paragraph is a run of numbers or bare facts ("Argue, don't list").
+- [ ] Every paragraph's point can be said without its numbers ("Argue, don't list").
 - [ ] Every claim, captions and alt text included, traces to the results file, logs or the user's
       notes; untraced ones were cut or listed for the user.
 - [ ] Every code block (and Try it yourself command) was run as written, or the post says what
