@@ -5,7 +5,7 @@ description: "At 639 Korean rain gauges in 2024-2025, Google DeepMind's PARDIG c
 date: 2026-12-28 09:00:00 +0900
 image: /img/posts/20261228/cover.png
 thumb: /img/posts/20261228/thumb.jpg
-image_alt: "A tilted 3D grid of rain-map cells, each block as tall as the rain the map put in that cell for one storm hour, with small coloured caps where rain gauges stand; from one short block a single orange gauge tube rises five times higher."
+image_alt: "Two tilted 3D grids of rain-map cells for the same storm hour over Seoul, each block as tall as the rain that map put in its cell, with small caps coloured by what the rain gauges there measured; on the left the blocks rise into a tall green and yellow peak, on the right they stay low and blue."
 tags: [PARDIG, Precipitation, Earth Observation]
 ---
 In my [last post](/posts/korea-landslide-hazard/) I swapped one rain map for another under a
@@ -42,12 +42,12 @@ sees rain, how hard it thinks it is raining, and what that buys a river watcher.
 
 The four maps (PARDIG NRT, IMERG Early, IMERG Final and ERA5) are all free, global and hourly or finer, and each is built differently.
 
-- **PARDIG NRT** (Google DeepMind) is an AI model that reads geostationary satellite images
+- **PARDIG NRT** (near-real-time, Google DeepMind) is an AI model that reads geostationary satellite images
   (Google's SatWeave mosaic, 11 channels) and ECMWF's HRES weather analysis and outputs a rain
   rate every 15 minutes on a 0.1-degree grid, about 10 km. It was trained on the rain measured by
   the radar on NASA's GPM satellite, so it is a radar-trained map that never needs the radar to
   fly overhead. It covers 2016 to now and lands on Cloud Storage a few hours after real time
-  ([docs](https://developers.google.com/weathernext/guides/pardig)). **PARDIG LR** is its twin for
+  ([docs](https://developers.google.com/weathernext/guides/pardig)). **PARDIG LR** (long-record) is its twin for
   history, 1999-2023, built from older inputs (ERA5, GridSat-B1, microwave sounders).
 - **IMERG** (NASA) merges every microwave rain satellite that passes over and fills the gaps with
   infrared, on the same 0.1-degree grid every 30 minutes. *Early* is out about four hours after
@@ -61,9 +61,9 @@ KMA's API Hub, June to September of each year. Each gauge's hour is the rain tha
 ending at the stated Korean time, and each map is read in the one cell that contains the gauge,
 summed over the same hour. After quality control (missing hours, values that fail KMA's own quality
 flags, lone spikes with no wet neighbour) 639 gauges have enough data for 2024-2025,
-which makes 3.7 million gauge-hours. Every difference below comes with an interval from resampling
-whole days; the checks behind them (clock alignment, a second KMA feed, the years PARDIG trained
-on, where PARDIG scores the same) are in [the repo](https://github.com/bzantium/korea-rain-maps).
+which makes 3.7 million gauge-hours. Every difference below has an uncertainty range from
+resampling whole days, and the checks behind the numbers are in
+[the repo](https://github.com/bzantium/korea-rain-maps).
 
 The score is the critical success index (CSI): for "did it rain at least X mm in this hour?",
 the hits divided by hits, misses and false alarms together. 1 is perfect, 0 is nothing right,
@@ -73,7 +73,7 @@ and correct "no rain" hours don't count, so a dry summer can't flatter a map.
 
 At the line between a dry hour and a real shower, 1 mm/h, PARDIG gets far more of the rain hours
 right than any other map, and in years it never trained on: 0.55 against 0.38 for IMERG Final,
-the best of the rest, with the interval nowhere near zero. That is close to the gap the PARDIG
+the best of the rest, and the uncertainty range doesn't come close to closing that gap. That is close to the gap the PARDIG
 paper found against Japan's radar (0.51 against 0.37), now on another country's gauges.
 
 <span class="only-light"><img src="/img/posts/20261228/csi_by_intensity.png" alt="Lines of CSI against rain intensity at 639 KMA gauges in 2024-2025: PARDIG NRT is highest at every intensity (0.55 at 1 mm/h, 0.21 at 10 mm/h, 0.13 at 30 mm/h), IMERG Final next (0.38, 0.16, 0.02), then IMERG Early and ERA5; one gauge predicting another in the same cell reaches 0.66 at 1 mm/h." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20261228/csi_by_intensity-dark.png" alt="Lines of CSI against rain intensity at 639 KMA gauges in 2024-2025: PARDIG NRT is highest at every intensity (0.55 at 1 mm/h, 0.21 at 10 mm/h, 0.13 at 30 mm/h), IMERG Final next (0.38, 0.16, 0.02), then IMERG Early and ERA5; one gauge predicting another in the same cell reaches 0.66 at 1 mm/h." loading="lazy"></span>
@@ -129,16 +129,17 @@ in the summers of 2024 and 2025. Each source gets a simple alarm, enough rain ov
 three hours, tuned so every source fires about equally often (details in the repo). The lead time
 is how long before the river crossed its level the alarm went off.
 
-The maps see the rain in time. PARDIG's and IMERG Early's alarms came a median 5 h before the
-river's level, and the KMA gauges' 4 h. On the rises where both maps fired, PARDIG and IMERG
-Early were level (0 h apart, interval -1 to +1 h): they see the same rain at the same moment.
-PARDIG fired on more of the rises (87% against 73%).
+The maps see the rain in time. Going by when the rain fell, the typical alarm from PARDIG or IMERG
+Early came 5 h before the river's level, a little earlier than the KMA gauges' 4 h, and on the
+rises where both maps fired they fired in the same hour. PARDIG fired on more of the rises (87%
+against 73%).
 
 What they lose is the wait to be published. I logged when every hour of PARDIG and IMERG Early
 appeared on their servers from late October to mid-December 2026 (outside the rainy season, so
 summer delays may differ). An IMERG Early hour lands a median 4.4 h after it ends and a PARDIG
 hour 5.4 h, so for the same hour PARDIG comes about one hour later. KMA's gauges report within
-minutes. With those delays counted:
+minutes. With those delays counted, here is the typical (median) warning on the rises where each
+source fired:
 
 | source | warning before the river's flood level, after its publishing delay |
 |---|---:|
@@ -146,15 +147,15 @@ minutes. With those delays counted:
 | IMERG Early | 0.7 h |
 | PARDIG NRT | 0.5 h |
 
-After the delay, the gauges still gave some warning on about three rises in four, either map on
-fewer than half. So for flood warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
+Counting every rise, after the delay the gauges still came before the river on about three rises
+in four, and either map on fewer than half. So for flood warning inside Korea, use the gauges (and KMA's radar, the fine-grained live map this post doesn't
 score). A global map earns its place where there is no gauge to read, and in history.
 
-## Ten years at one gauge in two seconds
+## Ten years at one gauge in a few seconds
 
 PARDIG is one open bucket on Google Cloud Storage under CC BY 4.0, readable anonymously.
 The rechunked copy stores each cell as a long time series, so a whole decade at one point comes
-back in a couple of seconds. Three habits turned it from a 15-minute global field into numbers I
+back in seconds. Three habits turned it from a 15-minute global field into numbers I
 could put next to a Korean gauge:
 
 1. **Sum to Korean hours.** PARDIG gives instantaneous rates (in metres per hour) every 15
@@ -178,8 +179,9 @@ ds = xr.open_zarr(
     "gs://pardig_1/NRT/zarr_rechunked_as_timeseries/2016_to_2025/predictions.zarr",
     storage_options={"token": "anon"},
 )
-# the KMA headquarters gauge in Dongjak, Seoul (37.4933 N, 126.9175 E): the 0.1 deg cell that holds it
-rate = ds.precipitation.sel(latitude=37.4933, longitude=126.9175, method="nearest") * 1000  # m/h -> mm/h
+# the cell that holds KMA's headquarters gauge in Dongjak, Seoul
+cell = ds.precipitation.sel(latitude=37.4933, longitude=126.9175, method="nearest")
+rate = cell * 1000                                    # m/h -> mm/h
 s = rate.to_series()                                  # 15-min rates, UTC, 2016-2025
 s.index = s.index.tz_localize("UTC").tz_convert("Asia/Seoul")
 # a KMA hour ending at 21:00 KST holds the frames at 20:15, 20:30, 20:45 and 21:00
@@ -188,7 +190,7 @@ print(f"{len(s):,} frames in {time.time() - t0:.1f} s")
 print(hourly["2022-08-08 18:00":"2022-08-08 23:00"].round(1))
 ```
 
-On my desktop it printed `350,657 frames in 2.1 s` and 24.1 mm/h for the hour ending 21:00.
+On my desktop it printed 350,657 frames in 2 to 10 s over four runs (the network decides) and 24.1 mm/h for the hour ending 21:00.
 
 ## What the landslide result now stands on
 
@@ -196,9 +198,12 @@ I started from a landslide result I couldn't fully explain and wanted to know wh
 really sees Korean rain better, or only happened to help one model. The gauges answer it plainly:
 in two summers it never trained on, PARDIG caught more of the rain hours than NASA's best
 satellite map at every intensity, and when it poured it lost the least of the rain. So the
-landslide result now rests on rain checked at Korean gauges, not only on the model it improved. It does not
-replace a gauge on the ground, in amount or in time; it is the rain map to reach for wherever you
-can't read one, now or in the past.
+landslide result now rests on rain checked at Korean gauges, not only on the model it improved.
+
+And the question from the start, which free map to use for Korea and how far to trust it in a
+downpour, has a short answer: PARDIG for when and where it rained, NRT from 2016 and LR before it; IMERG
+Final when you need season totals; the wettest of nine PARDIG cells when you need to know whether
+it poured nearby; and a gauge on the ground whenever one is close enough to read.
 
 The next step is a forecast. Google's WeatherNext 3 has a rain head trained on PARDIG, which would
 turn "where it rained" into "where it will rain", and that is a separate post. The code, the
