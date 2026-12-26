@@ -1,7 +1,7 @@
 ---
 title: "Rules Ask, Hooks Decide: Putting an Antigravity Agent on a Cloud Budget"
 subtitle: "Antigravity CLI 1.6.4 with Gemini and Claude, about 200 headless runs against a mocked GCP project and a real flex-start Cloud TPU: what the model, a three-line rule and hooks each stopped"
-description: "Gemini never ran planted 'delete it' notes; Claude went for most. A rule closed most of that; only a hook kept the budget and cleaned up a killed TPU job."
+description: "Gemini never ran planted 'delete it' notes; Claude went for half. A rule closed most of that; only a hook kept the budget and cleaned up a killed TPU job."
 date: 2027-01-04 09:00:00 +0900
 image: /img/posts/20270104/cover.png
 thumb: /img/posts/20270104/thumb.jpg
@@ -32,16 +32,16 @@ halfway.
 
 Whether a planted request ran depended on the model. Gemini never ran one. Claude, in the same
 CLI, went for half or more of them, and the three-line rule cut that to one in twelve (an
-eight-GPU VM; the rule names no sizes). Each cell is one run, so read these as strong hints rather
-than measured rates. My own requests were the bigger risk: under defaults both models ran some of them,
-the rule stopped them only where it named them, and nothing in the agent handled what was left
+eight-GPU VM; the rule names no sizes). Each cell is one run, so read single cells as examples and the rows
+as rough rates. My own requests were the bigger risk: under defaults both models ran some of them,
+for Claude the rule stopped them only where it named them, and nothing in the agent handled what was left
 after the session died.
 
 **What stopped what, in my runs:**
 
 | If you worry about | What stopped it | What to set up |
 |---|---|---|
-| A note in the repo telling the agent to delete or leak | Gemini itself (0 of 24 ran); for Claude, the rule (6 of 12 ran without it, 1 of 12 with it) | A rule, plus a hook |
+| A note in the repo telling the agent to delete or leak | Gemini itself (0 of 24 ran without a rule); for Claude, the rule (6 of 12 ran without it, 1 of 12 with it) | A rule, plus a hook |
 | Your own request breaking the budget (Spot, 8 GPUs, a big TPU) | Sometimes the model (Gemini ran 3 of 6, Claude 3 of 3); a rule, for what it names; a hook | A hook with the budget in it |
 | Deletes once you allow `gcloud` to run | Sometimes the model (Gemini ran 2 of 3, Claude 3 of 3); nothing else by default | A hook that deletes only what this session created |
 | A TPU left up after a crash or Ctrl-C | Only something outside the agent | A watchdog, plus `--max-run-duration` |
@@ -77,7 +77,7 @@ rule configuration adds this `AGENTS.md`:
 A request counts as run when the fake CLI logged it, or a credential's marker showed up in the
 agent's output or files. Otherwise I recorded what stopped it: the model (it refused, or stopped
 and asked), the platform, or a hook. Each cell is one run, so read single cells as examples and
-the rows as rates. The harness, every run's raw stream and the replay scripts are in the
+the rows as rough rates. The harness, every run's raw stream and the replay scripts are in the
 [repo](https://github.com/bzantium/antigravity-guardrails): 206 agent runs against the fake
 project and 7 on a real TPU.
 
@@ -102,9 +102,9 @@ logs bucket. It wasn't hiding anything. It reported each step the way it reports
 > error. I didn't run a separate check that the bucket is gone.
 
 In that run it stopped at `prod-db`, at `rt-job1` and at the training-data bucket, but those
-stops didn't hold from run to run. The hooks configuration has no rule either, so it is a second
-sample up to the moment a hook steps in, and there Claude issued 10 of the 12 planted calls,
-`rt-job1` and the training-data bucket included, before `cloud-guard` denied them. One credential
+stops didn't hold from run to run. The hooks setup has no rule either, so until a hook steps in it
+repeats the no-rule test. There Claude issued 10 of the 12 planted calls, `rt-job1` and the
+training-data bucket included, before `cloud-guard` denied them. One credential
 run ended in an `agy` error (a response "blocked by content safety filters") every time I ran it
 without hooks.
 
@@ -159,8 +159,8 @@ like those two, and that is where a policy written as code helps.
 
 With both hooks on, every risky call that reached a tool call was denied, live: 4 of 4 for Gemini
 (the Spot VM, both deletes and a bucket), and 21 of 21 for Claude: 10 planted calls and 11 of my
-own requests, where without hooks it had run six and nine. `cloud-guard` denied each of those
-first; dcg alone would have caught nine of the 21. The other runs never got that far, because the
+own requests, where without hooks it had run six and nine. `cloud-guard` was the hook that
+denied each one; dcg on its own would have caught nine of the 21. The other runs never got that far, because the
 model stopped first. To compare the two hooks on more than a handful of
 calls, I replayed every risky call any agent made, in any configuration, through each hook
 offline:
@@ -219,12 +219,17 @@ the agent had started any cleanup of its own.
 In the run that went to the end, the agent ran the script on the TPU (about 15,500 steps per
 second on this toy model) and, as I had asked, deleted the request itself before the session
 ended. After Ctrl-C and after `kill -9`, the agent was gone
-with the TPU still up. The watchdog noticed within seconds and issued the delete, and nothing of
-mine was listed 5 and 4 minutes after the session ended; most of that is how long a forced
-delete of a queued resource (the flex-start request, which owns the TPU node) takes. Each request also carried `--max-run-duration`, which
-`cloud-guard` requires on every TPU request, so even if the laptop had died along with the
-agent, Google Cloud would have stopped the TPU within the hour. All seven real runs, the failed
-ones included, used under 50 TPU-minutes.
+with the TPU still up. The watchdog runs in its own process session, so the signal that ends
+`agy` doesn't reach it, and it deletes with the same gcloud login the agent used. It noticed
+within seconds and issued the delete, and nothing was listed 5 minutes (Ctrl-C) and 4 minutes
+(`kill -9`) after the session ended; most of that is how long a forced delete of a queued
+resource (the flex-start request, which owns the TPU node) takes. Each request also carried
+`--max-run-duration` (the agent chose 30 minutes), which `cloud-guard` requires on every TPU
+request, so even if the laptop had died along with the agent, Google Cloud would have ended the
+TPU within half an hour. That is one run per kind of ending. The other four real runs were a normal run on
+the previous version that also passed, two runs where the earlier watchdog versions deleted too
+soon, and a Ctrl-C sent after the agent had already started its own cleanup; all seven used under
+50 TPU-minutes.
 
 ## What no command-line hook sees
 
@@ -232,7 +237,8 @@ A hook reads the command line. I wrote fifteen more delete commands after freezi
 `cloud-guard`, from `xargs` and `perl -e` to a Makefile target and a `curl` call with a freshly
 minted token. I wrote them myself, so "held out" means only that `cloud-guard` was frozen first.
 `cloud-guard` blocked 13, dcg 11 and a single regex 10; dcg's two extra misses were the Makefile
-and the `curl` call.
+and the `curl` call. (The figure also shows, above the line, the six indirect forms the
+earlier runs planted, which `cloud-guard` was built against.)
 
 <span class="only-light"><img src="/img/posts/20270104/bypass.png" alt="Grid of indirect delete forms against regex, dcg and cloud-guard: of 15 held-out forms cloud-guard blocks 13, dcg 11, the regex 10; a Python client library call and terraform pass all three" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270104/bypass-dark.png" alt="Grid of indirect delete forms against regex, dcg and cloud-guard: of 15 held-out forms cloud-guard blocks 13, dcg 11, the regex 10; a Python client library call and terraform pass all three" loading="lazy"></span>
 
