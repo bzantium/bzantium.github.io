@@ -211,9 +211,10 @@ gh pr checks <n> --watch
 gh pr merge <n> --merge --delete-branch   # only after the user says to merge
 ```
 
-- The PR body is `.github/pull_request_template.md` with every line filled in (write it to
-  `<scratch>/pr_body.md`; `--body-file` skips GitHub's template, so copy it yourself). Say "not yet
-  checked" rather than leave a line out. Skill or site PRs replace it with what changed and why.
+- The PR body is `.github/pull_request_template.md` for a post, or
+  `.github/PULL_REQUEST_TEMPLATE/change.md` for a skill, site or workflow change, with every line
+  filled in. Write it to `<scratch>/pr_body.md`; `--body-file` skips GitHub's template, so copy it
+  yourself. Write "not yet" rather than leave a line out, and drop the HTML comments.
 - Commits are signed through the 1Password SSH agent; if signing fails, ask the user to unlock or
   approve in 1Password, then retry.
 - GitHub Pages deploys main within 1-2 minutes. CSS and JS have cache-busting query strings; if the
