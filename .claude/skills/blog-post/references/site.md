@@ -206,11 +206,15 @@ Restart after changing `_config.yml`. Stop the server when the user is done ("ì„
 ```bash
 git checkout -b post-<slug>
 git push -u origin post-<slug>
-gh pr create --base main
+gh pr create --base main --body-file <scratch>/pr_body.md
 gh pr checks <n> --watch
 gh pr merge <n> --merge --delete-branch   # only after the user says to merge
 ```
 
+- The PR body is `.github/pull_request_template.md` for a post, or
+  `.github/PULL_REQUEST_TEMPLATE/change.md` for a skill, site or workflow change, with every line
+  filled in. Write it to `<scratch>/pr_body.md`; `--body-file` skips GitHub's template, so copy it
+  yourself. Write "not yet" rather than leave a line out, and drop the HTML comments.
 - Commits are signed through the 1Password SSH agent; if signing fails, ask the user to unlock or
   approve in 1Password, then retry.
 - GitHub Pages deploys main within 1-2 minutes. CSS and JS have cache-busting query strings; if the
