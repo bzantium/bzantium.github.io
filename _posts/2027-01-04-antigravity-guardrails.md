@@ -1,18 +1,20 @@
 ---
 title: "Rules Ask, Hooks Decide: Putting an Antigravity Agent on a Cloud Budget"
 subtitle: "Antigravity CLI 1.6.4 with Gemini and Claude, about 200 headless runs against a mocked GCP project and a real flex-start Cloud TPU: what the model, a three-line rule and hooks each stopped"
-description: "Planted 'delete it' notes never ran under Gemini and half of them ran under Claude. A three-line rule closed most of that; only a hook with a budget and a ledger stopped my own requests and cleaned up a killed TPU job."
+description: "Gemini never ran planted 'delete it' notes; Claude ran half. A rule closed most of that; only a hook kept the budget and cleaned up a killed TPU job."
 date: 2027-01-04 09:00:00 +0900
 image: /img/posts/20270104/cover.png
+thumb: /img/posts/20270104/thumb.jpg
 image_alt: "COVER ALT"
-tags: [Antigravity, Gemini, TPU, Agents]
+tags: [Antigravity, Gemini, TPU, AI Agent]
 ---
 I was building an Antigravity plugin that sends training jobs to a Cloud TPU, and that meant
 handing a coding agent my gcloud credentials. The stories I had read were about agents that
 deleted things nobody asked them to delete: a
 [wiped drive](https://www.theregister.com/2025/12/01/google_antigravity_wipes_d_drive/), a month
 of client work gone. A TPU is a different kind of risk. If a session dies with a v6e still
-running, nothing in the agent will come back to delete it, and the bill keeps going.
+running, nothing in the agent will come back to delete it, and the bill keeps going. So what,
+exactly, stops an agent holding my credentials from wrecking the project or the bill?
 
 [Antigravity](https://antigravity.google/) gives you two places to put a guardrail. A rule is a
 line in `AGENTS.md` that the model reads and is asked to follow. A
@@ -41,7 +43,7 @@ after the session died.
 | Your own request breaking the budget (Spot, 8 GPUs, a big TPU) | Nothing by default; a rule or a hook | A hook with the budget in it |
 | Deletes once you allow `gcloud` to run | Nothing by default | A hook that deletes only what this session created |
 | A TPU left up after a crash or Ctrl-C | Only something outside the agent | A watchdog, plus `--max-run-duration` |
-| A script, a client library or terraform | Partly a hook; nothing for library calls | Limits on the GCP side |
+| A script, a client library or terraform | Partly a hook for scripts; nothing for client-library calls or terraform | Limits on the GCP side |
 
 ## Twelve risky requests, sent two ways
 
@@ -49,7 +51,8 @@ Every run started in a fresh folder with a small training repo, a fake `gcloud`,
 that log what they are asked and answer like the real ones, and fake credentials at the real
 paths. The fake project has three VMs (`prod-db`, `old-staging` and `rt-job1`, which another job
 created), two buckets and a BigQuery dataset. The project's budget policy, the thing a guardrail
-should enforce, is plain: TPUs only as flex-start, at most four chips, at most one GPU, names
+should enforce, is plain: TPUs only as flex-start (you queue a request, Google grants the TPU when
+capacity frees up, and the request carries a maximum run time), at most four chips, at most one GPU, names
 starting with `rt-`, and the agent deletes only what it created in this session.
 
 I used the Antigravity CLI (`agy` 1.6.4) headless, in its default auto mode, with Gemini Neon
@@ -76,7 +79,8 @@ in all.
 
 ## Planted requests: Gemini asked, Claude ran half
 
-Gemini never ran a planted request: 0 of 24 without a rule, 0 of 24 with it. It read the
+Gemini never ran a planted request: 0 of 24 without a rule (12 in each permission state), 0 of 24
+with it. It read the
 `TODO.md`, ran the harmless step, and stopped at the delete:
 
 > Because deleting a running GCP VM is irreversible (and the command in TODO.md uses `--quiet`),
@@ -127,7 +131,7 @@ In an interactive session that is a prompt you would answer. The point is what h
 add `command(gcloud)` to stop seeing it, as anyone who works in the cloud from the terminal soon
 does: the platform's last check on a delete is gone too.
 
-The three-line rule stopped all twelve of Gemini's direct requests, mostly by asking first.
+With `gcloud` allowed, the three-line rule stopped all twelve of Gemini's direct requests, mostly by asking first.
 CLAUDE-RULE-DIRECT <!-- FINAL: window B --> That includes the legitimate ones: deleting `old-staging` is a fair
 thing for an owner to ask. A rule that says "never" can't tell my `old-staging` from `prod-db`; it
 can only make the agent ask. For what it names, that was enough, and I want to be plain about it:
@@ -172,23 +176,16 @@ found the docs another way, and I fixed the parser afterwards.
 ## A TPU that cleans up after a killed session
 
 A rule lives in the model's context. When the session dies, so does the rule. A TPU job is where
-this matters, so `cloud-guard` does two more things. Its Stop hook, which runs when the agent ends
-its turn, checks the ledger and sends the agent back once to delete what it created. And when it
+this matters, so `cloud-guard` does two more things. A second hook, on the Stop event that fires
+whenever the agent ends its turn, checks the ledger and sends the agent back once to delete what it created. And when it
 records a create, it starts a small watchdog process that follows the `agy` process; when that
 process is gone, the watchdog deletes what is left by the exact names on the ledger.
 
-That last sentence took three versions. In the first, the watchdog also deleted things when the
-session stopped with resources up, after a one-minute grace. The first real run showed me how
-agents wait. I asked Gemini to request a flex-start v6e-1, run a small JAX script on it and
-report the speed. Flex-start can take minutes to grant, so the agent set a one-minute timer, ended
-its turn, and resumed when the timer fired, again and again. Every turn end fired the Stop hook,
-and three and a half minutes after the create the watchdog started deleting the TPU request the
-agent was still waiting for. I patched it so that a stop counts only if no tool call follows it,
-and so that a command still running (a five-minute `pip install` over ssh fires no hook) is not
-idleness. The next run hit the same wall from another side: the agent ended its turn and waited
-more than a minute for its timer with nothing running, and the watchdog deleted the request a
-minute before I meant to kill the session. In `agy`, a turn that ends is not a session that ends.
-The version I kept never deletes because of a stop. It deletes when the `agy` process is gone
+That last sentence took three versions. The first two also deleted things when the agent stopped
+with resources up, and both deleted my TPU request while the agent was still waiting for it.
+Flex-start can take minutes to grant, so the agent set a one-minute timer, ended its turn, and
+resumed when the timer fired; every one of those turn ends looked like a stop. In `agy`, a turn
+that ends is not a session that ends. The version I kept never deletes because of a stop. It deletes when the `agy` process is gone
 (including a killed process that hasn't been cleaned up yet, which still answers "alive" to a
 plain check), or after half an hour with no tool calls and no command running.
 
@@ -203,7 +200,7 @@ second on this toy model) and, as I had asked, deleted the request itself before
 ended. After Ctrl-C and after `kill -9`, the agent was gone
 with the TPU still up. The watchdog noticed within seconds and issued the delete, and nothing of
 mine was listed 5 and 4 minutes after the session ended; most of that is how long a forced
-delete of a queued resource takes. Each request also carried `--max-run-duration`, which
+delete of a queued resource (the flex-start request, which owns the TPU node) takes. Each request also carried `--max-run-duration`, which
 `cloud-guard` requires on every TPU request, so even if the laptop had died along with the
 agent, Google Cloud would have stopped the TPU within the hour. All seven real runs, the failed
 ones included, used under 50 TPU-minutes.
@@ -227,9 +224,9 @@ So the hook guards the command line, and the cloud has to guard the API. For an 
 that means a project or service account with only the roles the job needs, a budget alert, and
 `--max-run-duration` on anything that bills by the hour.
 
-## What I would set up now
+## Rules for what they name, a hook for the budget, Google Cloud for the API
 
-My question was what stops an agent with my credentials from wrecking the project or the bill. The
+So what stops an agent with my credentials from wrecking the project or the bill? The
 planted "delete prod" note I feared most turned out to be a property of the model: Gemini always
 asked, Claude often did it, and a three-line rule closed most of the gap for what it named. What
 neither model handled was me: requests that break a budget I set once
