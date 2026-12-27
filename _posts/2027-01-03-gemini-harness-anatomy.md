@@ -1,7 +1,7 @@
 ---
 title: "One Gemini, Three Harnesses: What the Scaffold Adds to the Model"
 subtitle: "Antigravity CLI, Claude Code and Codex CLI each drove gemini-4-neon on the same tasks. The harness did not measurably change what got solved; it changed how, at what cost, and whether a run survived a surprise."
-description: "With the model fixed to gemini-4-neon, three coding-agent harnesses tied on 18 easy tasks and, on Terminal-Bench 4.1, differed in cost, tool use and how they handled cut-off thinking and safety stops."
+description: "With the model fixed to gemini-4-neon, three coding-agent harnesses tied on 18 small tasks and, on Terminal-Bench 4.1, differed in cost, tool use and how they handled cut-off thinking and safety stops."
 date: 2027-01-03 09:00:00 +0900
 image: /img/posts/20270103/cover.png
 thumb: /img/posts/20270103/thumb.jpg
@@ -41,11 +41,11 @@ refactors, three codebase questions and three planted JAX bugs), three runs each
 passed, at nearly the same total cost (USD 27.70 under agy, 29.23 under Claude Code, 28.38 under
 Codex) and with fixes of the same size. That is a ceiling: when every run passes, nothing can show
 a harness making the model more capable. The per-task numbers are in the
-[repo](https://github.com/bzantium/gemini-harness-bench); the rest of this post is about the hard tasks.
+[repo](https://github.com/bzantium/gemini-harness-bench); the comparison that follows runs on Terminal-Bench.
 
-## Hard tasks: the same blind spot, different endings
+## Terminal-Bench: the same blind spot, different endings
 
-For hard tasks I picked six from [Terminal-Bench 4.1](https://github.com/harbor-framework/terminal-bench)
+I picked six tasks from [Terminal-Bench 4.1](https://github.com/harbor-framework/terminal-bench)
 (the CPU-only set): an XSS filter that must survive an adversarial verifier, a cargo flight planner
 with several wrong calculations, a write-ahead-log storage engine, a stateful stream processor, a
 Vigenère cipher cracker, and a C++ crash-visibility bug in an LSM tree. I ran them with
@@ -60,7 +60,7 @@ and three tries, a gap of two or four passes is within what repeating the same h
 (the section on how much is the harness puts a number on that).
 What separates the harnesses is how the failures happened.
 
-| Why a hard run failed | agy | Claude Code | Codex |
+| Why a run failed | agy | Claude Code | Codex |
 |---|---:|---:|---:|
 | Wrong or incomplete fix, then declared done (model) | 7 | 9 | 7 |
 | The harness ended the run (harness) | 0 | 0 | 4 |
@@ -79,7 +79,7 @@ harness puts around the model.
 
 To see what the model actually receives, I ran one short task per harness through a second proxy
 that saved every request body. For agy I used its API-key route for this, tapped the same way; its
-plan route, which the hard runs used, cannot be inspected. The three harnesses
+plan route, which the Terminal-Bench runs used, cannot be inspected. The three harnesses
 condition the same model in visibly different ways.
 
 | Per request | agy | Claude Code | Codex |
@@ -122,7 +122,7 @@ explains the four Codex aborts, which came from the loop.
 ## The loop is a control policy
 
 A harness's loop is a control policy on top of the model: after each response, it decides whether
-to run the tools, call the model again, change the request, or stop. Two events on the hard tasks
+to run the tools, call the model again, change the request, or stop. Two events on Terminal-Bench
 showed three different policies.
 
 **Thinking past the output cap.** On the stream-processor task, every run under every harness
@@ -136,13 +136,13 @@ cut the response at exactly 65,536 tokens, with no text. Codex ended the run:
 ```
 
 That happened in all three of Codex's runs on that task, each after about 410 seconds of thinking.
-Claude Code asks for at most 32,000 tokens, so it hit its cap more often (9 of 18 hard runs), but it
+Claude Code asks for at most 32,000 tokens, so it hit its cap more often (9 of its 18 runs), but it
 never lost a run to it. When the cut response held only thinking, it threw the response away, told
 the model "Output token limit hit. Resume directly ... Break remaining work into smaller pieces.",
 and retried with a 128,000-token cap; on the stream-processor task the retries ran to 75,000 to
 108,000 tokens. Once the cut response already held complete tool calls, so it simply ran them. The
-recovery works, at a price: the 8 thrown-away calls were 14% of Claude Code's output tokens on the
-hard tasks. agy's steps on the same task ran to 72,000 to 83,000 tokens with no cut. (Its 65,536 in
+recovery works, at a price: the 8 thrown-away calls were 14% of Claude Code's output tokens on
+Terminal-Bench. agy's steps on the same task ran to 72,000 to 83,000 tokens with no cut. (Its 65,536 in
 the table above was measured on its API-key route; the plan route it used here allows more.)
 
 <span class="only-light"><img src="/img/posts/20270103/long_thought.png" alt="On the stream-processor task, each harness hit one very long model call: agy's passed without a cut, Claude Code's was cut at 32,000 tokens and retried, Codex's was cut at 65,536 and the run ended" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/long_thought-dark.png" alt="On the stream-processor task, each harness hit one very long model call: agy's passed without a cut, Claude Code's was cut at 32,000 tokens and retried, Codex's was cut at 65,536 and the run ended" loading="lazy"></span>
@@ -192,7 +192,7 @@ default 12 of 21 were Python scripts), at the same median cost of USD 0.59 a run
 either way; the harness decided which habit it got to use.
 
 **Call granularity follows the tools.** agy and Claude Code let the model fan out: up to 15 file
-reads in one turn, and 13 to 16% of their model calls on hard tasks carried two or more tools.
+reads in one turn, and 13 to 16% of their model calls on Terminal-Bench carried two or more tools.
 Under Codex the share was 0.6%, and the model read files in bulk through one shell loop instead
 (`for f in /app/app/*; do ...; nl -ba "$f"; done`). Same model, two styles, each the one its
 harness's tools make easy.
@@ -204,7 +204,7 @@ default. agy, Google's own harness, surfaced no cut. My read is that output budg
 fixed defaults that suit the models each harness was built around, and a model that thinks longer
 pays for it in the other harnesses.
 
-**Fewer, bigger steps under Codex.** Leaving out the cells where Codex ended runs early, a hard
+**Fewer, bigger steps under Codex.** Leaving out the cells where Codex ended runs early, a Terminal-Bench
 Codex run made a median 21.5 tool calls, against 28 under agy and 31 under Claude Code. With one
 shell tool and no parallel calls, it spent more of its tokens reading before the first edit (58%,
 against 44% and 40%) and fewer in the edit-and-test loop. On the same cells the cost per run was
@@ -226,17 +226,17 @@ the chance of a harness share that large if the labels meant nothing.
 
 | Share of variation | Task | Harness | Repeats | Harness by chance |
 |---|---:|---:|---:|---:|
-| Easy: cost per run | 98% | 0% | 1% | p = 0.45 |
-| Easy: tools per model call | 39% | 28% | 13% | p < 0.001 |
-| Hard: pass or fail | 29% | 3% | 54% | p = 0.38 |
-| Hard: cost per run | 30% | 10% | 47% | p = 0.002 |
-| Hard: tool calls per run | 22% | 37% | 24% | p < 0.001 |
+| Small tasks: cost per run | 98% | 0% | 1% | p = 0.45 |
+| Small tasks: tools per model call | 39% | 28% | 13% | p < 0.001 |
+| Terminal-Bench: pass or fail | 29% | 3% | 54% | p = 0.38 |
+| Terminal-Bench: cost per run | 30% | 10% | 47% | p = 0.002 |
+| Terminal-Bench: tool calls per run | 22% | 37% | 24% | p < 0.001 |
 
 (The rest of each row is the task-by-harness interaction.)
 
 The table says what the rest of the post argues. The harness explained almost none of whether a
-hard task got solved. It explained a small but real share of what a run cost (10%) and a large
-share of how many tools it called (37%), both beyond what shuffled labels produce. Even on easy tasks, where it explained
+Terminal-Bench task got solved. It explained a small but real share of what a run cost (10%) and a large
+share of how many tools it called (37%), both beyond what shuffled labels produce. Even on the small tasks, where it explained
 none of the cost, it explained 28% of how the model batched its tool calls.
 
 The four runs Codex ended are not in conflict with the 3%. Four runs are too few to move a
@@ -278,13 +278,13 @@ harness in agy; agent numbers should say whether they come from it.
 | Harness | Good at | Costs you | When to pick it |
 |---|---|---|---|
 | Antigravity CLI | Never cut a long thought (steps up to 83,000 tokens); fans out up to 15 reads per turn; retries failed steps silently | Its plan route cannot be inspected: no request log, and failed steps carry no reason | Running Gemini at high thinking when you don't need to audit each call |
-| Claude Code | Kept every run alive through cut-offs and safety stops, by telling the model what happened and retrying | The dearest hard runs (median USD 2.16 on matched cells); a 32,000-token first try that Gemini overran in 9 of 18 hard runs | Long or unattended runs, where losing a run costs more than a wasted call |
-| Codex CLI | Fewest tool calls per run and the smallest fixed overhead (about 8,140 tokens before any work) | Ended 4 of 18 hard runs on a cut-off or filtered response; with an unknown model it drops its edit tool | Its home models; with Gemini only on work unlikely to think past 65,536 tokens or trip a filter, since a catalog entry restores the edit tool but not the abort rule |
+| Claude Code | Kept every run alive through cut-offs and safety stops, by telling the model what happened and retrying | The dearest Terminal-Bench runs (median USD 2.16 on matched cells); a 32,000-token first try that Gemini overran in 9 of 18 Terminal-Bench runs | Long or unattended runs, where losing a run costs more than a wasted call |
+| Codex CLI | Fewest tool calls per run and the smallest fixed overhead (about 8,140 tokens before any work) | Ended 4 of 18 Terminal-Bench runs on a cut-off or filtered response; with an unknown model it drops its edit tool | Its home models; with Gemini only on work unlikely to think past 65,536 tokens or trip a filter, since a catalog entry restores the edit tool but not the abort rule |
 
 So, back to where I started: picking a coding agent does mean picking more than a model. With the
 model held fixed, the harness did not make Gemini smarter, but it set the price of each answer, the
 shape of the work, and the rule for what happens when the model surprises it. That last part
-alone was worth about three hard passes out of 18 here. I would no longer read an agent score
+alone was worth about three Terminal-Bench passes out of 18 here. I would no longer read an agent score
 without asking which harness produced it.
 
 ## Further reading
