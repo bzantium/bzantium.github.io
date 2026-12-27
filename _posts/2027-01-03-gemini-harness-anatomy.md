@@ -36,38 +36,12 @@ through a login shell, and before I sealed it, they could read the Gemini key my
 If yours holds secrets, run Codex with `SHELL=/bin/bash`, an empty `ZDOTDIR` and
 `--disable shell_snapshot`.)
 
-**The short version.** On 18 easy tasks the three harnesses passed everything at the same total
-cost and with fixes of the same size. On six hard Terminal-Bench tasks the harness did not
-measurably change which tasks got solved; one task defeated the model under every harness. It did
-change how they got solved: the harness explained 37% of the variation in tool calls and 10% in
-cost per hard run, and its loop policy decided whether a run survived when Gemini thought past an
-output limit or tripped a safety filter. The post walks through the outcome first, then opens up
-what each harness sends the model, how its loop reacts, and where it fits or fights Gemini's
-habits, and ends with what I think benchmark makers, harness designers and model builders should
-change.
-
-## Easy tasks: the model did the work
-
-The first experiment used 18 small tasks: ten bugs taken from real fix commits in six Python
-libraries (more-itertools, humanize, tomlkit, cachetools, attrs, click), two refactors, three
-questions about a codebase and three planted JAX bugs. Each harness ran each task three times. All 162 runs passed.
-
-No harness was consistently cheaper or wrote different fixes. The 54 runs cost USD 27.70 under
-agy, 29.23 under Claude Code and 28.38 under Codex at list price. On a given task the harnesses did
-differ (the dearest cost a median 1.31 times the cheapest, against 1.17 with shuffled labels), but
-which one was cheapest changed from task to task, so the differences cancelled out. The size of the
-diffs never differed by harness beyond the repeat-to-repeat spread.
-
-<span class="only-light"><img src="/img/posts/20270103/cost_by_task.png" alt="For each of 18 easy tasks, the three harnesses' median costs per run sit within a few cents of each other, and which harness is cheapest changes from task to task" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/cost_by_task-dark.png" alt="For each of 18 easy tasks, the three harnesses' median costs per run sit within a few cents of each other, and which harness is cheapest changes from task to task" loading="lazy"></span>
-
-The harnesses did differ in their fixed cost per call, which washed out on these tasks. A no-op
-prompt ("Reply with the single word OK. Do not use any tools.") costs about 11,590 input tokens
-under agy, 11,530 under Claude Code and 8,140 under Codex: the system prompt and the tool
-definitions, sent on every call and cached after the first. A run's total input was a median 36 times
-its first call, so the overhead never decided which harness was cheaper.
-
-This is a ceiling result: when every run passes, nothing can show a harness making the model more
-capable. It took harder tasks to see anything.
+I started with 18 small tasks (ten bugs from real fix commits in six Python libraries, two
+refactors, three codebase questions and three planted JAX bugs), three runs each. All 162 runs
+passed, at nearly the same total cost (USD 27.70 under agy, 29.23 under Claude Code, 28.38 under
+Codex) and with fixes of the same size. That is a ceiling: when every run passes, nothing can show
+a harness making the model more capable. The per-task numbers are in the
+[repo](https://github.com/bzantium/gemini-harness-bench); the rest of this post is about the hard tasks.
 
 ## Hard tasks: the same blind spot, different endings
 
@@ -114,6 +88,7 @@ condition the same model in visibly different ways.
 | Tools offered | 15 | 12 | 13 |
 | Tool definitions (characters) | 33,632 | 30,648 | 16,278 |
 | Output cap per call, as sent (tokens) | 65,536 | 32,000 | not set |
+| Fixed input before any work, no-op prompt (tokens) | 11,590 | 11,530 | 8,140 |
 
 The prompts say what kind of agent each harness expects the model to be. agy's describes an agent
 living in an IDE, with sections on artifacts, diagrams and messaging between agents, most of which
