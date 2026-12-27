@@ -5,7 +5,7 @@ description: "With the model fixed to gemini-4-neon, three coding-agent harnesse
 date: 2027-01-03 09:00:00 +0900
 image: /img/posts/20270103/cover.png
 thumb: /img/posts/20270103/thumb.jpg
-image_alt: "Three identical green vines grow from three identical pots on three different trellises: a square grid, a fan and a short ladder. The first two vines follow their trellis to the top and flower; the third trellis ends halfway and its vine stops in the air."
+image_alt: "Generated photo-style image: three climbers in identical red shirts and white helmets climb the same sandstone cliff side by side, one on a fixed ladder, one on a rope, one free with no rope."
 tags: [Gemini, AI Agent, Benchmark]
 ---
 Picking a coding agent usually means picking a model too, so it is hard to tell what the harness
