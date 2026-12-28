@@ -180,8 +180,8 @@ rotation buys is a model closer to the original, not a measurably better score.
 Picture one block of weights fed by a few loud channels. GPTQ rounds the block one row at a time
 and pushes each row's rounding error onto the rows not yet rounded, so the errors cancel in the
 output. With a few loud channels, almost all of the output error comes from the few rows that meet
-them. The rows left to adjust meet small activations, so a change to them moves the output only a
-little, too little to cancel an error multiplied by a loud channel. Rotation mixes every channel in the block
+them. GPTQ can only cancel an error through rows whose inputs move together with the row that
+made it, and the quiet channels barely move with a loud one, so most of that error stays. Rotation mixes every channel in the block
 with every other, so each loud channel is spread over many rows, and GPTQ can absorb its error
 across all of them. Rotation alone does none of that cancelling; it only changes which weights get
 rounded, which for int4 is a small net gain and for MXFP4 a loss.
