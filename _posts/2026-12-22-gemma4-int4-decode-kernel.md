@@ -45,7 +45,7 @@ XLA, the compiler behind JAX, gets nowhere near it, and most of its trouble is t
 scale per output channel, the scale multiplies the finished output column and costs almost nothing:
 at batch 8, the same int4 weights with per-channel scales decode in 16.47 ms through XLA, against
 35.21 ms with group-128 blocks. (At batch 1, XLA's per-channel int4 path is itself no faster than
-int8, so batch 8 is where the cost of the blocks shows on its own.) With a scale and zero point every 128 rows, XLA either dequantizes
+int8, 21.19 ms against 20.66, so batch 8 is where the cost of the blocks shows on its own.) With a scale and zero point every 128 rows, XLA either dequantizes
 the weight to bf16 first and then multiplies, or runs one small matmul per block and scales each
 partial result. I timed both on each layer shape, with the batch-1 input as is and padded to 8 rows,
 and used the fastest per shape in the model. That is the 35.54 ms above.
