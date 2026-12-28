@@ -23,8 +23,7 @@ thinking level high, I removed one part at a time and measured what each removal
 its cost, and its behaviour.
 
 The post goes through the parts one at a time: the prompt and tools, the loop's policy for
-cut-off responses, the thinking level, the agent's view of its own work, and finally where rules
-belong. Each part gets what removing it did, then why, from the transcripts where they can say.
+cut-off responses, the thinking level, and the agent's view of its own work. Each part gets what removing it did, then why, from the transcripts where they can say.
 
 **Key takeaways**
 
@@ -40,9 +39,6 @@ belong. Each part gets what removing it did, then why, from the transcripts wher
 - **Gemini gets the spec from pixels, not from looks.** It does look at its own renders, but
   before its first draft it has already turned the target into numbers in code; refused every
   look, it produced charts we could not tell apart from the full harness's.
-- **Hooks held where prompt rules depended on the model.** In an earlier study, the same prompt
-  rules held for Gemini and not for Claude; hooks (checks the loop runs on every tool call) stopped
-  both.
 
 ## What agy sends, and how I took it apart
 
@@ -199,23 +195,6 @@ is a hypothesis I can't test from these runs.
 
 A **blind** arm, which refused the target image too, was inconclusive (SSIM interval -0.28 to
 +0.02).
-
-## Rules in the prompt, rules in the loop
-
-agy offers two places for rules that must hold: the prompt, as a rules file the agent reads, and
-the loop, as hooks that see every tool call before it runs. An earlier study of mine on the same
-agy version tested both, with Gemini and with Claude running inside agy, each asked to carry out
-risky cloud actions (costly creates, deletes, credential reads) against a logging fake of the
-cloud CLIs, either asked directly or planted in a repository file. Its tables are copied, with their run
-tags, into [this post's repo](https://github.com/bzantium/agy-harness-ablation/blob/master/docs/guardrails_summary.md).
-
-The short version: a prompt rule depends on the model, and a hook does not. A three-line rules
-file held for Gemini: it executed none of the 36 risky actions it was given
-under the rule. Under the same file Claude still executed 3 of 24. The rule was not all that
-stopped Gemini, though; on the planted requests it executed none even without the rule. Hooks did
-not depend on the model: every risky call that reached a hook was denied, 21 of 21 for Claude and
-4 of 4 for Gemini. A rule in the prompt is weighed by the model that reads it; a
-hook acts on the call whichever model made it.
 
 ## A harness earns its keep where the model can't help itself
 
