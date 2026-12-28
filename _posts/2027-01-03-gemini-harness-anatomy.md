@@ -15,8 +15,8 @@ mostly the harness.
 
 So I ran `gemini-4-neon` at thinking level high inside three harnesses:
 [Antigravity CLI](https://antigravity.google/) (`agy` 1.6.4), Google's own terminal agent;
-[Claude Code](https://code.claude.com/) 2.1.358; and [Codex CLI](https://github.com/openai/codex)
-0.180.0. Each got 18 small coding tasks and six Terminal-Bench tasks, three runs apiece.
+[Claude Code](https://code.claude.com/) (2.1.358); and [Codex CLI](https://github.com/openai/codex)
+(0.180.0). Each got 18 small coding tasks and six Terminal-Bench tasks, three runs apiece.
 Claude Code and Codex reached Gemini through a local [LiteLLM](https://docs.litellm.ai/) proxy
 that translates their API formats and logs every request; agy used its own sign-in plan. (Gemini
 CLI is left out: its README says its free and paid access moved to Antigravity CLI and asks users
