@@ -42,7 +42,8 @@ Claude Code asks for at most 32,000 tokens, so its cut came sooner. But it threw
 away, told the model what had happened ("Output token limit hit. Resume directly ... Break
 remaining work into smaller pieces."), and asked again with a 128,000-token budget. The model
 picked the thought back up, ran it past 100,000 tokens in one case, and carried on working. Under
-agy, on its sign-in route, the thought ran to 83,000 tokens without a cut.
+agy, on its sign-in route, the thought ran to 83,000 tokens without a cut. In the chart, each bar is
+one model call and a hatched bar is a call cut at its output limit.
 
 <span class="only-light"><img src="/img/posts/20270103/long_thought.png" alt="On the stream-processor task, each harness hit one very long model call: agy's ran without a cut, Claude Code's was cut at 32,000 tokens and retried, Codex's was cut at 65,536 and the run ended" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/long_thought-dark.png" alt="On the stream-processor task, each harness hit one very long model call: agy's ran without a cut, Claude Code's was cut at 32,000 tokens and retried, Codex's was cut at 65,536 and the run ended" loading="lazy"></span>
 
@@ -142,7 +143,7 @@ interacts with the shell-only tool set, as the next section shows.
 ## Working style follows the tools
 
 Here is one run per harness on a write-ahead-log task that all three solved, one block per model
-call:
+call; the number in each block is how many tools that call asked for:
 
 <span class="only-light"><img src="/img/posts/20270103/work_timeline.png" alt="On the same task agy and Claude Code asked for 10 to 15 file reads in one call and edited after three or four calls; Codex ran one command per call and spent seven calls reading before its first edit" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/work_timeline-dark.png" alt="On the same task agy and Claude Code asked for 10 to 15 file reads in one call and edited after three or four calls; Codex ran one command per call and spent seven calls reading before its first edit" loading="lazy"></span>
 
