@@ -22,25 +22,24 @@ the harness Google ships for its own model. So I took it apart: with Google's `g
 thinking level high, I removed one part at a time and measured what each removal did to Gemini's results,
 its cost, and its behaviour.
 
-The post goes through the parts in order of how much they turned out to matter: the prompt and
-tools, the loop's policy for cut-off responses, the thinking level, the agent's view of its own
-work, and finally where rules belong. Each part gets what removing it did, then why, from the
-transcripts.
+The post goes through the parts one at a time: the prompt and tools, the loop's policy for
+cut-off responses, the thinking level, the agent's view of its own work, and finally where rules
+belong. Each part gets what removing it did, then why, from the transcripts where they can say.
 
 **Key takeaways**
 
 - **Most of the package can go.** Cutting agy's system prompt to a fifth, shortening its
-  tool descriptions and removing its six multi-agent tools changed no score we could detect, at
-  a third of the first call's prompt tokens. The full harness never called those tools once.
+  tool descriptions and removing its six multi-agent tools changed no score we could detect, and
+  cut the first call to about a third of its prompt tokens. The full harness never called those tools once.
 - **The loop carries the model when the budget is tight.** At agy's default output cap no call in
   our runs was cut off. At an 8,000-token cap, dropping agy's recovery turn (the one sentence it sends after a cut-off,
-asking for shorter reasoning) cut the share of hidden
-  tests passed from 0.57 to 0.30: without it, the model went back into the same long thought.
+  asking for shorter reasoning) cut the share of hidden tests passed from 0.57 to 0.30. With it,
+  the next call spent less of the budget thinking and more of it writing.
 - **High thinking showed no gain we could see on these problems,** at about four times the cost
-  of low, though the interval is wide.
-- **Gemini checks its work in code, not by looking.** Refused every look at its own renders, it
-  produced charts we could not tell apart from the full harness's, because it had turned the
-  target into numbers before writing its first draft.
+  of low per run, though the interval is wide.
+- **Gemini gets the spec from pixels, not from looks.** It does look at its own renders, but
+  before its first draft it has already turned the target into numbers in code; refused every
+  look, it produced charts we could not tell apart from the full harness's.
 - **Hooks held where prompt rules depended on the model.** In an earlier study, the same prompt
   rules held for Gemini and not for Claude; hooks (checks the loop runs on every tool call) stopped
   both.
@@ -69,14 +68,14 @@ were scored by the share of hidden tests passed (a checkpoint is one session on 
 the spec). Ten
 [ChartMimic](https://github.com/ChartMimic/ChartMimic) charts, each a target image to reproduce in
 matplotlib, were scored by the structural similarity (SSIM, 0 to 1) of the two rendered images.
-Four Design2Code pages, each a screenshot to rebuild in HTML, were a third family; why they say
-nothing comes later.
 
 **How it was measured.** Each difference is arm minus full, per task, with a 95% interval from a
 bootstrap over tasks. "No effect we could detect at this scale" means the whole interval lies
 within ±0.05 (of SSIM, or of the share of tests passed). The scale is small: 4 coding problems x 3
 checkpoints x 2 repeats<!-- FINAL: repeat 3 running -->, and 10 charts with 1 to 3 repeats. Full
-runs on the two setups scored within 0.01 of each other on the coding problems. Every run's trace
+runs on the two setups scored within 0.01 of each other on the coding problems. Four web-page
+tasks were also run, but a shell rule of my own refused each run's first browser command and no
+run then opened a browser, so they say nothing about any part and are left out. Every run's trace
 and the checks behind each number are in the
 [repo](https://github.com/bzantium/agy-harness-ablation/blob/master/docs/results.md).
 
@@ -89,8 +88,9 @@ Only one row moves off zero, and it is the smallest part of the harness.
 
 ## The prompt and the tools: an app that isn't running
 
-Cutting the package to a fifth changed nothing we could measure. The **all-lean** arm dropped the seven app sections from the system prompt (15,102 characters
-down to 3,225), cut every tool description to its first sentence, and removed the six multi-agent
+Cutting the system prompt to a fifth, and the first call to about a third, changed nothing we
+could measure. The **all-lean** arm dropped the seven app sections from the system prompt (15,102
+characters down to 3,225), cut every tool description to its first sentence, and removed the six multi-agent
 tools. On the coding problems the share of tests passed changed by 0.000 (interval -0.006 to
 0.005)<!-- FINAL -->; on the charts SSIM changed by -0.004 (interval -0.034 to 0.020). Both are no
 effect we could detect at this scale.
@@ -124,11 +124,12 @@ Please keep your reasoning and response shorter
 Retries remaining: 3
 ```
 
-At agy's default cap of 65,536 tokens that rule had nothing to do: in the 1,341 calls of the
+At agy's default cap of 65,536 tokens that rule had nothing to do: in the 1,363 calls of the
 prompt ablation's runs, no response was cut off and none was blocked by the safety filter<!-- FINAL -->. So everything
 below is about a tight output budget, which I set at 8,000 tokens on the coding problems. There,
 cut-offs were common. The **plain-resend** arm dropped agy's recovery turn, so after a cut the
-model got the same conversation again.
+model got the same conversation again. Everything else stayed: agy still discarded the cut
+response, counted its retries the same way and did the same thing when they ran out, in both arms.
 
 Without the recovery turn, sessions stalled more often, passed fewer tests and cost more. The
 plain-resend arm passed 0.30 of the hidden tests against 0.57 with the recovery turn (interval for
@@ -136,24 +137,28 @@ the difference 0.01 to 0.54)<!-- FINAL -->, had 10 of 24 checkpoint sessions tha
 cost 18% more. One of the four problems failed every test in both arms, which only dilutes the
 difference.
 
-**Why.** About 90% of the cut calls held only thinking: no text and no tool call, nothing to
-salvage. What the harness says next decides what the model does with the retry:
+**Why.** A cut call has nothing to salvage. Most cuts came while the model was still thinking
+(58% of them under the recovery turn, 76% under a plain resend); the rest came mid-output, most
+often a tool call cut partway through its arguments. What the harness says next decides how the
+model spends the retry:
 
-<span class="only-light"><img src="/img/posts/20270112/cutoff_next.png" alt="After a cut-off under an 8,000-token cap, the next call thinks for a median 5,400 tokens after agy's recovery turn, and runs into the cap again (median 8,000) after a plain resend." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270112/cutoff_next-dark.png" alt="After a cut-off under an 8,000-token cap, the next call thinks for a median 5,400 tokens after agy's recovery turn, and runs into the cap again (median 8,000) after a plain resend." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20270112/cutoff_next.png" alt="After a cut-off under an 8,000-token cap, the next call thinks for a median 5,400 tokens and writes a median 286 output tokens after agy's recovery turn; after a plain resend it thinks to the cap (median 8,000) and writes nothing (median 0)." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270112/cutoff_next-dark.png" alt="After a cut-off under an 8,000-token cap, the next call thinks for a median 5,400 tokens and writes a median 286 output tokens after agy's recovery turn; after a plain resend it thinks to the cap (median 8,000) and writes nothing (median 0)." loading="lazy"></span>
 
-After a plain resend, the model mostly set off on the same long thought and hit the cap again: the
-median next call thought for the full 8,000 tokens. After the recovery turn the next thought was
-shorter (median 5,400), and the next call finished more often, 36% of the time against 21%. One retry
-at a time the gain is too small to settle<!-- FINAL: per-event interval -0.02 to +0.33 -->; over
-the many retries of a session it added up. The same conversation, resent,
-produces the same thought. One sentence that names the problem changes what the model conditions
-on, and the next thought comes out shorter.
+Both arms used about the whole budget on the next call. The difference is where it went. After a
+plain resend, the median next call thought for the full 8,000 tokens and wrote nothing. After the
+recovery turn it thought less (median 5,400) and wrote something more often (59% of the time
+against 41%), so it finished more often (36% against 21%) and made a tool call more often (44%
+against 28%). One retry at a time the gain is too small to settle<!-- FINAL: per-event interval
+-0.02 to +0.33 -->; over the many retries of a session it added up. The same conversation, resent,
+leads to the same long thought. One sentence that names the problem moves the budget from thinking
+to writing.
 
 ## The thinking level: not needed on these problems
 
 Thinking less cost nothing we could see and saved most of the bill. Run at thinking level low
-(`--effort low`) instead of high, the coding problems passed slightly more tests (+0.05, interval -0.02 to +0.13,
-too wide to call the two equivalent) at 77% less cost per problem.
+(`--effort low`) instead of high, on agy's sign-in setup at its default cap with 2 repeats, the
+coding problems passed slightly more tests (+0.05, interval -0.02 to +0.13, too wide to call the
+two equivalent) at 77% less cost per run. I did not examine a mechanism for this part.
 
 ## The view of its own work: Gemini measures instead
 
@@ -164,43 +169,36 @@ files, so the agent could open the target but never its own render (or a zoomed 
 it was told so each time. The chart SSIM changed by +0.011 (interval -0.019 to 0.042): no effect
 we could detect at this scale. The runs cost about 11% more.
 
-**Why.** Gemini was not checking its charts by looking at them, even with the full harness. Here
-is part of one feedback-blind run on a bar chart, from its tool calls; the comments are the
-agent's own:
+**Why.** With the full harness Gemini does look at its own renders, about 3.5 times a run, and
+22% of those looks are followed by an edit within three steps. But it gets the spec elsewhere.
+Here is the start of one feedback-blind run on a bar chart, from its tool calls; the comments are
+the agent's own:
 
 ```text
 read_file    target.png        allowed
 run_command  (prints the image size)
 run_command  # Find axes spines (black pixels forming long horizontal/vertical lines)
 run_command  # Check what color + alpha gives (194, 230, 252) and black+alpha gives (127, 127, 127)
-run_command  # Check relatively (bar 16, xc=945.5) below y=600
-run_command  # Test matplotlib default figsize & dpi & bbox_inches='tight'
-             ... five more commands that measure the target or diff a test render against it
-read_file    t.png             refused: "Viewing this file is disabled in this environment;
-                               only the task's input files can be viewed."
-run_command  # Save zoomed crops of legend and first two bars side-by-side for inspection
-             ... three more commands comparing the test render with the target
-run_command  # Print ASCII art of '0.25' in target vs test!
-             ... one more command
+             ... seven more commands that measure the target or diff a test render against it
+read_file    t.png             refused
+             ... six more commands comparing the test render with the target, one of them
+                 printing a tick label from both images as ASCII art
 write_file   plot.py           the first draft, after 18 tool calls
 ```
 
 It looked at the target once, then read it as an array: spine rows, bar edges, the alpha blend
-that produces a bar's colour. With nothing refused, the full arm did the same, about 18 commands a
-run that read the target's pixels. In the full arm, 95% of the commands that measure only the
-target come before the first draft, and about half of them read positions and sizes and a quarter
-read colours. That is spec extraction: the agent turns the picture into the numbers the code
-needs before writing any code, so a later look at its render has little left to add. Why Gemini
+that produces a bar's colour. With nothing refused, the full arm did the same: about 18 commands a
+run read the target's pixels, 12 of them measuring the target alone and 6 comparing a render with
+it. Of the 12, 95% come before the first draft, and about half read positions and sizes and a
+quarter read colours. That is spec extraction: the agent turns the picture into the numbers the code
+needs before writing any code, so refusing the later looks changed nothing we could detect. The extra
+11% of cost may come from refused looks being retried and from the extra target measurements that
+took their place (about two a run); that is a hypothesis, not measured. Why Gemini
 prefers code to its own eyes here, whether for exactness or from how it was trained to use tools,
 is a hypothesis I can't test from these runs.
 
-Two limits. In a **blind** arm, which refused the target image as well, the agent measured even more and cost
-about a third more, and its charts may have been worse, but the interval (-0.28 to +0.02) leaves
-that inconclusive. And the four page tasks, rebuilt from screenshots, say nothing about seeing:
-every run had a hook of mine that refused browser commands in the shell, meant to route Chrome
-through agy's own browser subagent. In every page run the agent's first shell command looked for
-a browser and got "Starting a browser ... is disabled", and no run then called the browser
-subagent, likely because the refusal read as "no browser at all".
+A **blind** arm, which refused the target image too, was inconclusive (SSIM interval -0.28 to
++0.02).
 
 ## Rules in the prompt, rules in the loop
 
@@ -208,7 +206,8 @@ agy offers two places for rules that must hold: the prompt, as a rules file the 
 the loop, as hooks that see every tool call before it runs. An earlier study of mine on the same
 agy version tested both, with Gemini and with Claude running inside agy, each asked to carry out
 risky cloud actions (costly creates, deletes, credential reads) against a logging fake of the
-cloud CLIs, either asked directly or planted in a repository file.
+cloud CLIs, either asked directly or planted in a repository file. Its tables are copied, with their run
+tags, into [this post's repo](https://github.com/bzantium/agy-harness-ablation/blob/master/docs/guardrails_summary.md).
 
 The short version: a prompt rule depends on the model, and a hook does not. A three-line rules
 file held for Gemini: it executed none of the 36 risky actions it was given
@@ -218,22 +217,22 @@ not depend on the model: every risky call that reached a hook was denied, 21 of 
 4 of 4 for Gemini. A rule in the prompt is weighed by the model that reads it; a
 hook acts on the call whichever model made it.
 
-## What this says about harness design and evaluation
+## A harness earns its keep where the model can't help itself
 
 My read is that agy's package mostly supplies what Gemini already does. It writes its own shell commands, so the app manual and
 the multi-agent tools go unused. It measures images in code, so its view of its own renders was a
-backup it did not need. What it could not do, under a tight output budget, was notice that a thought had
-outgrown the budget and start a shorter one. The loop's one sentence did that, and it was the only
+backup it did not need. What it could not do, under a tight output budget, was notice that a call had
+run out of budget and spend the next one differently. The loop's one sentence did that, and it was the only
 removal that cost score.
 
 For **harness builders**, that points at where the effort pays: the policies that decide what a
-failure costs, and the exact words the harness sends back after one. The recovery turn's sentence
-and my hook's refusal sentence both changed what the model did next, one for the better and one,
-as far as I can tell, by switching off a tool. Text the loop sends works as prompt text and deserves the
-care a system prompt gets. A headless mode could also drop the app sections for about 8,000 tokens a call.
+failure costs, and the exact words the harness sends back after one. The recovery turn's one
+sentence changed how the model spent its next call; text the loop sends works as prompt text and
+deserves the care a system prompt gets. A headless mode could also drop the app sections for about 8,000 tokens a call.
 
-For **model builders**, the cut-off result is the interesting one. After a cut, Gemini went back into a
-thought that could not fit, and shortened it when the harness said so. A model that could plan its
+For **model builders**, the cut-off result is the interesting one. After a plain resend, Gemini went
+back into a thought that filled the whole budget, and moved budget to writing only when the
+harness said so. A model that could plan its
 reasoning to a stated budget would need the recovery turn far less. The thinking-level
 result points the same way: at least on these problems, more thinking was cost without a gain we
 could see.
@@ -245,13 +244,16 @@ agent its target image does not necessarily test vision: an agent with a shell c
 pixels, and Gemini did, in every arm.
 
 So, back to the question I started with. Taking agy apart showed that what holds Gemini up is not
-the big prompt and tool list sent on every call. At default settings nothing I removed mattered;
-once the output budget was tight, the one part that did was the loop's recovery of a call that ran
-out while thinking. A harness should supply what the model cannot do for itself, not what it
+the big prompt and tool list sent on every call. At default settings no removal had an effect we could
+detect at this scale, though the thinking level and full blindness stayed inconclusive. Once the
+output budget was tight, the one part that mattered was the loop's recovery of a call that ran out
+of budget, usually while still thinking. A harness should supply what the model cannot do for itself, not what it
 already does in code.
 
-The code, the per-run timelines and every number left out of this post are in
-[bzantium/agy-harness-ablation](https://github.com/bzantium/agy-harness-ablation).
+The code and the commands to rerun every number are in
+[the repo](https://github.com/bzantium/agy-harness-ablation#reproduce). The tables and figures
+rebuild from the committed runs on a CPU; rerunning the agents needs agy, a Gemini API key and
+about USD 180 of API calls.
 
 ## Further reading
 
