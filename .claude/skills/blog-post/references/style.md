@@ -10,6 +10,9 @@
   per thing (block, not tile or chunk).
 - Calm and specific; confidence comes from evidence, not adjectives. Personal sentences are
   welcome when the user said or confirmed them.
+- Commentary and "what this means" passages take a researcher's view of the post's field (F16):
+  what the finding says about how the method, model or system works, and what the people who
+  build or evaluate it should do differently. Not the author's own tooling habits.
 
 ## Sentences
 
@@ -25,6 +28,7 @@ Side comparisons and verification live in the companion repo (F7); the post keep
 - Every number traces to a row in the results file (for a post without experiments, to a source
   you can point to). One comparison comes from one machine and one software version, or the text
   says otherwise.
+- Name a tool or library with its version in parentheses at first mention, "vLLM (0.9.2)" (F19).
 - Thousands with commas (5,346); times in ms or µs; gains as % or x against a named baseline
   ("1,200 → 3,000 tokens/s at 64 requests (2.5x)"). Say what was measured: dataset, concurrency,
   input/output lengths, warm pass.
@@ -45,7 +49,8 @@ facts are the evidence for it.
   what it shows is cut, or goes to a table or the repo.
 - Join facts with why and so (because, which means, so); a fact that moves no point is cut.
 - When a comparison needs many numbers, that is a table or figure with one sentence saying what to
-  look at, not a run of figures in the prose.
+  look at, not a run of figures in the prose. Where numbers pile up, explain the mechanism behind
+  them instead, often as a figure of how the system behaves (F14).
 - Test: can you say what the paragraph shows without its numbers? If not, it is a list.
 
 The same holds for the summary block and the ending (`structure.md`) and the LinkedIn intro
@@ -58,9 +63,13 @@ column, numeric columns right-aligned (`---:`).
 
 ## Figures
 
-- One point per figure; its title states the point. Charts with plotkit, which already applies the
-  `dataviz` rules (one y-axis, fixed category order, legend for two or more series, gray
-  baselines).
+- One point per figure. The figure carries no title, subtitle or Source line (F15): the sentence
+  before it states the point, and the alt text states the finding. Charts with plotkit, which
+  already applies the `dataviz` rules (one y-axis, fixed category order, legend for two or more
+  series, gray baselines); pass `title=""` and leave out `subtitle` and `note` (plotkit skill).
+- Without a title or footnote, the chart has to explain itself: every encoding a reader must know
+  (marker shape, hatching, a dashed reference line, numbers inside cells) is named in the legend
+  or in a label next to the mark (F15).
 - Light and dark versions (`name.png`, `name-dark.png`).
 - Alt text states the finding ("Batch 64 reaches 3,000 tokens/s, 2.5x the baseline; the gain
   flattens after batch 32"), not "chart of X".
@@ -102,6 +111,7 @@ sources; 3-6 in "Further reading".
 - [ ] Every question in `owner-feedback.md` "What the reviewers check" was answered and holds.
 - [ ] Links resolve; PRs are linked at first mention.
 - [ ] Each figure has light and dark versions and finding-style alt text.
+- [ ] No figure has a title, subtitle or Source line; each one's point is in the sentence before it.
 - [ ] Preview checked in light, dark and phone width.
 - [ ] Title, subtitle, description and cover read well as a link preview.
 - [ ] The front matter `date` is not later than the merge time (future posts are not built).

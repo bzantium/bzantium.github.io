@@ -150,6 +150,8 @@ Write each heading from what the section says:
 
 - A heading is a claim, a question or a concrete noun phrase from this post; reading only the
   headings should give the story.
+- A heading stands on its own. A relative name (hard, easy, new, second) needs its pair in the
+  post; when an edit removes the pair, rename the section after what it is (F17).
 - Before drafting, list the other posts' headings:
   `grep -HE "^#{2,3} " _posts/*.md | grep -v "<this post's file>"`. Reuse none except the
   functional ones readers scan for: "Further reading", "Try it yourself". Published posts keep
@@ -230,7 +232,8 @@ a one-line link to the other), with no "stay tuned" without a plan.
 ## The summary block: pick a form
 
 Every post has at most one summary block after the opening paragraphs, but it is **not always a
-TL;DR**. Posts that all open with the same `> **TL;DR: ...**` box read like a template (F12). The forms below are established ones, each from a source that uses or teaches it.
+TL;DR**, and S10 (none) is a real choice: keep a block only if it tells the reader something the
+opening and the headings don't (F18). Posts that all open with the same `> **TL;DR: ...**` box read like a template (F12). The forms below are established ones, each from a source that uses or teaches it.
 Pick the form from the narrative style and the flow, then check the last three published posts
 (`grep -n -m1 -E "^> \*\*|^\*\*" _posts/<last three>`): don't use the form all three used unless
 the style below demands it. Record the choice and why in the guideline ("Summary form").
