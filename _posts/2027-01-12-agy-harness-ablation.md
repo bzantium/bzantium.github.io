@@ -68,7 +68,7 @@ matplotlib, were scored by the structural similarity (SSIM, 0 to 1) of the two r
 **How it was measured.** Each difference is arm minus full, per task, with a 95% interval from a
 bootstrap over tasks. "No effect we could detect at this scale" means the whole interval lies
 within ±0.05 (of SSIM, or of the share of tests passed). The scale is small: 4 coding problems x 3
-checkpoints x 2 repeats<!-- FINAL: repeat 3 running -->, and 10 charts with 1 to 3 repeats. Full
+checkpoints x 2 repeats for both the prompt and the cut-off experiments, and 10 charts with 1 to 3 repeats. Full
 runs on the two setups scored within 0.01 of each other on the coding problems. Four web-page
 tasks were also run, but a shell rule of my own refused each run's first browser command and no
 run then opened a browser, so they say nothing about any part and are left out. Every run's trace
@@ -78,7 +78,7 @@ and the checks behind each number are in the
 The chart below is the whole study in one picture: one row per removed part, its effect on the
 score on the left and on the cost of a run on the right.
 
-<span class="only-light"><img src="/img/posts/20270112/parts.png" alt="Removing each harness part, against the full harness: the lean prompt and tools change scores by 0.00 (coding) and -0.004 (charts) at 9 to 11% less cost; dropping the recovery turn under an 8K cap lowers the coding score by 0.28 (interval -0.54 to -0.01) at 18% more cost; thinking level low changes it by +0.05 (interval -0.02 to +0.13) at 77% less cost; refusing the agent its own renders changes chart SSIM by +0.01 at 11% more cost." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270112/parts-dark.png" alt="Removing each harness part, against the full harness: the lean prompt and tools change scores by 0.00 (coding) and -0.004 (charts) at 9 to 11% less cost; dropping the recovery turn under an 8K cap lowers the coding score by 0.28 (interval -0.54 to -0.01) at 18% more cost; thinking level low changes it by +0.05 (interval -0.02 to +0.13) at 77% less cost; refusing the agent its own renders changes chart SSIM by +0.01 at 11% more cost." loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20270112/parts.png" alt="Removing each harness part, against the full harness: the lean prompt and tools change scores by 0.00 (coding) and -0.004 (charts) at 8 to 11% less cost; dropping the recovery turn under an 8K cap lowers the coding score by 0.28 (interval -0.54 to -0.01) at 18% more cost; thinking level low changes it by +0.05 (interval -0.02 to +0.13) at 77% less cost; refusing the agent its own renders changes chart SSIM by +0.01 at 11% more cost." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270112/parts-dark.png" alt="Removing each harness part, against the full harness: the lean prompt and tools change scores by 0.00 (coding) and -0.004 (charts) at 8 to 11% less cost; dropping the recovery turn under an 8K cap lowers the coding score by 0.28 (interval -0.54 to -0.01) at 18% more cost; thinking level low changes it by +0.05 (interval -0.02 to +0.13) at 77% less cost; refusing the agent its own renders changes chart SSIM by +0.01 at 11% more cost." loading="lazy"></span>
 
 Only one row moves off zero, and it is the smallest part of the harness.
 
@@ -88,11 +88,11 @@ Cutting the system prompt to a fifth, and the first call to about a third, chang
 could measure. The **all-lean** arm dropped the seven app sections from the system prompt (15,102
 characters down to 3,225), cut every tool description to its first sentence, and removed the six multi-agent
 tools. On the coding problems the share of tests passed changed by 0.000 (interval -0.006 to
-0.005)<!-- FINAL -->; on the charts SSIM changed by -0.004 (interval -0.034 to 0.020). Both are no
+0.005); on the charts SSIM changed by -0.004 (interval -0.034 to 0.020). Both are no
 effect we could detect at this scale.
 
-**Why.** The tools part of the answer is in the tool calls. In 35 full sessions (charts and coding)
-and 707 tool calls, Gemini called the six multi-agent tools zero times, and 73% of its calls were
+**Why.** The tools part of the answer is in the tool calls. In 34 full sessions (charts and coding)
+and 705 tool calls, Gemini called the six multi-agent tools zero times, and 73% of its calls were
 `run_command`; the rest were file reads, edits and writes. The previous post saw the same across
 three harnesses, where no run called a subagent. A tool the model never calls can be removed
 without a trace. For the prompt sections the evidence is thinner: they describe an app (artifacts,
@@ -105,8 +105,8 @@ thirds of the first call, but the conversation grows behind it:
 <span class="only-light"><img src="/img/posts/20270112/prompt_by_call.png" alt="On the ten charts the lean rewrite starts each run at 3.7K prompt tokens instead of 11.9K, and the gap of about 8K stays fixed while the conversation grows, so by call 20 it is a small share of the prompt." loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270112/prompt_by_call-dark.png" alt="On the ten charts the lean rewrite starts each run at 3.7K prompt tokens instead of 11.9K, and the gap of about 8K stays fixed while the conversation grows, so by call 20 it is a small share of the prompt." loading="lazy"></span>
 
 Because the saving is fixed per call, it shrinks as a share of a longer run. Over a whole run, the
-lean arm read about a quarter fewer prompt tokens on the charts and a fifth
-fewer on the coding problems, and cost about a tenth less on both. The package is a tax on every call, and
+lean arm read about a quarter fewer prompt tokens on both the charts and the coding problems,
+and cost 11% and 8% less. The package is a tax on every call, and
 the longer a run, the smaller the tax gets as a share.
 
 ## The loop: what happens when a thought runs out
@@ -120,8 +120,8 @@ Please keep your reasoning and response shorter
 Retries remaining: 3
 ```
 
-At agy's default cap of 65,536 tokens that rule had nothing to do: in the 1,363 calls of the
-prompt ablation's runs, no response was cut off and none was blocked by the safety filter<!-- FINAL -->. So everything
+At agy's default cap of 65,536 tokens that rule had nothing to do: in the 1,311 calls of the
+prompt ablation's runs, no response was cut off and none was blocked by the safety filter. So everything
 below is about a tight output budget, which I set at 8,000 tokens on the coding problems. There,
 cut-offs were common. The **plain-resend** arm dropped agy's recovery turn, so after a cut the
 model got the same conversation again. Everything else stayed: agy still discarded the cut
@@ -129,7 +129,7 @@ response, counted its retries the same way and did the same thing when they ran 
 
 Without the recovery turn, sessions stalled more often, passed fewer tests and cost more. The
 plain-resend arm passed 0.30 of the hidden tests against 0.57 with the recovery turn (interval for
-the difference 0.01 to 0.54)<!-- FINAL -->, had 10 of 24 checkpoint sessions that agy itself reported as a success against 18, and
+the difference 0.01 to 0.54), had 10 of 24 checkpoint sessions that agy itself reported as a success against 18, and
 cost 18% more. One of the four problems failed every test in both arms, which only dilutes the
 difference.
 
@@ -144,8 +144,8 @@ Both arms used about the whole budget on the next call. The difference is where 
 plain resend, the median next call thought for the full 8,000 tokens and wrote nothing. After the
 recovery turn it thought less (median 5,400) and wrote something more often (59% of the time
 against 41%), so it finished more often (36% against 21%) and made a tool call more often (44%
-against 28%). One retry at a time the gain is too small to settle<!-- FINAL: per-event interval
--0.02 to +0.33 -->; over the many retries of a session it added up. The same conversation, resent,
+against 28%). Per cut, that difference is inconclusive (+0.15, interval -0.02 to
++0.33); over the many retries of a session it added up. The same conversation, resent,
 leads to the same long thought. One sentence that names the problem moves the budget from thinking
 to writing.
 
