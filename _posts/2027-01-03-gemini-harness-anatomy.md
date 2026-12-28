@@ -1,5 +1,5 @@
 ---
-title: "One Gemini, Three Harnesses: What the Scaffold Adds to the Model"
+title: "The Harness Is Part of the Score: One Gemini Model Inside Three Coding Agents"
 subtitle: "Antigravity CLI, Claude Code and Codex CLI each drove gemini-4-neon on the same tasks. The harness did not measurably change what got solved; it changed how, at what cost, and whether a run survived a surprise."
 description: "With the model fixed to gemini-4-neon, three coding-agent harnesses tied on 18 small tasks and, on Terminal-Bench 4.1, differed in how they worked and in how they handled cut-off thinking and safety stops."
 date: 2027-01-03 09:00:00 +0900
@@ -184,7 +184,7 @@ events: a response cut off by the output limit, as in the opening scene, and a r
 Gemini's safety filter, which fired on the two security tasks (the XSS filter and the cipher
 cracker).
 
-<span class="only-light"><img src="/img/posts/20270103/loop_policy.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request and the run ended; Claude Code told the model and retried; agy retried silently" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/loop_policy-dark.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request and the run ended; Claude Code told the model and retried; agy retried silently" loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20270103/loop_policy.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request, and the run usually ended; Claude Code told the model and retried; agy retried silently" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/loop_policy-dark.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request, and the run usually ended; Claude Code told the model and retried; agy retried silently" loading="lazy"></span>
 
 **Codex treats an incomplete response as something broken.** It never acts on half a response. A cut
 response fails the turn. A blocked one is reported as a dropped connection, and Codex resends the
