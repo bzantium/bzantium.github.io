@@ -46,10 +46,10 @@ away, told the model what had happened ("Output token limit hit. Resume directly
 remaining work into smaller pieces."), and asked again with a 128,000-token budget. The model
 picked the thought back up, ran it to about 75,000 tokens, and carried on working. Under agy, on
 its sign-in route, the thought ran to about 77,000 tokens without a cut. The chart shows the first
-run of each; in the chart, each bar is one model call and a hatched bar is a call cut at its output
-limit.
+run of each; in the chart, each bar is one model call, a hatched bar is a call cut at its output
+limit, and the dashed lines mark the two caps.
 
-<span class="only-light"><img src="/img/posts/20270103/long_thought.png" alt="On the stream-processor task, each harness hit one very long model call: agy's ran without a cut, Claude Code's was cut at 32,000 tokens and retried, Codex's was cut at 65,536 and the run ended" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/long_thought-dark.png" alt="On the stream-processor task, each harness hit one very long model call: agy's ran without a cut, Claude Code's was cut at 32,000 tokens and retried, Codex's was cut at 65,536 and the run ended" loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20270103/long_thought.png" alt="On the stream-processor task, each harness hit one very long model call: agy's reached about 77,000 tokens without a cut, above both caps; Claude Code's was cut at 32,000 tokens and retried; Codex's was cut at 65,536 and the run ended" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/long_thought-dark.png" alt="On the stream-processor task, each harness hit one very long model call: agy's reached about 77,000 tokens without a cut, above both caps; Claude Code's was cut at 32,000 tokens and retried; Codex's was cut at 65,536 and the run ended" loading="lazy"></span>
 
 Codex lost all three of its runs on that task this way; agy and Claude Code together passed four of
 their six. Same model, same task, same moment in the work. Why do harnesses react this differently,
@@ -85,11 +85,11 @@ first.
 
 To see how much of the variation is the harness, I split each measure's run-to-run variation into
 the share explained by the task, by the harness, by the two together, and what was left between
-repeats. Each bar below is one measure, split into those four shares, with the harness's share in
-color. The p next to it is how often random harness labels, shuffled within each task, produced a
+repeats. Each bar below is one measure: the harness's share in color, the other three together in
+gray. The p next to it is how often random harness labels, shuffled within each task, produced a
 harness share at least that large.
 
-<span class="only-light"><img src="/img/posts/20270103/harness_share.png" alt="The harness explains 3% of pass or fail on Terminal-Bench, 10% of cost and 37% of tool calls; on the small tasks 0% of cost and 28% of tools per call" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/harness_share-dark.png" alt="The harness explains 3% of pass or fail on Terminal-Bench, 10% of cost and 37% of tool calls; on the small tasks 0% of cost and 28% of tools per call" loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20270103/harness_share.png" alt="Share of the variation explained by the harness: 3% of pass or fail on Terminal-Bench, 10% of cost and 37% of tool calls; on the small tasks 0% of cost and 28% of tools per call" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/harness_share-dark.png" alt="Share of the variation explained by the harness: 3% of pass or fail on Terminal-Bench, 10% of cost and 37% of tool calls; on the small tasks 0% of cost and 28% of tools per call" loading="lazy"></span>
 
 Whether a task got solved came down to the task and to luck between repeats: random labels beat the
 harness's 3% in 38% of shuffles. How it got solved was another matter: the harness explained more
@@ -155,7 +155,7 @@ interacts with the shell-only tool set, as the next section shows.
 Here is one run per harness on a write-ahead-log task that all three solved, one block per model
 call; the number in each block is how many tools that call asked for:
 
-<span class="only-light"><img src="/img/posts/20270103/work_timeline.png" alt="On the same task agy and Claude Code asked for 10 to 15 file reads in one call and edited after three or four calls; Codex ran one command per call and spent seven calls reading before its first edit" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/work_timeline-dark.png" alt="On the same task agy and Claude Code asked for 10 to 15 file reads in one call and edited after three or four calls; Codex ran one command per call and spent seven calls reading before its first edit" loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20270103/work_timeline.png" alt="On the same task agy and Claude Code asked for 10 to 15 file reads in one call and edited after three or four calls; Codex ran one command per call and spent seven calls reading before its first edit; the number in each block is the tool calls that call asked for" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/work_timeline-dark.png" alt="On the same task agy and Claude Code asked for 10 to 15 file reads in one call and edited after three or four calls; Codex ran one command per call and spent seven calls reading before its first edit; the number in each block is the tool calls that call asked for" loading="lazy"></span>
 
 Under agy and Claude Code, the model read the code base in one breath. Claude Code's second call
 asked for fifteen tools at once, one `Read` per file (`app.py`, `config.py`, `recovery.py`,
@@ -196,7 +196,7 @@ events: a response cut off by the output limit, as in the opening scene, and a r
 Gemini's safety filter, which fired on the two security tasks (the XSS filter and the cipher
 cracker).
 
-<span class="only-light"><img src="/img/posts/20270103/loop_policy.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request, and the run usually ended; Claude Code told the model and retried; agy retried, showing no reason in its output (on the API-key route it tells the model why)" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/loop_policy-dark.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request, and the run usually ended; Claude Code told the model and retried; agy retried, showing no reason in its output (on the API-key route it tells the model why)" loading="lazy"></span>
+<span class="only-light"><img src="/img/posts/20270103/loop_policy.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request, and the run usually ended; Claude Code told the model and retried; agy retried the step without showing the user a reason (on the API-key route it tells the model why, with retries left)" loading="lazy"></span><span class="only-dark"><img src="/img/posts/20270103/loop_policy-dark.png" alt="When a response came back cut off or blocked, Codex failed the turn or resent the same request, and the run usually ended; Claude Code told the model and retried; agy retried the step without showing the user a reason (on the API-key route it tells the model why, with retries left)" loading="lazy"></span>
 
 **Codex treats an incomplete response as something broken.** It never acts on half a response. A cut
 response fails the turn. A blocked one is reported as a dropped connection, and Codex resends the
