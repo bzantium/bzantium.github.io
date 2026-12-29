@@ -1,6 +1,6 @@
 ---
 title: "Taking Apart Google's Agent Harness: Gemini Needs the Recovery Turn, Not the Manual"
-subtitle: "agy 1.6.4 with gemini-4-neon on long coding sessions, one part removed at a time: the IDE manual and multi-agent tools, the recovery turn after a failed response, the thinking level, and, in a chart pilot, the agent's view of its own renders"
+subtitle: "agy (1.6.4) with gemini-4-neon on long coding sessions, one part removed at a time: the IDE manual and multi-agent tools, the recovery turn after a failed response, the thinking level, and, in a chart pilot, the agent's view of its own renders"
 description: "Cutting agy's IDE manual and multi-agent tools changed no score we could detect. Stripping its one-sentence reply to a failed response ended every affected session in an error."
 date: 2027-01-12 09:00:00 +0900
 image: /img/posts/20270112/cover.png
@@ -8,7 +8,7 @@ thumb: /img/posts/20270112/thumb.jpg
 image_alt: "A small stationary engine runs on a green workbench, its flywheel and cylinder drawn in grey iron with only the flyball governor on top in orange, while two thick manuals and a few spare gears sit set aside at the other end of the bench."
 tags: [Gemini, AI Agent, Benchmark]
 ---
-Every time the Antigravity CLI (`agy`), Google's own terminal agent, calls Gemini, it sends the
+Every time the Antigravity CLI, `agy` (1.6.4), Google's own terminal agent, calls Gemini, it sends the
 same large package: a system prompt of about 15,000 characters, fifteen tool declarations worth
 another 33,000, and a set of rules for what to do when a call goes wrong. Most of that package
 describes an app with artifacts, slash commands and a team of subagents. On a long coding task
@@ -67,7 +67,7 @@ The tasks are long coding sessions. Ten
 [SlopCodeBench](https://github.com/SprocketLab/slop-code-bench) problems each run for four
 checkpoints in one workspace, one session per checkpoint, so the agent keeps extending its own code
 as the spec changes; the score is the share of hidden tests passed. Six
-[Terminal-Bench](https://github.com/harbor-framework/terminal-bench) tasks, the same ones as in the
+[Terminal-Bench](https://github.com/harbor-framework/terminal-bench) (4.1.0) tasks, the same ones as in the
 previous post, are pass or fail per run.
 
 **How it was measured.** Every rule was fixed before the runs. On SlopCodeBench a removal counts
@@ -182,8 +182,8 @@ did not examine a mechanism for this part, and harder problems may well need the
 ## The view of its own work: Gemini measures instead
 
 Gemini did not need to see its own renders, because it had already measured the target in code.
-In the first-round chart pilot, on 10 ChartMimic charts (each a target image to reproduce in
-matplotlib), agy's hooks refused every read of an image the agent had made, so it could open the
+In the first-round chart pilot, on 10 ChartMimic charts, each a target image to reproduce in matplotlib (3.8.4),
+agy's hooks refused every read of an image the agent had made, so it could open the
 target but never its own render. Before its first draft Gemini read the target as an array anyway,
 about a dozen commands a run measuring spines, bar edges and colours. Render similarity (SSIM)
 changed by +0.011 (interval -0.019 to +0.042), no effect we could detect at this scale, though
