@@ -54,7 +54,12 @@ Keeping the ledger:
 | F11 | 2026-12-17 | "첫머리에 질문이 없을 수도 있지않나"; "마지막 문단을 너무 허겁지겁 끝내는것 같은데... 뭔가 결론이 없이 나열만 하고 끝나는느낌?" (Decision 2 post) | `structure.md` "Ending": the last paragraph | always | confirmed |
 | F12 | 2026-12-16 | "포맷이 매 번 너무 똑같은거 아닌지? 'TL;DR:' 등? 뭔가 variation이 몇 가지 존재하면 좋을 것 같은데 글 주제와 흐름 맞게 선택되도록 하고", "한 5개에서 최대 10개 정도의 템플릿이 있으면 좋겠어. 그것도 충분히 검증된 애들로 조사해서 만들어줘", "TL;DR쪽 뿐만 아니라 전체 흐름 전개에 대한 템플릿 말한거야" | `structure.md` "Flow templates" and "The summary block" | always | confirmed |
 | F13 | 2026-12-16 | "뭔가 더 임팩트있고 홍보하는 느낌으로 글을 써줬으면 좋겠어. 뭔가 비판적인 느낌보다는 저번 서울의 하루 글처럼", "구글 제품 홍보하는 느낌의 글이니까" | `structure.md` style 9, Showcase | always (showcases) | confirmed |
-| F14 | 2026-12-18 | "너무 숫자 나열하는 거나 단순 fact 나열은 피하라"; the criteria in `style.md` approved by the owner 2026-12-18 ("다 추천대로 반영하고 병합해줘") | `style.md` "Argue, don't list" | always | confirmed |
+| F14 | 2026-12-18, 2026-12-27 | "너무 숫자 나열하는 거나 단순 fact 나열은 피하라"; "너무 숫자가 많아서 ... 인사이트나 하네스 동작 차이 설명 위주로" (harness post); the criteria in `style.md` approved by the owner 2026-12-18 ("다 추천대로 반영하고 병합해줘") | `style.md` "Argue, don't list" | always | confirmed |
+| F15 | 2026-12-27, 2026-12-28 | "그림에는 제목넣지마 AI같아보여", "Source 표시는 하지 않아도 될듯"; "general하게 좋을 수 있도록" | `style.md` "Figures"; SKILL.md step 4 | always | confirmed |
+| F16 | 2026-12-27, 2026-12-28 | "너무 짜치는 관점이야. LLM 연구자로서 바라보는 ... 어떻게하면 좋겠다 이런느낌"; "general하게 좋을 수 있도록" | `style.md` "Voice" | always | confirmed |
+| F17 | 2026-12-27, 2026-12-28 | "Hard tasks 이렇게 표현하는것도 웃기지 않나 easy가 없어졌는데?"; "general하게 좋을 수 있도록" | `structure.md` "Headings" | always | confirmed |
+| F18 | 2026-12-27, 2026-12-28 | "Short version을 굳이 넣을 필요있나"; "general하게 좋을 수 있도록" | `structure.md` "The summary block" | always | confirmed |
+| F19 | 2026-12-27, 2026-12-28 | "버전은 괄호 치는건 어때"; "general하게 좋을 수 있도록" | `style.md` "Numbers and verification" | always | confirmed |
 
 ## What the reviewers check
 
@@ -85,3 +90,10 @@ questions, and answer each in the revision summary:
   broke, a list of failures) rather than a tip? Is each model or tool named where it did its job?
 - **F14:** Which paragraphs read as a list of numbers or facts, and what point should each make in
   words?
+- **F15:** Does any figure carry a title, subtitle or Source line? Is each figure's point stated in
+  the sentence before it? Which mark, line or number on a chart did you have to guess?
+- **F16:** In the commentary, does the author speak as a researcher of the field (what the finding
+  means for how the method or system works, and what builders should change), or about their own
+  tooling habits?
+- **F17-F19:** Does any heading rely on a pair that is gone? Does the summary block say anything the
+  opening and headings don't? Is each tool's version in parentheses at first mention?

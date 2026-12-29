@@ -86,7 +86,9 @@ needs; publishing (step 8) only when the user asks for it.
    - **Leave out**, and **one post or a series**.
 3. **Draft** against the guideline, `structure.md` and `style.md`. Mark numbers that aren't final
    with `<!-- FINAL -->` and list them for the user.
-4. **Figures.** One point per figure, light and dark PNGs, alt text that states the finding.
+4. **Figures.** One point per figure, no title, subtitle or Source line, light and dark PNGs, alt
+   text that states the finding (`style.md` "Figures"). Look at every rendered PNG, light and dark,
+   before it goes in the post.
    Charts with plotkit in the companion repo's `analysis/plots.py`; a post with no companion repo
    keeps figure scripts in `scripts/posts/<slug>/` (Jekyll skips `scripts/`). Rendered files
    always go to `img/posts/YYYYMMDD/`. For a mechanism diagram plotkit doesn't cover, also load
@@ -109,7 +111,7 @@ needs; publishing (step 8) only when the user asks for it.
       click; (b) after reading, the one thing it remembers, and whether that is the promise;
       (c) where it got lost; (d) where it started skimming, and whether the story turned into a
       list of numbers or side checks there; (e) whether the cover carries the point it
-      remembered. The *checker* gets the draft and the material and reports where the text says
+      remembered; (f) which figure it could not read, and which mark or line it had to guess. The *checker* gets the draft and the material and reports where the text says
       more than the material shows. Both also answer every question in `owner-feedback.md`
       "What the reviewers check".
 
