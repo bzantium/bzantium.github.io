@@ -259,22 +259,19 @@ output limit behind it) at about three passes in 18, or 17 points of the same mo
 benchmark with hundreds of tasks and one harness per model, a rule like that would land on the
 model's line of the leaderboard.
 
-**Benchmark makers.** An agent score belongs to a model and a harness together. Terminal-Bench
-already pins both, which is right. A leaderboard row that says "model X scored Y" should carry the
-harness as a column of its own, and a model's headline number should come from more than one
-harness, so that a rule like Codex's abort is not charged to the model.
+That makes an agent score a property of a model and a harness together. Terminal-Bench already
+pins both; a leaderboard row that names only the model charges a rule like Codex's abort to the
+model.
 
-**Harness designers.** Treat cut-off and blocked responses as normal events, not transport errors:
-tell the model what happened, change the budget or the prompt, and go on. Do not resend the
-identical request or end the run. Make the output budget depend on the model. And when the model
-is unknown, fall back to the common tools rather than fewer of them; here that cost nothing
-measurable, but it silently changed how the model edited.
+The runs that survived had one thing in common: the harness treated a cut-off or blocked response
+as a normal event, told the model what happened, and went on. Resending the identical request
+reproduced the failure, and ending the run turned it into a loss. Behind most cut-offs was an
+output budget that did not fit the model. Falling back to the common tools for an unknown model
+cost nothing measurable here, but it silently changed how the model edited.
 
-**Model builders.** The one place Gemini visibly strained inside other harnesses was the length of
-a single thought. A model meant to run inside other people's scaffolds could learn to fit its
-reasoning into a stated budget, or to stop and continue across calls the way Claude Code's resume
-turn asks. Google already ships a reference harness in agy; agent numbers should say whether they
-come from it.
+The one place Gemini visibly strained inside other harnesses was the length of a single thought.
+Whether a model can fit its reasoning into a stated budget, or stop and continue across calls the
+way Claude Code's resume turn asks, is the question these runs leave open.
 
 Some things I expected to matter never came up: none of the 216 runs called a subagent, though all
 three harnesses offer them, no harness had to compact its context, and only one agy run used a
