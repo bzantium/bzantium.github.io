@@ -24,11 +24,11 @@ transcripts for why.
 
 **Key takeaways**
 
-- **The manual and the multi-agent tools can go.** Dropping the app sections of agy's system
-  prompt, shortening its tool descriptions and removing its six multi-agent tools changed the
-  score on 10 SlopCodeBench problems by no amount we could detect at this scale. In 58 full
+- **The manual and the multi-agent tools made no difference we could detect.** That held for
+  dropping the app sections of agy's system prompt, shortening its tool descriptions and removing
+  its six multi-agent tools, on 10 SlopCodeBench problems. In 58 full
   sessions Gemini never called those tools.
-- **The recovery turn carries sessions through failed responses.** Failed responses were rare at
+- **The recovery turn carried sessions through failed responses.** Failed responses were rare at
   default settings, and agy answered each one with a one-sentence recovery turn. With that turn
   stripped, so that agy resent the identical request, every session on the two Terminal-Bench
   tasks where responses failed in both arms ended in an error (6 of 6). With the full harness, 5
@@ -100,7 +100,8 @@ writes. A tool the model never calls can be removed without a trace. For the pro
 evidence is thinner: they describe an app that a headless session on one task never opens, so my
 hypothesis is that the model had nothing to apply them to.
 
-What the lean prompt saves is a fixed block of about 8,000 tokens on every call. The first call of
+What the lean prompt saves is a fixed block of about 8,000 tokens on every call, which agy sends
+even in a headless session where the app it describes is never open. The first call of
 a session read 4,900 prompt tokens instead of 13,100; over a whole session the lean arm read about
 a quarter fewer, and a run cost 7% less.
 
@@ -184,21 +185,11 @@ ChartMimic's own code score stayed inconclusive.
 
 ## What carries Gemini in agy
 
-For **harness builders**, the effort pays in the policies that decide what a failure costs, and in
-the exact words sent back after one. Here a retry that resent the same request reproduced the same
-failure; the words the loop sends back are part of the prompt, worth testing like any other part
-of it. A headless mode could also drop the app sections, for about 8,000 tokens a call.
-
-For **model builders**, the cut-offs are the interesting case. When agy resent the same
-conversation, Gemini went back into the same long thought, and under the tight budget it moved its
-budget from thinking to writing only when told to. Whether a model can notice its own failed attempt without
-being told is the open question these runs raise. The empty responses are a different matter:
-they look like refusals before generation, and for them any change to the request was enough, so
-the recovery turn's wording was not tested there.
-
-For **benchmark makers**, a loop policy only shows its worth where it fires, and at default
-settings that is a few calls in a hundred at most, so an ablation that counts only scores over a
-few runs will call the loop irrelevant. Report how often each policy fired.
+Two things in these runs are easy to miss. A loop policy fires a few calls in a hundred at default
+settings, so an ablation that counted only scores over a few runs would have missed it; the
+recovery turn showed its effect only on the tasks where failures fired. And on the cut-offs, Gemini
+changed course only when told its attempt had failed, which leaves a question these runs do not
+answer: can a model notice its own failed attempt without being told?
 
 So, back to the question. In these runs, Gemini did not rely on the manual and the tool list sent
 on every call: it writes its own shell commands, so the multi-agent tools went unused and the app
