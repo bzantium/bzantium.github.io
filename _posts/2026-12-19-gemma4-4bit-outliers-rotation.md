@@ -236,7 +236,7 @@ JAX: where Gemma 4 12B loses its 4-bit points, why, and why the rotation needs G
 Rotation plus GPTQ keeps every weight in 4 bits, but it is not free at serving time: the
 rotation's transpose has to be applied to the activations at every decode step, and the first post
 found int4 group 128 only a little faster than bf16 as XLA compiles it. What a hand-written kernel
-wins back, and what the online rotation costs on top, is the next post's question.
+wins back, and what the online rotation costs on top, is the question of [the next post](/posts/gemma4-int4-decode-kernel/).
 
 The code and the commands to rerun every number are in
 [the repo](https://github.com/bzantium/gemma-qwix-v5e#part-2-outliers-gptq-and-rotation).

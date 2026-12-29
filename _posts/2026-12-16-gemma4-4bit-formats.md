@@ -244,7 +244,7 @@ partial sums. That lands at MXFP4's KL, and the reason is the int4 element, not 
 NF4 codes at the same bits would come closer to bf16.
 
 This covers weights only, with round-to-nearest, on one model. The format alone does not close the
-gap to bf16; the next post holds the format fixed and looks
+gap to bf16; [the next post](/posts/gemma4-4bit-outliers-rotation/) holds the format fixed and looks
 inside the model, at where the lost points go and whether a fix aimed there wins them back.
 
 The code and the commands to rerun every number are in
