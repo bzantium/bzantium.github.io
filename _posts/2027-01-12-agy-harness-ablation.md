@@ -1,11 +1,11 @@
 ---
-title: "Taking Apart Google's Agent Harness: Gemini Needs the Recovery Turn, Not the Manual"
+title: "Taking Apart Google's Agent Harness: In agy, Gemini Leans on the Recovery Turn, Not the Manual"
 subtitle: "agy (1.6.4) with gemini-4-neon on long coding sessions, one part removed at a time: the IDE manual and multi-agent tools, the recovery turn after a failed response, the thinking level, and, in a chart pilot, the agent's view of its own renders"
 description: "Cutting agy's IDE manual and multi-agent tools changed no score we could detect. Stripping its one-sentence reply to a failed response made all 6 sessions on the two tasks where responses failed end in an error."
 date: 2027-01-12 09:00:00 +0900
 image: /img/posts/20270112/cover.png
 thumb: /img/posts/20270112/thumb.jpg
-image_alt: "A small stationary engine runs on a green workbench, its flywheel and cylinder drawn in grey iron with only the flyball governor on top in orange, while two thick manuals and a few spare gears sit set aside at the other end of the bench."
+image_alt: "AI-generated photo (Gemini): a glowing glass four-pointed star shaped like the Gemini logo rests in a small brass cradle, the one part still holding it, fixed to a rainbow arch shaped like the Antigravity logo; a thick closed manual and a few spare modules sit out of focus to the side, unused. The marks are the products' logos."
 tags: [Gemini, AI Agent, Benchmark]
 ---
 Every time the Antigravity CLI, `agy` (1.6.4), Google's own terminal agent, calls Gemini, it sends the
