@@ -11,8 +11,10 @@
 - Calm and specific; confidence comes from evidence, not adjectives. Personal sentences are
   welcome when the user said or confirmed them.
 - Commentary and "what this means" passages take a researcher's view of the post's field (F16):
-  what the finding says about how the method, model or system works, and what the people who
-  build or evaluate it should do differently. Not the author's own tooling habits.
+  what the finding says about how the method, model or system works, and what it leaves open.
+  State implications as findings and interpretation, not as advice: no "For X builders" or
+  "you should" passages addressed to groups of readers. Not the author's own tooling habits
+  either.
 
 ## Sentences
 

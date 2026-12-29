@@ -56,7 +56,7 @@ Keeping the ledger:
 | F13 | 2026-12-16 | "뭔가 더 임팩트있고 홍보하는 느낌으로 글을 써줬으면 좋겠어. 뭔가 비판적인 느낌보다는 저번 서울의 하루 글처럼", "구글 제품 홍보하는 느낌의 글이니까" | `structure.md` style 9, Showcase | always (showcases) | confirmed |
 | F14 | 2026-12-18, 2026-12-27 | "너무 숫자 나열하는 거나 단순 fact 나열은 피하라"; "너무 숫자가 많아서 ... 인사이트나 하네스 동작 차이 설명 위주로" (harness post); the criteria in `style.md` approved by the owner 2026-12-18 ("다 추천대로 반영하고 병합해줘") | `style.md` "Argue, don't list" | always | confirmed |
 | F15 | 2026-12-27, 2026-12-28 | "그림에는 제목넣지마 AI같아보여", "Source 표시는 하지 않아도 될듯"; "general하게 좋을 수 있도록" | `style.md` "Figures"; SKILL.md step 4 | always | confirmed |
-| F16 | 2026-12-27, 2026-12-28 | "너무 짜치는 관점이야. LLM 연구자로서 바라보는 ... 어떻게하면 좋겠다 이런느낌"; "general하게 좋을 수 있도록" | `style.md` "Voice" | always | confirmed |
+| F16 | 2026-12-27, 2026-12-28, 2026-12-29 | "너무 짜치는 관점이야. LLM 연구자로서 바라보는 ... 어떻게하면 좋겠다 이런느낌"; "general하게 좋을 수 있도록"; "for harness builder 같이 훈수두는건 빼는거 어때" | `style.md` "Voice" | always | confirmed |
 | F17 | 2026-12-27, 2026-12-28 | "Hard tasks 이렇게 표현하는것도 웃기지 않나 easy가 없어졌는데?"; "general하게 좋을 수 있도록" | `structure.md` "Headings" | always | confirmed |
 | F18 | 2026-12-27, 2026-12-28 | "Short version을 굳이 넣을 필요있나"; "general하게 좋을 수 있도록" | `structure.md` "The summary block" | always | confirmed |
 | F19 | 2026-12-27, 2026-12-28 | "버전은 괄호 치는건 어때"; "general하게 좋을 수 있도록" | `style.md` "Numbers and verification" | always | confirmed |
@@ -93,7 +93,7 @@ questions, and answer each in the revision summary:
 - **F15:** Does any figure carry a title, subtitle or Source line? Is each figure's point stated in
   the sentence before it? Which mark, line or number on a chart did you have to guess?
 - **F16:** In the commentary, does the author speak as a researcher of the field (what the finding
-  means for how the method or system works, and what builders should change), or about their own
-  tooling habits?
+  means for how the method or system works, and what it leaves open), or about their own tooling
+  habits? Is any passage advice addressed to a group of readers ("For X builders", "you should")?
 - **F17-F19:** Does any heading rely on a pair that is gone? Does the summary block say anything the
   opening and headings don't? Is each tool's version in parentheses at first mention?
